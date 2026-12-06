@@ -1,0 +1,10 @@
+# Fins de ligne Unix pour tout le dépôt.
+#
+# Les fichiers versionnés sont exécutés tels quels par les conteneurs (scripts
+# d'init PostgreSQL montés dans /docker-entrypoint-initdb.d, Caddyfile, et
+# entrypoint.sh copié dans l'image backend) : sous Windows, `core.autocrlf=true`
+# les réécrit en CRLF et Postgres refuse alors de les exécuter
+# ("/bin/sh^M: bad interpreter"), ce qui casse l'installation documentée dans
+# README.md pour tout contributeur Windows. `text=auto` laisse les fichiers
+# binaires (PNG d'icônes Leaflet, etc.) intacts.
+* text=auto eol=lf

@@ -1,0 +1,47 @@
+# --- Secrets ---
+# Les vrais secrets ne sont jamais commités ; seuls les .txt.example (gabarits) le sont.
+secrets/*.txt
+!secrets/*.txt.example
+# Identifiants DynHost OVH (ddclient) : même logique, fichier de config complet
+# au lieu d'une valeur unique — voir docker-compose.yml.
+secrets/*.conf
+!secrets/*.conf.example
+# Deploy key SSH du compte github (déploiement tiré, voir deploiement/).
+secrets/deploiement_ssh_ed25519*
+secrets/known_hosts_github
+# Dernier commit refusé par la vérification du déploiement automatique.
+deploiement/.dernier-echec
+.env
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+.venv/
+venv/
+env/
+
+# --- Django ---
+# Les migrations SONT versionnées (schéma de base reproductible) : voir CLAUDE.md.
+# On ignore uniquement les artefacts locaux qu'elles ne doivent pas contenir.
+staticfiles/
+media/
+*.sqlite3
+
+# --- Docker / volumes locaux ---
+postgres_data/
+
+# --- Éditeurs / OS ---
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# --- Tests / outillage ---
+.coverage
+htmlcov/
+.pytest_cache/
+.mypy_cache/
