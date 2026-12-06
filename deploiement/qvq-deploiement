@@ -8,7 +8,7 @@
 # `docker` (pour Compose) et du groupe du dépôt (pour avancer le checkout).
 #
 # Le serveur construit l'image lui-même, à partir du dépôt : le registre
-# GitLab n'est pas joignable d'ici (son authentification passe par une page
+# Github n'est pas joignable d'ici (son authentification passe par une page
 # anti-robots que Docker ne sait pas franchir), seul le SSH du dépôt l'est.
 #
 # Quand origin/main désigne un autre commit que celui en service :
@@ -25,7 +25,7 @@
 #
 # Hors de git, propre à l'hôte :
 #   secrets/deploiement_ssh_ed25519   deploy key SSH en lecture seule (git fetch)
-#   secrets/known_hosts_gitlab        clé d'hôte du serveur GitLab (README)
+#   secrets/known_hosts_github        clé d'hôte du serveur Github (README)
 #   deploiement/.dernier-echec        dernier commit refusé par la vérification
 set -euo pipefail
 

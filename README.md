@@ -774,7 +774,7 @@ docker compose exec web python manage.py shell
 docker compose exec web python manage.py makemigrations
 ```
 
-### Déployer
+### Déployer - KO SUITE MIGRATION GITLAB vers GITHUB
 
 Le site sert le code de l'**image** (`docker-compose.yml`) : un checkout ou un
 worktree sur l'hôte ne change rien tant que l'image en service n'a pas changé.
@@ -790,11 +790,11 @@ reste sur la version précédente jusqu'au correctif suivant.
 
 ```bash
 journalctl -t qvq-deploiement -n 30                              # ce qui a été déployé, ou pourquoi pas
-sudo -u gitlab /opt/project/qvq/deploiement/qvq-deploiement      # sans attendre les 5 minutes
+sudo -u gitlab ./deploiement/qvq-deploiement      # sans attendre les 5 minutes
 ```
 
-Le runner GitLab, hébergé par un tiers, n'a aucun accès au serveur, et le
-registre d'images de ce GitLab n'est pas joignable depuis le serveur : c'est
+Le runner Github, hébergé par un tiers, n'a aucun accès au serveur, et le
+registre d'images de ce Github n'est pas joignable depuis le serveur : c'est
 le serveur qui construit son image. Tout reste dans le dépôt (`deploiement/`,
 `secrets/`) : rien dans `/etc`, aucune unité systemd. Seul secret côté
 serveur : une deploy key SSH en lecture seule du dépôt.
@@ -804,37 +804,37 @@ Mise en place, une fois :
 1. **Compte `gitlab`** (root) : sans shell de connexion, membre de `docker`
    (Compose et construction ; ce groupe vaut root) et du groupe du dépôt.
    ```bash
-   groupe=$(stat -c %G /opt/project/qvq)      # groupe propriétaire du dépôt
+   groupe=$(stat -c %G .)      # groupe propriétaire du dépôt
    sudo useradd --create-home --shell /usr/sbin/nologin --groups docker,"$groupe" gitlab
    sudo passwd -l gitlab
    ```
 2. **Dépôt partagé** avec ce groupe (par le propriétaire du dépôt) :
    ```bash
-   /opt/project/qvq/deploiement/preparer-depot.sh "$(stat -c %G /opt/project/qvq)"
+   ./deploiement/preparer-depot.sh "$(stat -c %G .)"
    ```
 3. **Deploy key** pour `git fetch` : générée par le compte `gitlab`, dans
    `secrets/` (ignoré par git), puis la clé **publique** ajoutée dans GitLab,
    *Settings › Repository › Deploy keys*, **sans** « Grant write permissions ».
    ```bash
    sudo -u gitlab ssh-keygen -t ed25519 -N "" -C qvq-deploiement \
-     -f /opt/project/qvq/secrets/deploiement_ssh_ed25519
-   cat /opt/project/qvq/secrets/deploiement_ssh_ed25519.pub
+     -f ./secrets/deploiement_ssh_ed25519
+   cat ./secrets/deploiement_ssh_ed25519.pub
    ```
    Clé d'hôte du serveur GitLab, hors de git (comme tout ce qui est propre à
    l'infrastructure) : récupérée, puis son empreinte comparée à celle déjà
    connue du compte qui pousse sur ce GitLab avant de l'accepter.
    ```bash
-   hote=$(git -C /opt/project/qvq remote get-url origin | sed -E 's#^ssh://[^@]+@([^:/]+):?([0-9]*)/.*#\1 \2#')
+   hote=$(git -C . remote get-url origin | sed -E 's#^ssh://[^@]+@([^:/]+):?([0-9]*)/.*#\1 \2#')
    set -- $hote
-   ssh-keyscan -t ed25519 -p "${2:-22}" "$1" > /opt/project/qvq/secrets/known_hosts_gitlab
-   ssh-keygen -lf /opt/project/qvq/secrets/known_hosts_gitlab    # empreinte à comparer
+   ssh-keyscan -t ed25519 -p "${2:-22}" "$1" > ./secrets/known_hosts_gitlab
+   ssh-keygen -lf ./secrets/known_hosts_gitlab    # empreinte à comparer
    ```
 4. **Essai, puis activation** (crontab du compte `gitlab`) :
    ```bash
-   sudo -u gitlab /opt/project/qvq/deploiement/qvq-deploiement
-   sudo -u gitlab /opt/project/qvq/deploiement/installer.sh
+   sudo -u gitlab ./deploiement/qvq-deploiement
+   sudo -u gitlab ./deploiement/installer.sh
    ```
-   Désactivation : `sudo -u gitlab /opt/project/qvq/deploiement/installer.sh --retirer`.
+   Désactivation : `sudo -u gitlab ./deploiement/installer.sh --retirer`.
 
 **Voie manuelle** (dépannage, ou sans CI) : reconstruire l'image sur l'hôte.
 Une fois le déploiement automatique actif, une image construite à la main

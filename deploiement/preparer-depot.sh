@@ -2,7 +2,7 @@
 # Prépare, une fois, le checkout du serveur à être partagé entre son
 # propriétaire et le compte de déploiement `gitlab`, via leur groupe commun.
 # À lancer par le PROPRIÉTAIRE du dépôt (pas root) :
-#   /opt/project/qvq/deploiement/preparer-depot.sh <groupe du dépôt>
+#   qvq/deploiement/preparer-depot.sh <groupe du dépôt>
 #
 # - tout le dépôt passe dans ce groupe, dossiers en setgid : les fichiers
 #   créés ensuite, par l'un ou l'autre compte, héritent du groupe ;
