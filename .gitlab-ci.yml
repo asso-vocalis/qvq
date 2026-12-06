@@ -1,0 +1,93 @@
+# Intégration continue, sur le runner du GitLab du projet.
+#
+# Le runner n'est pas privilégié (choix sain : un runner privilégié donne
+# quasiment root sur son hôte) : pas de Docker-in-Docker. L'image est
+# construite par kaniko, sans daemon ni privilèges.
+#
+# Chaîne : construction de l'image -> vérifications DANS cette image, pour
+# chaque branche et chaque merge request.
+#
+# Pas de publication ni de job de déploiement : le serveur actuel se déploie
+# lui-même à chaque avance de main, après la même vérification, en
+# construisant son image depuis le dépôt (deploiement/qvq-deploiement) — le
+# registre de ce GitLab n'est pas joignable depuis le serveur (son
+# authentification passe par une page anti-robots). Un futur serveur qui
+# pourrait tirer les images du registre réintroduira un job de publication.
+#
+# La même vérification tourne en local : scripts/verifier.sh (même script
+# interne backend/scripts/verifications.sh).
+
+stages:
+  - construction
+  - verification
+
+variables:
+  IMAGE_COMMIT: "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHA"
+  # Même image que le service `db` de docker-compose.yml : les tests tournent
+  # sur la version de PostgreSQL/PostGIS de la production.
+  IMAGE_POSTGIS: "postgis/postgis:18-3.6-alpine"
+  # Construction sans daemon ni privilèges (runner non privilégié). kaniko :
+  # fork maintenu (osscontainertools), le projet d'origine de Google est archivé.
+  IMAGE_KANIKO: "ghcr.io/osscontainertools/kaniko:v1.28.5-debug"
+
+construire:
+  stage: construction
+  image:
+    name: "$IMAGE_KANIKO"
+    entrypoint: [""]
+  script:
+    # Identifiants du registre au format attendu par kaniko (ceux du job,
+    # valables le temps du pipeline).
+    - mkdir -p /kaniko/.docker
+    - >
+      printf '{"auths":{"%s":{"auth":"%s"}}}' "$CI_REGISTRY"
+      "$(printf '%s:%s' "$CI_REGISTRY_USER" "$CI_REGISTRY_PASSWORD" | base64 | tr -d '\n')"
+      > /kaniko/.docker/config.json
+    # Cache de couches dans le registre : le `pip install` n'est rejoué que
+    # si requirements.txt change.
+    - >
+      /kaniko/executor
+      --context "$CI_PROJECT_DIR/backend"
+      --dockerfile "$CI_PROJECT_DIR/backend/Dockerfile"
+      --destination "$IMAGE_COMMIT"
+      --label "org.opencontainers.image.revision=$CI_COMMIT_SHA"
+      --cache=true --cache-repo "$CI_REGISTRY_IMAGE/cache"
+    # Commit dans l'étiquette OCI standard « revision », comme l'image
+    # construite par le serveur (deploiement/qvq-deploiement).
+
+verifier:
+  stage: verification
+  # L'image construite ci-dessus, et non une image Python générique : on
+  # vérifie exactement ce qui sera déployé. Entrypoint neutralisé : celui de
+  # l'image attend une base sur POSTGRES_HOST avant toute commande, ce que le
+  # runner gère déjà avec le service ci-dessous.
+  image:
+    name: "$IMAGE_COMMIT"
+    entrypoint: [""]
+  services:
+    - name: "$IMAGE_POSTGIS"
+      alias: db
+      # Propres au service, prioritaires sur celles du job ci-dessous que
+      # GitLab lui transmet aussi : sans elles, l'image postgis prendrait
+      # POSTGRES_USER=qvq et ferait de `qvq` le superuser du cluster.
+      variables:
+        POSTGRES_USER: postgres
+        POSTGRES_PASSWORD: verification-jetable
+  variables:
+    # Base et clé jetables, propres à ce job : aucun secret réel en CI.
+    POSTGRES_HOST: db
+    # Superuser du service (ces variables-là configurent aussi l'image
+    # postgis) : ne sert qu'à préparer la base de test, voir
+    # backend/scripts/preparer_base_test.py.
+    POSTGRES_SUPERUSER: postgres
+    POSTGRES_SUPERUSER_PASSWORD: verification-jetable
+    # Rôle applicatif aux droits de la production, sous lequel tournent
+    # migrations et tests.
+    POSTGRES_USER: qvq
+    POSTGRES_DB: postgres
+    POSTGRES_PASSWORD: verification-jetable-qvq
+    DJANGO_SECRET_KEY: verification-jetable
+    HOME: /tmp
+  script:
+    - cd /app
+    - sh scripts/verifications.sh

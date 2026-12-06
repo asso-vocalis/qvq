@@ -1,0 +1,14 @@
+{
+  "_comment": "Pré-provisionne la connexion à la base 'db' au démarrage de pgAdmin (PGADMIN_SERVER_JSON_FILE, lu nativement par l'image dpage/pgadmin4). Seule la structure de connexion est fournie : le mot de passe n'est jamais stocké ici, il reste à saisir à la première connexion — c'est celui du rôle applicatif 'qvq' (secrets/qvq_db_password.txt), PAS celui du superuser 'postgres' (secrets/postgres_password.txt), qui n'a aucun accès particulier à cette base au-delà de son rôle superuser. Si POSTGRES_DB/POSTGRES_USER sont modifiés dans .env, mettre à jour ce fichier en conséquence : il n'est pas interpolé avec les variables d'environnement.",
+  "Servers": {
+    "1": {
+      "Name": "Qui Vote Quoi (db)",
+      "Group": "Servers",
+      "Host": "db",
+      "Port": 5432,
+      "MaintenanceDB": "qvq",
+      "Username": "qvq",
+      "SSLMode": "prefer"
+    }
+  }
+}

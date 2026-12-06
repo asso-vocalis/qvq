@@ -1,0 +1,137 @@
+#!/bin/bash
+# Déploiement automatique de Qui Vote Quoi sur ce serveur, à chaque avance de
+# origin/main, après la même vérification que la CI.
+#
+# Lancé toutes les 5 minutes par la crontab du compte dédié `gitlab`
+# (deploiement/installer.sh), depuis le dépôt lui-même : rien hors du dépôt,
+# pas de root. Le compte n'a pas de shell de connexion ; il est membre de
+# `docker` (pour Compose) et du groupe du dépôt (pour avancer le checkout).
+#
+# Le serveur construit l'image lui-même, à partir du dépôt : le registre
+# GitLab n'est pas joignable d'ici (son authentification passe par une page
+# anti-robots que Docker ne sait pas franchir), seul le SSH du dépôt l'est.
+#
+# Quand origin/main désigne un autre commit que celui en service :
+#   0. si une tâche Celery est en cours : rien ne change, nouvel essai au
+#      passage suivant (voir taches_en_cours) ;
+#   1. vérification complète du commit (scripts/verifier.sh) dans un
+#      worktree temporaire, sans toucher au checkout en service ;
+#   2. si elle échoue : rien ne change, le commit est noté pour ne pas être
+#      revérifié toutes les 5 minutes, et le journal dit pourquoi ;
+#   3. sinon : avance rapide du checkout, construction de l'image depuis le
+#      worktree vérifié (commit dans l'étiquette OCI « revision »),
+#      migrations, relance de tous les services sauf `db` (voir plus bas).
+# Journal : journalctl -t qvq-deploiement
+#
+# Hors de git, propre à l'hôte :
+#   secrets/deploiement_ssh_ed25519   deploy key SSH en lecture seule (git fetch)
+#   secrets/known_hosts_gitlab        clé d'hôte du serveur GitLab (README)
+#   deploiement/.dernier-echec        dernier commit refusé par la vérification
+set -euo pipefail
+
+DEPOT=$(cd "$(dirname "$0")/.." && pwd)
+ECHEC="$DEPOT/deploiement/.dernier-echec"
+REVISION='{{index .Config.Labels "org.opencontainers.image.revision"}}'
+
+# Un seul déploiement à la fois : verrou sur ce script lui-même.
+exec 9<"$0"
+flock -n 9 || { echo "Déploiement déjà en cours"; exit 0; }
+
+# Le checkout doit être modifiable par ce compte (groupe du dépôt, voir
+# deploiement/preparer-depot.sh).
+[ -w "$DEPOT/.git" ] || { echo "$DEPOT/.git non modifiable par $(id -un)" >&2; exit 1; }
+
+# git sur un dépôt appartenant à un autre compte : déclaré sûr pour ces seules
+# commandes (aucune configuration écrite dans le compte), et accès au dépôt
+# GitLab par la deploy key, hôte vérifié contre secrets/known_hosts_gitlab.
+git_depot() {
+    GIT_SSH_COMMAND="ssh -i $DEPOT/secrets/deploiement_ssh_ed25519 -o IdentitiesOnly=yes \
+-o StrictHostKeyChecking=yes -o UserKnownHostsFile=$DEPOT/secrets/known_hosts_gitlab" \
+        git -c safe.directory="$DEPOT" -C "$DEPOT" "$@"
+}
+
+git_depot fetch --quiet origin main
+cible=$(git_depot rev-parse origin/main)
+en_service=$(docker inspect --format "$REVISION" qvq-web 2>/dev/null || true)
+[ "$cible" != "$en_service" ] || exit 0
+# Commit déjà refusé : on attend le suivant, sans relancer la vérification.
+[ "$cible" != "$(cat "$ECHEC" 2>/dev/null || true)" ] || exit 0
+
+# Nombre de tâches Celery en cours d'exécution. Relancer `worker` en tue une :
+# Docker n'accorde que 10 s à l'arrêt propre de Celery, et une tâche déjà
+# prise n'est pas rejouée (pas d'acks_late) — un import de plusieurs heures
+# serait perdu jusqu'à sa prochaine planification. Un worker arrêté ou qui ne
+# répond pas compte pour 0 : il n'exécute rien qu'on puisse protéger, et un
+# worker bloqué ne doit pas empêcher indéfiniment le déploiement qui le relance.
+taches_en_cours() {
+    local reponse
+    reponse=$(docker compose exec -T worker celery -A config inspect active --json --timeout 10 2>/dev/null) \
+        || { echo 0; return; }
+    python3 -c 'import json, sys; print(sum(len(t) for t in json.loads(sys.argv[1]).values()))' "$reponse" \
+        2>/dev/null || echo 0
+}
+
+reporter_si_taches() {
+    local nombre
+    nombre=$(cd "$DEPOT" && taches_en_cours)
+    if [ "$nombre" -gt 0 ]; then
+        echo "$nombre tâche(s) Celery en cours : déploiement de $cible reporté au passage suivant"
+        exit 0
+    fi
+}
+
+# Avant la vérification : pendant un import de plusieurs heures, ne pas la
+# relancer pour rien toutes les 5 minutes.
+reporter_si_taches
+
+# Le checkout doit pouvoir avancer jusqu'à la cible : sinon (modification
+# locale commitée, branche divergente), on ne déploie pas à l'aveugle.
+git_depot merge-base --is-ancestor HEAD "$cible" \
+    || { echo "Refus : le checkout ne peut pas avancer en avance rapide vers $cible" >&2; exit 1; }
+
+echo "Nouveau commit sur main : $cible, vérification"
+verif=$(mktemp -d)
+nettoyer() { git_depot worktree remove --force "$verif/depot" 2>/dev/null || true; rm -rf "$verif"; }
+trap nettoyer EXIT
+git_depot worktree add --quiet --detach "$verif/depot" "$cible"
+# Sortie complète recopiée au journal seulement en cas d'échec (sinon des
+# centaines de lignes à chaque déploiement).
+if ! "$verif/depot/scripts/verifier.sh" > "$verif/verification.log" 2>&1; then
+    tail -n 40 "$verif/verification.log" >&2
+    echo "$cible" > "$ECHEC"
+    echo "Vérification en échec : $cible NON déployé" >&2
+    exit 1
+fi
+
+# Et juste avant de toucher à quoi que ce soit : une tâche planifiée a pu
+# démarrer pendant la vérification. (Reste une fenêtre de quelques dizaines de
+# secondes, le temps de construire l'image, qu'on accepte.)
+reporter_si_taches
+
+git_depot merge --ff-only --quiet "$cible"
+# Image construite depuis le worktree vérifié, et non depuis le checkout en
+# service : elle contient exactement le commit vérifié, sans les fichiers
+# locaux non versionnés du checkout (dont certains, propres à d'autres
+# comptes, sont illisibles par celui-ci).
+docker build --quiet --label "org.opencontainers.image.revision=$cible" \
+    -t qvq-web:latest "$verif/depot/backend" >/dev/null
+cd "$DEPOT"
+# `db` n'est jamais recréé ici : un tag PostgreSQL d'une autre version majeure
+# redémarrerait sans surveillance sur des données qu'il ne sait pas lire
+# (pg_upgrade ou dump/restore à faire à la main, README « Déployer »). D'où le
+# --no-deps sur run ET up : sans lui, Compose recrée aussi les dépendances dont
+# la configuration a changé (vérifié : `run --rm web` recrée `db` si son tag
+# change). Contrepartie : `db` doit déjà tourner, sinon la migration échoue et
+# rien n'est remplacé.
+# Migrations avec la NOUVELLE image, avant de remplacer les conteneurs.
+docker compose run --rm --no-deps web python manage.py migrate --noinput
+# Tous les autres services : Compose ne recrée que ceux dont la configuration
+# ou le tag d'image a changé (web/worker/beat à chaque fois, leur image venant
+# d'être reconstruite), et télécharge une image dont le tag manque. Une image
+# republiée en amont sous le même tag n'est PAS téléchargée : rien ne passe en
+# service sans un changement versionné.
+services=$(docker compose config --services | grep -vx db)
+# shellcheck disable=SC2086  # un mot par service, voulu
+docker compose up -d --no-deps $services
+rm -f "$ECHEC"
+echo "Déployé : $cible"

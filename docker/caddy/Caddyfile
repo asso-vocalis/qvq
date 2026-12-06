@@ -1,0 +1,33 @@
+# Un seul site : HTTPS automatique (Let's Encrypt).
+# voir docs/architecture.md, section "Caddy : TLS + reverse proxy".
+# {$CADDY_DOMAIN} (voir .env, jamais commité) : le nom de domaine réel n'est
+# volontairement pas codé en dur ici, c'est une valeur provisoire.
+{$CADDY_DOMAIN} {
+	# Challenge ACME HTTP-01 désactivé au profit de TLS-ALPN-01 (passe
+	# entièrement par le 443) : historique lié à une redirection de port mal
+	# configurée sur la box, conservé tel quel une fois que ça a fonctionné —
+	# pas de raison de revenir à HTTP-01 maintenant. Le port 80 reste quand
+	# même redirigé côté box, mais uniquement pour la redirection HTTP->HTTPS
+	# automatique de Caddy ci-dessous (aucune config requise pour ça), jamais
+	# utilisé pour le challenge ACME lui-même.
+	tls {
+		issuer acme {
+			disable_http_challenge
+		}
+	}
+
+	# HSTS : Caddy ne l'ajoute PAS automatiquement (contrairement à ce qu'on
+	# pensait initialement) — à poser explicitement ici plutôt que côté Django
+	# (SECURE_HSTS_SECONDS), pour rester cohérent avec le principe "Caddy gère
+	# tout ce qui est TLS", voir backend/config/settings.py.
+	header Strict-Transport-Security "max-age=31536000"
+
+	# Compression des réponses : ni gunicorn ni Django ne compressent le HTML
+	# et le GeoJSON de la carte (plusieurs centaines de Ko à l'échelle de la
+	# France). Les fichiers statiques arrivent déjà précompressés par
+	# WhiteNoise, avec leur Content-Encoding : Caddy ne les recompresse pas.
+	encode zstd gzip
+
+	# web:8000 est résolu via le réseau interne Docker Compose (nom du service).
+	reverse_proxy web:8000
+}

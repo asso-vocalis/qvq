@@ -1,0 +1,28 @@
+# Surcouche de DÉVELOPPEMENT, à n'activer que sur un serveur de dev :
+#   COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml   (dans le .env de ce serveur)
+#
+# Jamais sur l'hôte de production, qui sert l'image immuable de
+# docker-compose.yml seul. Fichier nommé explicitement (et non
+# docker-compose.override.yml, que Compose chargerait tout seul partout).
+
+x-code-monte: &code-monte
+  volumes:
+    # Code de l'hôte monté à la place de celui de l'image : gabarits, CSS et
+    # JS visibles au rechargement de la page. Le code Python, lui, demande
+    # `docker compose restart web worker beat` (gunicorn et Celery ne
+    # rechargent pas). Les fichiers statiques viennent alors de
+    # backend/staticfiles sur l'hôte (`manage.py collectstatic` après un
+    # changement de CSS/JS), pas de ceux collectés dans l'image.
+    - ./backend:/app
+  # Compte de l'hôte propriétaire du checkout plutôt que l'utilisateur `app`
+  # de l'image : collectstatic et makemigrations écrivent dans le dossier
+  # monté, avec des fichiers qui restent modifiables depuis l'hôte.
+  user: "${QVQ_UID:-1000}:${QVQ_GID:-1000}"
+
+services:
+  web:
+    <<: *code-monte
+  worker:
+    <<: *code-monte
+  beat:
+    <<: *code-monte

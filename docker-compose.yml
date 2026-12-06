@@ -1,0 +1,250 @@
+services:
+  db:
+    image: postgis/postgis:18-3.7
+    container_name: qvq-db
+    restart: unless-stopped
+    command:
+      - postgres
+      - -c
+      - hba_file=/etc/postgresql/pg_hba.conf
+      - -c
+      - shared_buffers=512MB
+      - -c
+      - effective_cache_size=4GB
+      - -c
+      - work_mem=16MB
+      - -c
+      - maintenance_work_mem=256MB
+      - -c
+      - random_page_cost=1.1
+      - -c
+      - jit=off
+    shm_size: 256mb
+    environment:
+      # Mot de passe du rôle superuser "postgres" (bootstrap du cluster).
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
+      # Consommé par 10-init-qvq-role.sh, PAS par l'image postgres elle-même : mot
+      # de passe du rôle applicatif "qvq" créé au premier démarrage.
+      QVQ_DB_PASSWORD_FILE: /run/secrets/qvq_db_password
+    secrets:
+      - postgres_password
+      - qvq_db_password
+    volumes:
+      - postgres_data:/var/lib/postgresql
+      # Scripts dans /docker-entrypoint-initdb.d : exécutés une seule fois par
+      # l'image officielle, au tout premier démarrage (volume vide). Voir le
+      # commentaire en tête de fichier sur la séparation postgres/qvq.
+      - ./docker/postgres/10-init-qvq-role.sh:/docker-entrypoint-initdb.d/10-init-qvq-role.sh:ro
+      # Lu par le script ci-dessus. Hors de /docker-entrypoint-initdb.d : là,
+      # l'image l'exécuterait elle-même, mais sur la base `postgres`.
+      - ./backend/scripts/prerequis_superuser.sql:/etc/postgresql/prerequis_superuser.sql:ro
+      # Monté hors de PGDATA (et non par-dessus le pg_hba.conf généré dans le
+      # volume) : postgres relit ce fichier à CHAQUE démarrage via `hba_file`
+      # d'exécution d'initdb. Voir docker/postgres/pg_hba.conf.
+      - ./docker/postgres/pg_hba.conf:/etc/postgresql/pg_hba.conf:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-qvq} -d ${POSTGRES_DB:-qvq}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  db_backup:
+    image: prodrigestivill/postgres-backup-local:18-alpine-d257e5d
+    container_name: qvq-db-backup
+    restart: unless-stopped
+    environment:
+      POSTGRES_HOST: db
+      POSTGRES_DB: qvq
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
+      BACKUP_KEEP_DAYS: 7
+      BACKUP_KEEP_WEEKS: 4
+      BACKUP_KEEP_MONTHS: 6
+    secrets:
+      - postgres_password
+    volumes:
+      - db_backups:/backups
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 5m
+      timeout: 10s
+      retries: 3
+    depends_on:
+      db:
+        condition: service_healthy
+
+  redis:
+    # Broker Celery (base 0) et cache applicatif (base 1, voir
+    # backend/config/cache.py). Pas de volume : le contenu (queue de tâches,
+    # valeurs en cache) est transitoire par nature, on accepte de le perdre à un
+    # redémarrage du conteneur
+    image: redis:8.12.0-alpine
+    container_name: qvq-redis
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  web:
+    # Image immuable : le code servi est celui de l'image, construite depuis
+    # backend/, à la main (`docker compose build web`) ou par le déploiement
+    # automatique (deploiement/qvq-deploiement).
+    image: ${QVQ_IMAGE:-qvq-web:latest}
+    build: ./backend
+    container_name: qvq-web
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      # Rôle applicatif "qvq"
+      POSTGRES_PASSWORD_FILE: /run/secrets/qvq_db_password
+      DJANGO_SECRET_KEY_FILE: /run/secrets/django_secret_key
+      DJANGO_SUPERUSER_PASSWORD_FILE: /run/secrets/django_superuser_password
+    secrets:
+      - qvq_db_password
+      - django_secret_key
+      - django_superuser_password
+    group_add:
+      - "${QVQ_SECRETS_GID:?QVQ_SECRETS_GID manquant dans .env (groupe propriétaire des fichiers secrets/)}"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://localhost:8000/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  worker:
+    # Même image que `web` (un seul Dockerfile à maintenir) ; seule la commande change.
+    image: ${QVQ_IMAGE:-qvq-web:latest}
+    command: celery -A config worker -l info
+    container_name: qvq-worker
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      POSTGRES_PASSWORD_FILE: /run/secrets/qvq_db_password
+      DJANGO_SECRET_KEY_FILE: /run/secrets/django_secret_key
+    secrets:
+      - qvq_db_password
+      - django_secret_key
+    group_add:
+      - "${QVQ_SECRETS_GID:?QVQ_SECRETS_GID manquant dans .env (groupe propriétaire des fichiers secrets/)}"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  beat:
+    # Planificateur Celery Beat : un seul processus doit tourner (sans quoi les
+    # tâches planifiées seraient déclenchées en double) — ne pas scaler ce service.
+    image: ${QVQ_IMAGE:-qvq-web:latest}
+    command: >
+      celery -A config beat -l info
+      --scheduler django_celery_beat.schedulers:DatabaseScheduler
+    container_name: qvq-beat
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      POSTGRES_PASSWORD_FILE: /run/secrets/qvq_db_password
+      DJANGO_SECRET_KEY_FILE: /run/secrets/django_secret_key
+    secrets:
+      - qvq_db_password
+      - django_secret_key
+    group_add:
+      - "${QVQ_SECRETS_GID:?QVQ_SECRETS_GID manquant dans .env (groupe propriétaire des fichiers secrets/)}"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  pgadmin:
+    image: dpage/pgadmin4:9.19
+    container_name: qvq-pgadmin
+    restart: unless-stopped
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_DEFAULT_EMAIL:-admin@example.com}
+      PGADMIN_DEFAULT_PASSWORD_FILE: /run/secrets/pgadmin_password
+    secrets:
+      - pgadmin_password
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+      - ./docker/pgadmin/servers.json:/pgadmin4/servers.json:ro
+    ports:
+      # Restreint à localhost : outil d'admin DB
+      - "127.0.0.1:5050:80"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  caddy:
+    # Reverse proxy TLS : obtient/renouvelle automatiquement un certificat
+    # Let's Encrypt pour le domaine configuré (CADDY_DOMAIN, voir .env et
+    # docker/caddy/Caddyfile) et termine le HTTPS avant de transmettre à `web`
+    # en clair sur le réseau interne.
+    image: caddy:2.11.9-alpine
+    container_name: qvq-caddy
+    restart: unless-stopped
+    env_file:
+      # CADDY_DOMAIN : lu par docker/caddy/Caddyfile via {$CADDY_DOMAIN}. Même
+      # fichier .env que web/worker/beat (pas de raison d'en avoir un séparé
+      # pour cette seule variable, non sensible).
+      - .env
+    ports:
+      # 80 : uniquement pour la redirection automatique HTTP->HTTPS que Caddy
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./docker/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - web
+  smtp:
+    image: boky/postfix:5.2.1-alpine
+    container_name: qvq-smtp
+    restart: unless-stopped
+    environment:
+      TZ: Europe/Paris
+      RELAYHOST: "[ssl0.ovh.net]:587"
+      POSTFIX_smtp_tls_security_level: encrypt
+      RELAYHOST_USERNAME: ${SMTP_RELAIS_UTILISATEUR:-}
+      RELAYHOST_PASSWORD_FILE: /run/secrets/smtp_relais_password
+      ALLOW_EMPTY_SENDER_DOMAINS: "true"
+    secrets:
+      - smtp_relais_password
+    volumes:
+      # File d'attente sur un volume : un message en attente (OVH
+      # injoignable) survit à un redémarrage du conteneur.
+      - smtp_file:/var/spool/postfix
+
+volumes:
+  postgres_data:
+  pgadmin_data:
+  caddy_data:
+  caddy_config:
+  db_backups:
+  smtp_file:
+
+secrets:
+  postgres_password:
+    file: ./secrets/postgres_password.txt
+  qvq_db_password:
+    file: ./secrets/qvq_db_password.txt
+  django_secret_key:
+    file: ./secrets/django_secret_key.txt
+  pgadmin_password:
+    file: ./secrets/pgadmin_password.txt
+  django_superuser_password:
+    file: ./secrets/django_superuser_password.txt
+  smtp_relais_password:
+    file: ./secrets/smtp_relais_password.txt
