@@ -1,0 +1,23 @@
+{% extends "site/base.html" %}
+
+{% block title %}{{ titre_page }}{% endblock %}
+{% block meta_description %}Liste des lois et textes examinés par le Parlement, avec le détail des votes de chaque scrutin qui s'y rapporte.{% endblock %}
+
+{% block content %}
+<h1>Lois</h1>
+<p>
+    Un même texte de loi donne lieu à plusieurs scrutins (amendements, vote sur
+    l'ensemble...). Cette page les regroupe par loi plutôt que scrutin par
+    scrutin, pour naviguer plus facilement.
+</p>
+
+{% comment %}
+Région live hors du bloc remplacé : elle annonce le nombre de lois après
+chaque recherche, filtre, tri ou changement de page (hx-swap-oob).
+{% endcomment %}
+<p id="loi-annonce" class="visuellement-masque" role="status"></p>
+
+<div id="loi-page">
+    {% include "site/_loi_liste_fragment.html" %}
+</div>
+{% endblock %}

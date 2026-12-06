@@ -1,0 +1,76 @@
+{% comment %}
+Élus territoriaux (maire/conseil municipal, EPCI, département, région) du
+point résolu par RechercheParPointView, inclus par
+_circonscription_resultat_fragment.html. Contrairement à Elu (AN/Sénat),
+EluTerritorial n'a pas de parti associé (limitation RNE, voir
+docs/architecture.md) : chaque nom pointe vers sa fiche
+(site/elu_territorial_detail.html), qui porte le contact de la collectivité
+de rattachement (voir CollectiviteTerritoriale) — pas de badge parti ici
+(sauf pastille "Ma commune"/"Mon canton", voir plus bas). Les 4 listes
+sont repliées dans un <details> (comme les "anciens élus" AN/Sénat) — chacune
+affiche tout le conseil (communautaire/départemental/régional), pas
+seulement la part rattachée à la commune/au canton du citoyen (voir
+RechercheParPointView).
+
+Pastilles "Ma commune"/"Mon canton" (_badge_territorial.html) : l'EPCI et
+le département sont composés de délégués/élus envoyés par chacune de leurs
+communes/cantons membres — sans repère, impossible de distinguer, dans la
+liste complète, qui a été spécifiquement envoyé/voté par la commune/le
+canton du citoyen. Pas de pastille équivalente pour la région : élue sur une
+liste unique couvrant tout le territoire régional, il n'existe pas de
+sous-groupe "voté spécifiquement par mon secteur" à distinguer (voir
+docs/architecture.md).
+{% endcomment %}
+{% if conseil_municipal or conseillers_epci or conseillers_departementaux or conseillers_regionaux %}
+<h3>Élus locaux</h3>
+
+{% if conseil_municipal %}
+<details>
+    <summary>Conseil municipal ({{ conseil_municipal|length }} élu(s))</summary>
+    <ul>
+        {% for elu in conseil_municipal %}
+        <li><a href="{% url 'site:elu-territorial-detail' elu.slug %}">{{ elu.prenom }} {{ elu.nom }}</a>{% if elu.fonction %} — {{ elu.fonction }}{% endif %}</li>
+        {% endfor %}
+    </ul>
+</details>
+{% endif %}
+
+{% if conseillers_epci %}
+<details>
+    <summary>Intercommunalité{% if conseillers_epci.0.epci_nom %} — {{ conseillers_epci.0.epci_nom }}{% endif %} ({{ conseillers_epci|length }} élu(s))</summary>
+    <ul>
+        {% for elu in conseillers_epci %}
+        <li>
+            {% if elu.commune_code == commune_code %}{% include "site/_badge_territorial.html" with libelle="Ma commune" %}{% endif %}
+            <a href="{% url 'site:elu-territorial-detail' elu.slug %}">{{ elu.prenom }} {{ elu.nom }}</a>{% if elu.fonction %} — {{ elu.fonction }}{% endif %}
+        </li>
+        {% endfor %}
+    </ul>
+</details>
+{% endif %}
+
+{% if conseillers_departementaux %}
+<details>
+    <summary>Département{% if conseillers_departementaux.0.departement_nom %} — {{ conseillers_departementaux.0.departement_nom }}{% endif %} ({{ conseillers_departementaux|length }} élu(s))</summary>
+    <ul>
+        {% for elu in conseillers_departementaux %}
+        <li>
+            {% if elu.canton_code == mon_canton_code %}{% include "site/_badge_territorial.html" with libelle="Mon canton" %}{% endif %}
+            <a href="{% url 'site:elu-territorial-detail' elu.slug %}">{{ elu.prenom }} {{ elu.nom }}</a>{% if elu.fonction %} — {{ elu.fonction }}{% endif %}
+        </li>
+        {% endfor %}
+    </ul>
+</details>
+{% endif %}
+
+{% if conseillers_regionaux %}
+<details>
+    <summary>Conseil régional{% if conseillers_regionaux.0.region_nom %} — {{ conseillers_regionaux.0.region_nom }}{% endif %} ({{ conseillers_regionaux|length }} élu(s))</summary>
+    <ul>
+        {% for elu in conseillers_regionaux %}
+        <li><a href="{% url 'site:elu-territorial-detail' elu.slug %}">{{ elu.prenom }} {{ elu.nom }}</a>{% if elu.fonction %} — {{ elu.fonction }}{% endif %}</li>
+        {% endfor %}
+    </ul>
+</details>
+{% endif %}
+{% endif %}

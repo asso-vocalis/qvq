@@ -1,0 +1,16 @@
+{% comment %}
+En-têtes triables des tableaux du site (fiche élu, listes). Chaque élément
+de `colonnes` : cle, libelle, aria_sort, ordre_suivant, ordre_suivant_libelle,
+et `fixe` pour une colonne non triable (simple étiquette).
+Chaque en-tête est un lien : tri côté serveur, qui
+marche sans JavaScript et garde une URL. `aria-sort` sur la seule colonne
+triée dit l'ordre en cours ; le texte masqué du lien dit ce que fera le clic.
+Les flèches sont décoratives : l'information passe par ces deux attributs.
+{% endcomment %}
+<tr>
+    {% for colonne in colonnes %}
+    <th scope="col"{% if colonne.aria_sort %} aria-sort="{{ colonne.aria_sort }}"{% endif %}>
+        {% if colonne.fixe %}{{ colonne.libelle }}{% else %}<a class="tri-colonne" id="tri-{{ colonne.cle }}" href="{% querystring tri=colonne.cle ordre=colonne.ordre_suivant page=None %}">{{ colonne.libelle }}<span class="tri-indicateur" aria-hidden="true">{% if colonne.aria_sort == "ascending" %}▲{% elif colonne.aria_sort == "descending" %}▼{% else %}↕{% endif %}</span><span class="visuellement-masque"> : trier par ordre {{ colonne.ordre_suivant_libelle }}</span></a>{% endif %}
+    </th>
+    {% endfor %}
+</tr>

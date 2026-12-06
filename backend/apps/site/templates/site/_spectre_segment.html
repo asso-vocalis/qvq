@@ -1,0 +1,8 @@
+{% load l10n %}{# Segment cliquable d'une barre de l'échiquier (accueil.html), partagé entre l'axe gauche/droite et le segment "sans groupe" hors axe. #}
+<button type="button" class="spectre-segment{% if classe %} {{ classe }}{% endif %}"
+        style="flex-grow: {{ parti.effectif_actuel|unlocalize }}; background-color: {{ parti.couleur }};"
+        data-parti-sigle="{{ parti.sigle }}"
+        data-parti-nom="{{ parti.nom }}"
+        data-parti-effectif="{{ parti.effectif_actuel }} élu{{ parti.effectif_actuel|pluralize }}"
+        data-parti-url="{% url 'site:parti-detail' parti.slug %}"
+        aria-expanded="false" tabindex="-1"></button>

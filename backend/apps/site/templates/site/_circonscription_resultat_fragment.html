@@ -1,0 +1,73 @@
+{% if erreur %}
+<p><em>{{ erreur }}</em></p>
+{% elif not circonscription %}
+<p><em>Aucune circonscription trouvée à cet endroit (hors de France, ou en mer).</em></p>
+{% else %}
+<h2>{{ circonscription }}</h2>
+{% comment %}
+Le lieu résolu, nommé explicitement : la circonscription ne suffit pas à se
+reporter sur le terrain (elle couvre des dizaines de communes), et « vos élus
+ici » sans dire où « ici » ne répond pas à la question posée — en particulier
+après « Où suis-je ? », où le visiteur n'a rien vu de la carte. `data-lieu`
+est repris par carte-circonscriptions.js pour l'annonce vocale.
+{% endcomment %}
+{% if commune %}
+    <p class="fiche-lieu" data-lieu="{{ commune.nom }}">
+        Vos élus à {{ commune.nom }}{% if commune_departement %} ({{ commune_departement }}){% endif %}
+    </p>
+{% endif %}
+<h3>Élus nationaux</h3>
+{% if deputes or senateurs %}
+<ul>
+    {% for elu in deputes %}
+    <li>
+        {% include "site/_badge_chambre.html" with chambre=elu.chambre %}
+        <a href="{% url 'site:elu-detail' elu.slug %}">{{ elu.prenom }} {{ elu.nom }}</a> —
+        {% if elu.dernier_parti %}<a href="{% url 'site:parti-detail' elu.dernier_parti.slug %}">{{ elu.dernier_parti.sigle }}</a>{% else %}parti inconnu{% endif %}
+    </li>
+    {% endfor %}
+    {% for elu in senateurs %}
+    <li>
+        {% include "site/_badge_chambre.html" with chambre=elu.chambre %}
+        <a href="{% url 'site:elu-detail' elu.slug %}">{{ elu.prenom }} {{ elu.nom }}</a> —
+        {% if elu.dernier_parti %}<a href="{% url 'site:parti-detail' elu.dernier_parti.slug %}">{{ elu.dernier_parti.sigle }}</a>{% else %}parti inconnu{% endif %}
+    </li>
+    {% endfor %}
+</ul>
+{% else %}
+<p><em>Aucun élu actuellement en mandat trouvé pour cette circonscription.</em></p>
+{% endif %}
+
+{% if deputes_anciens or senateurs_anciens %}
+<details>
+    <summary>Afficher les {{ nombre_anciens }} ancien(s) élu(s) de cette circonscription</summary>
+    <ul>
+        {% for elu in deputes_anciens %}
+        <li>
+            {% include "site/_badge_chambre.html" with chambre=elu.chambre %}
+            <a href="{% url 'site:elu-detail' elu.slug %}">{{ elu.prenom }} {{ elu.nom }}</a> —
+            {% if elu.dernier_parti %}<a href="{% url 'site:parti-detail' elu.dernier_parti.slug %}">{{ elu.dernier_parti.sigle }}</a>{% else %}parti inconnu{% endif %}
+            (jusqu'au {{ elu.date_fin_mandat|default:"date de fin inconnue" }})
+        </li>
+        {% endfor %}
+        {% for elu in senateurs_anciens %}
+        <li>
+            {% include "site/_badge_chambre.html" with chambre=elu.chambre %}
+            <a href="{% url 'site:elu-detail' elu.slug %}">{{ elu.prenom }} {{ elu.nom }}</a> —
+            {% if elu.dernier_parti %}<a href="{% url 'site:parti-detail' elu.dernier_parti.slug %}">{{ elu.dernier_parti.sigle }}</a>{% else %}parti inconnu{% endif %}
+            (jusqu'au {{ elu.date_fin_mandat|default:"date de fin inconnue" }})
+        </li>
+        {% endfor %}
+    </ul>
+</details>
+{% endif %}
+
+{% include "site/_elus_territoriaux_resultat_fragment.html" %}
+
+<h3>Élus européens</h3>
+<p>
+    Vous votez aussi pour vos eurodéputés, élus sur une liste nationale
+    unique (pas de circonscription) —
+    <a href="{% url 'site:elu-liste' %}?chambre=UE">voir la liste des eurodéputés</a>.
+</p>
+{% endif %}

@@ -1,0 +1,13 @@
+{% comment %}
+Collaborateurs d'un député, chargés à la demande (voir collaborateurs_elu).
+Le titre reprend le focus du lien qu'il remplace.
+{% endcomment %}
+<div class="fiche-collaborateurs">
+    {% if fragment %}<h3 tabindex="-1" autofocus>Collaborateurs</h3>{% endif %}
+    <ul>
+        {% for collaborateur in collaborateurs %}
+        <li>{{ collaborateur.civilite }} {{ collaborateur.prenom }} {{ collaborateur.nom }}</li>
+        {% endfor %}
+    </ul>
+    <p class="fiche-identite-source">Liste publiée par l'Assemblée nationale.</p>
+</div>

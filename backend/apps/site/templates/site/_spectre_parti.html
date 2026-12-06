@@ -1,0 +1,2 @@
+{# Parti d'une chambre dans la liste de l'échiquier (accueil.html). #}
+<li><a href="{% url 'site:parti-detail' parti.slug %}"><span class="pastille-parti" style="--parti-couleur: {{ parti.couleur }}" aria-hidden="true"></span> {{ parti.sigle }}<span class="visuellement-masque">, {{ parti.nom }},</span> <span class="spectre-effectif">{{ parti.effectif_actuel }}<span class="visuellement-masque"> élu{{ parti.effectif_actuel|pluralize }}</span></span></a></li>

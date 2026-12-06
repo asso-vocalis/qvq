@@ -1,0 +1,78 @@
+{% if htmx %}<title>{{ titre_page }} — Qui Vote Quoi</title>
+<p id="loi-annonce" class="visuellement-masque" role="status" hx-swap-oob="true">{{ annonce }}</p>{% endif %}
+{% comment %}
+Fragment de /lois/ (voir loi_liste.html), même modèle que les autres
+listes : formulaire de filtres (vrai GET, `input` écouté sur le
+formulaire, tri et taille de page reportés en champs cachés), tableau
+triable par en-têtes (_entetes_triables.html, le statut n'y est qu'une
+étiquette) et pied de liste standard (_pied_liste.html).
+{% endcomment %}
+<form id="loi-filtres" class="filtres" action="{% url 'site:loi-liste' %}" method="get"
+      hx-get="{% url 'site:loi-liste' %}" hx-trigger="input delay:300ms" hx-target="#loi-page" hx-push-url="true">
+    {% for cle, valeur in caches_filtres %}<input type="hidden" name="{{ cle }}" value="{{ valeur }}">{% endfor %}
+    <label for="loi-recherche">
+        Rechercher par titre
+        <input type="search" id="loi-recherche" name="q" placeholder="ex : immigration, retraites"
+               value="{{ request.GET.q }}" autocomplete="off">
+    </label>
+    <label for="chambre-filter">
+        Chambre
+        <select id="chambre-filter" name="chambre">
+            <option value="" {% if not request.GET.chambre %}selected{% endif %}>Toutes</option>
+            <option value="AN" {% if request.GET.chambre == "AN" %}selected{% endif %}>Assemblée nationale</option>
+            <option value="SENAT" {% if request.GET.chambre == "SENAT" %}selected{% endif %}>Sénat</option>
+            <option value="UE" {% if request.GET.chambre == "UE" %}selected{% endif %}>Parlement européen</option>
+        </select>
+    </label>
+    <label for="resultat-filter">
+        Statut
+        <select id="resultat-filter" name="resultat">
+            <option value="" {% if not request.GET.resultat %}selected{% endif %}>Tous</option>
+            <option value="EN_COURS" {% if request.GET.resultat == "EN_COURS" %}selected{% endif %}>En cours d'examen</option>
+            <option value="ADOPTE" {% if request.GET.resultat == "ADOPTE" %}selected{% endif %}>Adopté ou promulgué</option>
+            <option value="REJETE" {% if request.GET.resultat == "REJETE" %}selected{% endif %}>Rejeté</option>
+            <option value="RETIREE" {% if request.GET.resultat == "RETIREE" %}selected{% endif %}>Retiré</option>
+            <option value="NON_ABOUTI" {% if request.GET.resultat == "NON_ABOUTI" %}selected{% endif %}>Non abouti (législature terminée)</option>
+        </select>
+    </label>
+    <label for="thematique-filter">
+        Thématique
+        <select id="thematique-filter" name="thematique">
+            <option value="" {% if not request.GET.thematique %}selected{% endif %}>Toutes</option>
+            {% for thematique in thematiques_disponibles %}
+            <option value="{{ thematique.code }}" {% if request.GET.thematique == thematique.code %}selected{% endif %}>{{ thematique.nom }}</option>
+            {% endfor %}
+        </select>
+    </label>
+    <noscript><button type="submit">Afficher</button></noscript>
+</form>
+
+<div id="loi-liste" hx-boost="true" hx-target="#loi-page" hx-push-url="true">
+{% if lois %}
+<h2 id="loi-resultats-titre" class="visuellement-masque" tabindex="-1"{% if focus_resultats %} autofocus{% endif %}>Résultats{% if is_paginated %}, page {{ page_obj.number }} sur {{ page_obj.paginator.num_pages }}{% endif %}</h2>
+<div class="tableau-defilant">
+<table class="tableau-lois">
+    <caption class="visuellement-masque">Lois{% if is_paginated %}, page {{ page_obj.number }} sur {{ page_obj.paginator.num_pages }}{% endif %}</caption>
+    <thead>{% include "site/_entetes_triables.html" %}</thead>
+    <tbody hx-boost="false">
+        {% for loi in lois %}
+        <tr>
+            <th scope="row">
+                {% for chambre in loi.chambres %}{% include "site/_badge_chambre.html" with chambre=chambre %}{% endfor %}
+                <a href="{% url 'site:loi-detail' loi.slug %}">{{ loi.titre }}</a>
+                {% for thematique in loi.thematiques.all %}{% if thematique.code != "autre-non-classe" %}{% include "site/_badge_thematique.html" with thematique=thematique %}{% endif %}{% endfor %}
+            </th>
+            <td class="tableau-lois-date">{{ loi.date_derniere_activite|default:"—" }}</td>
+            <td>{% include "site/_badge_statut_loi.html" with loi=loi %}{% if loi.type_procedure %}<span class="tableau-lois-procedure">{{ loi.type_procedure }}</span>{% endif %}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+</div>
+{% include "site/_pied_liste.html" %}
+{% elif request.GET.q %}
+<p class="etat-vide"><em>Aucune loi ne correspond à « {{ request.GET.q }} ».</em></p>
+{% else %}
+<p class="etat-vide"><em>Aucune loi ne correspond à ces filtres.</em></p>
+{% endif %}
+</div>

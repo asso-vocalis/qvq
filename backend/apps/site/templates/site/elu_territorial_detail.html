@@ -1,0 +1,40 @@
+{% extends "site/base.html" %}
+
+{% block title %}{{ elu.prenom }} {{ elu.nom }}{% endblock %}
+{% block meta_description %}{{ elu.prenom }} {{ elu.nom }}, {{ elu.get_echelon_display|lower }}{% if elu.fonction %} ({{ elu.fonction }}){% endif %} — coordonnées de contact.{% endblock %}
+
+{% block content %}
+<hgroup class="fiche-entete">
+    <h1>{{ elu.prenom }} {{ elu.nom }}</h1>
+    <p>
+        {% include "site/_badge_territorial.html" with libelle=elu.get_echelon_display %}
+        {% if elu.fonction %}{{ elu.fonction }}{% endif %}
+        {% if elu.commune_nom %} — {{ elu.commune_nom }}{% elif elu.epci_nom %} — {{ elu.epci_nom }}{% elif elu.departement_nom %} — {{ elu.departement_nom }}{% elif elu.region_nom %} — {{ elu.region_nom }}{% endif %}
+    </p>
+    {% if elu.elu %}<p>Aussi parlementaire : {% include "site/_badge_chambre.html" with chambre=elu.elu.chambre %} <a href="{% url 'site:elu-detail' elu.elu.slug %}">fiche de {{ elu.elu.prenom }} {{ elu.elu.nom }}</a></p>{% endif %}
+</hgroup>
+
+<h2>Contacter</h2>
+{% with contact=elu.collectivite %}
+{% if contact.telephone or contact.email or contact.site_web or contact.adresse_ligne %}
+<ul class="liste-simple liste-compacte">
+    <li class="rangee-liste"><strong>{{ contact.nom }}</strong></li>
+    {% if contact.adresse_ligne or contact.adresse_code_postal or contact.adresse_commune %}
+    <li class="rangee-liste">{{ contact.adresse_ligne }} {{ contact.adresse_code_postal }} {{ contact.adresse_commune }}</li>
+    {% endif %}
+    {% if contact.telephone %}
+    <li class="rangee-liste">Téléphone : <a href="tel:{{ contact.telephone }}">{{ contact.telephone }}</a></li>
+    {% endif %}
+    {% if contact.email %}
+    <li class="rangee-liste">Email : <a href="mailto:{{ contact.email }}">{{ contact.email }}</a></li>
+    {% endif %}
+    {% if contact.site_web %}
+    <li class="rangee-liste">Site web : <a href="{{ contact.site_web }}" rel="noopener" target="_blank">{{ contact.site_web }}</a></li>
+    {% endif %}
+</ul>
+<p class="meta">Coordonnées de {{ contact.nom }} — cette fiche ne donne pas de contact nominatif pour cet élu, uniquement celui de sa collectivité de rattachement.</p>
+{% else %}
+<p class="etat-vide"><em>Aucune coordonnée de contact disponible pour l'instant pour cette collectivité.</em></p>
+{% endif %}
+{% endwith %}
+{% endblock %}

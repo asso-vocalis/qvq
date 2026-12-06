@@ -1,0 +1,114 @@
+{% load static %}
+{% comment %}
+Carte des territoires (Leaflet + tuiles IGN, voir site/js/
+carte-circonscriptions.js, générique par attribut data-carte-circonscriptions,
+donc réutilisable tel quel) : partagée entre site/recherche_circonscription.html
+et site/accueil.html. Attend un contexte `hauteur_carte` optionnel (chaîne CSS,
+ex: "400px") — sans lui, la hauteur est laissée au CSS de la page appelante
+(voir .panneau-carte sur l'accueil, depuis la refonte graphique) — et
+`niveaux_carte` / `niveau_carte_defaut` (voir apps.site.views.NIVEAUX_CARTE),
+qui rendent le sélecteur d'échelon ci-dessus.
+
+Accessibilité, deux points structurants :
+- la carte est une `region` nommée (rôle + `aria-label`) : sans cela, un
+  lecteur d'écran annonçait « groupe » sans nom, la carte étant un `div` sans
+  rôle. Le mode d'emploi qui était décrit par `aria-describedby` a été
+  supprimé (demande explicite) ; le nom de la région reste, et les
+  interactions au clavier sont documentées dans `docs/architecture.md` ;
+- les actions au clavier existent parce que la carte n'est PAS utilisable au
+  clavier autrement (MapLibre sait déplacer et zoomer, pas sélectionner un
+  point) : Entrée/Espace résout le point au centre, ce que le clic à la souris
+  fait ailleurs sur la carte ;
+
+Le fond de carte est celui de MapLibre : tuiles raster IGN Géoplateforme
+(`data.geopf.fr/wmts`, service public sans clé), identique à celui utilisé
+avant avec Leaflet — le passage de bibliothèque ne change pas l'apparence
+du site, seulement la façon dont la carte est composée (rendu WebGL, tuiles
+de territoires). Voir `carte-circonscriptions.js` et
+`apps.site.views.TerritoiresTuilesView`.
+{% endcomment %}
+<div class="carte-bloc">
+    {% comment %}
+    `.carte-zone` est le repère de positionnement des deux panneaux posés SUR
+    la carte (puces de niveau, légende) : ils sont frères du conteneur
+    MapLibre, pas enfants, pour ne pas y injecter de nœuds à côté de ceux du
+    moteur de rendu. `hidden` sur les deux tant que le JS n'a rien à y mettre :
+    sans JavaScript, ils resteraient des cadres vides et des boutons morts.
+    {% endcomment %}
+    <div class="carte-zone">
+        <div id="carte" data-carte-circonscriptions
+             role="region"
+             aria-label="Carte des territoires"
+             data-url-resolution-point="{% url 'site:recherche-circonscription-point' %}"
+             data-url-territoire="{% url 'site:recherche-circonscription-territoire' %}"
+             data-url-legende="{% url 'site:recherche-circonscription-legende' %}"
+             data-url-contours="{% url 'site:recherche-circonscription-contours' %}"
+             data-niveau-defaut="{{ niveau_carte_defaut }}"
+             {% if hauteur_carte %}style="height: {{ hauteur_carte }};"{% endif %}></div>
+
+        {% comment %}
+        Puces de niveau : **unique contrôle** de l'échelon affiché — le
+        `<select>` de la barre d'outils a été supprimé, les puces le
+        remplaçant sur tous les écrans, téléphone compris (elles y étaient
+        masquées, ce qui ne laissait aucun moyen d'en changer).
+
+        Un `radiogroup` — et non cinq boutons indépendants — pour qu'un lecteur
+        d'écran annonce « 3 sur 5 » et que les flèches suffisent à changer
+        d'échelon. `data-libelle` porte le libellé **complet** (« EPCI
+        (intercommunalités) ») : celui des puces est abrégé pour tenir sur une
+        ligne, et c'est le libellé complet qui doit être annoncé quand
+        l'échelon change (voir `libelleEchelon` dans carte-circonscriptions.js).
+        {% endcomment %}
+        <div class="carte-puces" role="radiogroup" aria-label="Territoire affiché" data-carte-puces hidden>
+            {% for valeur, libelle in niveaux_puces_carte %}
+                <button type="button" role="radio" data-niveau="{{ valeur }}"
+                        data-libelle="{{ libelle }}"
+                        aria-checked="{% if valeur == niveau_carte_defaut %}true{% else %}false{% endif %}"
+                        tabindex="{% if valeur == niveau_carte_defaut %}0{% else %}-1{% endif %}">{{ libelle }}</button>
+            {% endfor %}
+        </div>
+
+        {% comment %}
+        Légende : une ligne par parti présent dans la vue, avec ses sièges
+        dans la zone visible (tous, pas seulement là où il est en tête) et le
+        nombre de territoires de l'échelon où il est en tête (voir
+        TerritoiresLegendeView). Chaque ligne est un bouton : c'est le filtre
+        par parti, sans contrôle séparé à côté — cliquer une ligne n'affiche
+        plus que les territoires dont ce parti est majoritaire ; un parti en
+        tête nulle part est listé mais inactif.
+
+        Repliable (`aria-expanded` + `aria-controls`) : sur téléphone, la liste
+        ouverte recouvrait près de la moitié de la carte, qui est le seul moyen
+        de voir ce qu'on filtre. Repliée, elle ne coûte qu'une ligne ; sur
+        grand écran elle reste ouverte au chargement (voir
+        carte-circonscriptions.js).
+        {% endcomment %}
+        <div class="carte-legende" data-carte-legende hidden>
+            <button type="button" class="carte-legende-titre" data-carte-legende-bascule
+                    aria-expanded="true" aria-controls="carte-legende-corps">
+                <span>Parti dominant et sièges</span>
+                <span class="carte-legende-indice" data-carte-legende-indice aria-hidden="true"></span>
+            </button>
+            <div id="carte-legende-corps" data-carte-legende-corps>
+                <ul data-carte-legende-liste></ul>
+                <button type="button" class="carte-legende-tout" data-carte-legende-tout hidden>
+                    Tout afficher
+                </button>
+            </div>
+        </div>
+
+    </div>
+    <p id="carte-statut" class="carte-message" role="status"></p>
+    {% comment %}
+    Le mode d'emploi affiché sous la carte (« cliquez sur un territoire… ») a
+    été supprimé sur demande : il prenait de la hauteur sans rien apprendre.
+    Le `<noscript>`, lui, reste — sans JavaScript la carte est une zone vide,
+    et il faut renvoyer vers le champ de recherche plutôt que laisser une page
+    morte. Il n'est rendu que sans JavaScript, donc invisible pour tous les
+    autres.
+    {% endcomment %}
+    <noscript>
+        Sans JavaScript, la carte n’est pas affichable&nbsp;: utilisez le champ
+        de recherche ci-dessus, qui fonctionne sans JavaScript.
+    </noscript>
+</div>

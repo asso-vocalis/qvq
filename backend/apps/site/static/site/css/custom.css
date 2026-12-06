@@ -1,0 +1,2749 @@
+/* Surcharge de la palette Pico.css.
+ *
+ * Chargé après pico.classless.min.css (voir base.html) : les variables ci-dessous
+ * remplacent celles du thème clair de Pico. Fond allégé (#F4F6F5, quasi-blanc à
+ * peine bleuté) depuis la refonte graphique de l'accueil/bandeau/pied de page
+ * (maquette validée par l'utilisateur, 2026-08-05) — l'ancien fond plein
+ * #DAE5ED devient --qvq-carte-tint (voir plus bas), réutilisé comme teinte
+ * d'accent sur des zones ponctuelles (bandeau, encarts) plutôt que sur toute la
+ * page : continuité de marque, pas une rupture de palette.
+ *
+ * Contrastes vérifiés par calcul de luminance relative WCAG 2.x par rapport au
+ * NOUVEAU fond #F4F6F5 (recalculés à cette occasion, l'ancien calcul contre
+ * #DAE5ED n'est plus la référence) :
+ *   - --pico-color (texte principal, hérité de Pico, pas touché) : 15,17:1.
+ *   - --pico-muted-color (texte secondaire : footer, pagination) : #4b5a63,
+ *     6,58:1 — toujours largement AA malgré un fond plus clair.
+ *   - --pico-primary (couleur des liens) : unifié sur le bleu marine
+ *     institutionnel de la refonte (--qvq-marine, #1f3a5c, 10,64:1) plutôt que
+ *     l'ancien #015887 — un seul bleu d'accent sur tout le site désormais,
+ *     partagé avec les nouveaux composants (masthead, hero...).
+ *
+ * Sélecteur `:root:not([data-theme="dark"])` et non `[data-theme="light"]` :
+ * c'est la portée qui couvre aussi le cas où le <html> ne porte AUCUN
+ * attribut `data-theme` — donc le cas sans JavaScript, où l'on veut ce fond
+ * clair. En pratique `site/js/theme.js` pose toujours "light" ou "dark" (le
+ * mode automatique y est résolu en JavaScript, cf. son commentaire) : le
+ * sélecteur large ne sert plus que de filet de sécurité.
+ */
+:root:not([data-theme="dark"]) {
+    --pico-background-color: #F4F6F5;
+    --pico-muted-color: #4b5a63;
+    --pico-primary: #1f3a5c;
+    --pico-primary-background: #1f3a5c;
+    --pico-primary-underline: rgba(31, 58, 92, 0.5);
+    --pico-primary-hover: #14283f;
+    --pico-primary-hover-background: #14283f;
+    --pico-primary-focus: rgba(31, 58, 92, 0.5);
+}
+
+/* --- Tokens de la refonte graphique (accueil, bandeau, pied de page) ---
+ * Espace de noms --qvq- distinct de --pico- : composants propres au site,
+ * pas une surcharge du thème Pico. Polices en pile système (pas de webfont à
+ * embarquer, cohérent avec l'absence de pipeline de build du projet — voir
+ * CLAUDE.md) : une sérif à caractère pour les titres (ton éditorial/
+ * institutionnel), une sans-serif système pour le texte courant (déjà géré
+ * par Pico via --pico-font-family, pas dupliqué ici), une monospace pour les
+ * chiffres/dates/libellés techniques (nombres tabulaires alignés en colonne).
+ * Couleurs vérifiées WCAG 2.x contre --pico-background-color (#F4F6F5) ET
+ * --qvq-carte-tint (#DCE6ED, fond des encarts) :
+ *   - --qvq-marine (texte/liens) : 10,64:1 / 9,12:1.
+ *   - --qvq-encre-douce (texte secondaire) : 6,58:1 / 5,64:1.
+ *   - --qvq-or : 3,69:1 sur #F4F6F5 — sous le seuil AA texte (4,5:1), donc
+ *     jamais utilisé comme couleur de texte ; réservé aux accents graphiques
+ *     (puces, contours, dégradé du spectre politique), qui ne demandent que
+ *     3:1 (WCAG 1.4.11, composants non textuels).
+ */
+:root {
+    --qvq-police-affichage: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+    --qvq-police-donnees: "SF Mono", "Cascadia Code", "Consolas", ui-monospace, monospace;
+    --qvq-encre-douce: #4b5a63;
+    --qvq-marine: #1f3a5c;
+    --qvq-marine-forte: #14283f;
+    --qvq-or: #9c7a34;
+    --qvq-ligne: #c7d2d3;
+    --qvq-carte-tint: #dce6ed;
+    /* Encre posée SUR un aplat d'accent (--qvq-marine). Elle suit l'aplat et
+     * non le thème, sinon le texte disparaît dès que l'un des deux bascule :
+     * c'est exactement ce qui rendait les boutons « Rechercher », « Où suis-je
+     * ? » et la puce d'échelon active illisibles en thème sombre. */
+    --qvq-sur-accent: #f4f6f5;
+    /* Positions de vote (barre, badges, histogramme), contraste avec le fond :
+     * pour 4,72:1, contre 5,18:1, abstention 4,63:1, absent 4,03:1 (au moins
+     * 3:1 aussi sur --qvq-carte-tint). Texte --qvq-sur-vote sur les trois
+     * premières : au moins 4,5:1. */
+    --qvq-vote-pour: #2e7d32;
+    --qvq-vote-contre: #c62828;
+    --qvq-vote-abstention: #b45309;
+    --qvq-vote-absent: #607d8b;
+    --qvq-sur-vote: #fff;
+    /* Pico compose ses boutons avec ce token ; sa valeur par défaut est
+     * `#fff` dans les deux thèmes, ce qui ne va pas dès lors qu'on éclaircit
+     * le fond d'accent en thème sombre (voir plus bas). */
+    --pico-primary-inverse: #f4f6f5;
+}
+
+/* --- Variante sombre ---
+ * Passés en thème sombre, on ne peut pas se contenter d'enlever l'ancien
+ * `data-theme="light"` (choix d'avant, cf. commentaire du bloc Pico en haut
+ * de ce fichier) : il faut redéfinir chaque token dont la valeur claire
+ * n'est pas lisible sur fond sombre. Ce bloc et le bloc clair ci-dessus sont
+ * donc les deux seules sources de palette du site ; `site/js/theme.js` pose
+ * `data-theme="dark"` pour le choix explicite du visiteur comme pour le mode
+ * automatique sous un système sombre, ce qui évite d'avoir à dupliquer cette
+ * liste dans un `@media (prefers-color-scheme: dark`) — Pico n'appliquant sa
+ * propre palette sombre qu'à `:root:not([data-theme])`, de spécificité égale
+ * mais dans une feuille chargée avant la nôtre : il l'écrasait en mode auto.
+ * Contraste recalculé (luminance relative WCAG 2.x) contre le fond #121a1e ET
+ * le fond d'encart #1b262c :
+ *   - --pico-primary / --qvq-marine (liens, titres d'encart) : 10,24:1 / 8,97:1.
+ *   - --pico-muted-color / --qvq-encre-douce (texte secondaire) : 8,16:1 / 7,15:1.
+ *   - --qvq-or : 8,39:1 / 7,35:1 — en clair il était à 3,69:1, sous le seuil
+ *     AA texte, d'où son usage réservé aux accents graphiques ; en sombre il
+ *     devient franchement lisible, on le garde donc strictement au même
+ *     usage (aucun texte n'y est écrit).
+ *   - --qvq-ligne (filets) : 1,50:1 — décoratif, comme les filets clairs.
+ */
+:root[data-theme="dark"] {
+    --pico-background-color: #121a1e;
+    --pico-card-background: #1b262c;
+    --pico-muted-color: #a3b3bb;
+    --pico-primary: #a9c9e8;
+    --pico-primary-background: #a9c9e8;
+    --pico-primary-underline: rgba(169, 201, 232, 0.5);
+    --pico-primary-hover: #cfe2f5;
+    --pico-primary-hover-background: #cfe2f5;
+    --pico-primary-focus: rgba(169, 201, 232, 0.5);
+
+    --qvq-encre-douce: #a3b3bb;
+    --qvq-marine: #a9c9e8;
+    --qvq-marine-forte: #cfe2f5;
+    --qvq-or: #d3ae63;
+    --qvq-ligne: #2c3a41;
+    --qvq-carte-tint: #1b262c;
+    /* Le fond d'accent sombre du projet est un bleu CLAIR (#a9c9e8, au lieu
+     * du bleu soutenu de Pico) : le texte des boutons doit donc être sombre,
+     * sans quoi ils sont blancs sur clair — 1,6:1, illisibles. Ces deux tokens
+     * corrigeaient tous les boutons du site en thème sombre, pas seulement
+     * ceux de la carte. Contraste vérifié : 10,5:1 (#0f1a20 sur #a9c9e8). */
+    --pico-primary-inverse: #0f1a20;
+    --qvq-sur-accent: #0f1a20;
+    /* Positions éclaircies : pour 7,45:1, contre 5,86:1, abstention 8,20:1,
+     * absent 5,26:1 sur le fond sombre ; les badges portent une encre sombre. */
+    --qvq-vote-pour: #66bb6a;
+    --qvq-vote-contre: #ef6b6b;
+    --qvq-vote-abstention: #f0a030;
+    --qvq-vote-absent: #78909c;
+    --qvq-sur-vote: #121a1e;
+}
+
+/* --- Bandeau (masthead) : remplace le <nav> Pico par défaut, voir base.html ---
+ * Centré, wordmark en sérif d'affichage + sous-titre technique en majuscules
+ * espacées, puis une seconde ligne de navigation ("rubriques") — plutôt que le
+ * <nav> gauche/droite par défaut de Pico classless, jugé trop "app" pour un
+ * site de transparence institutionnelle. */
+.masthead {
+    text-align: center;
+    padding: 2rem 0 0.9rem;
+    border-bottom: 3px double var(--qvq-ligne);
+}
+
+.masthead .marque {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    text-decoration: none;
+    color: inherit;
+}
+
+.masthead .marque img {
+    align-self: center;
+}
+
+.masthead .nom {
+    font-family: var(--qvq-police-affichage);
+    font-size: clamp(1.7rem, 4vw, 2.3rem);
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    margin: 0;
+}
+
+.masthead .dateline {
+    font-family: var(--qvq-police-donnees);
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--qvq-encre-douce);
+    margin: 0.4rem 0 0;
+}
+
+.rubriques {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 1.75rem;
+    padding: 0.8rem 0;
+    border-bottom: 1px solid var(--qvq-ligne);
+    font-size: 0.92rem;
+}
+
+.rubriques a { text-decoration: none; }
+.rubriques a:hover { color: var(--qvq-marine); }
+
+/* --- Pied de page ---
+ * Disposition en deux colonnes (mentions à gauche, sélecteur de thème à
+ * droite) : `flex-wrap` fait passer le sélecteur sous les mentions sur
+ * mobile, sans media query. */
+footer.pied-de-page {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
+    margin-top: 2.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--qvq-ligne);
+    color: var(--qvq-encre-douce);
+    font-size: 0.85rem;
+}
+
+footer.pied-de-page small {
+    flex: 1 1 22rem;
+}
+
+/* Sélecteur de thème : au fil du texte des mentions, pas dans le bandeau —
+ * voir le commentaire de base.html. Pico dessine un <select> assez lourd
+ * (fond, bordure basse, flèche) : on le ramène à la taille du texte
+ * secondaire du pied de page, police de données comme le reste des libellés
+ * techniques du site. `width: auto` : Pico impose une largeur de 100% aux
+ * formulaires, hors sujet ici. */
+.choix-theme {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    white-space: nowrap;
+}
+
+.choix-theme > span {
+    font-family: var(--qvq-police-donnees);
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.choix-theme select {
+    width: auto;
+    margin: 0;
+    padding: 0.15rem 2.1rem 0.15rem 0.7rem;
+    border: 1px solid var(--qvq-ligne);
+    border-radius: 999px;
+    background-color: transparent;
+    color: inherit;
+    font-family: var(--qvq-police-donnees);
+    font-size: 0.75rem;
+}
+
+/* --- Hero d'accueil : recherche par circonscription + carte, voir accueil.html ---
+ * La carte (fragment site/_widget_recherche_circonscription.html, partagée
+ * avec recherche_circonscription.html) est mise en avant ici sur demande
+ * explicite de l'utilisateur après comparaison de plusieurs maquettes — d'où
+ * .panneau-carte qui l'habille (fond marine, coins arrondis, ombre légère),
+ * absent de la page /circonscriptions/ dédiée qui n'en a pas besoin (déjà
+ * pleine page). */
+.hero-carte {
+    display: grid;
+    grid-template-columns: 1fr 1.05fr;
+    gap: 2.5rem;
+    align-items: center;
+    padding: 2.25rem 0 2.5rem;
+    border-bottom: 1px solid var(--qvq-ligne);
+}
+
+.hero-carte .eyebrow {
+    font-family: var(--qvq-police-donnees);
+    font-size: 0.7rem;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--qvq-encre-douce);
+    margin: 0 0 0.6rem;
+}
+
+.hero-carte h1 {
+    font-family: var(--qvq-police-affichage);
+    font-size: clamp(1.9rem, 3.6vw, 2.5rem);
+    line-height: 1.15;
+    margin: 0 0 0.8rem;
+    text-wrap: balance;
+    font-weight: 600;
+}
+
+.hero-carte p.chapo {
+    font-size: 1.02rem;
+    color: var(--qvq-encre-douce);
+    max-width: 32rem;
+    margin: 0 0 1.3rem;
+}
+
+.hero-carte .hero-micro {
+    margin-top: 0.7rem;
+    font-size: 0.85rem;
+    color: var(--qvq-encre-douce);
+}
+
+.panneau-carte {
+    border-radius: var(--pico-border-radius);
+    overflow: hidden;
+    box-shadow: 0 1.5rem 3rem -1.75rem rgba(20, 40, 63, 0.45);
+}
+
+/* La carte de l'accueil est celle de la page « Trouver mes élus », en plus
+ * petit : elle accompagne l'accroche, elle n'est pas l'objet de la page. Sa
+ * hauteur a été relevée de 26 à 34 rem — jugée trop petite pour servir d'appel
+ * à l'action — tout en restant bornée à la fenêtre, pour que la fiche de
+ * résultat juste en dessous ne soit pas repoussée hors de l'écran. */
+.panneau-carte [data-carte-circonscriptions] {
+    height: min(34rem, 62vh);
+    min-height: 22rem;
+}
+
+/* --- Panneaux posés SUR la carte (puces de niveau, légende, popup) ---
+ * `.carte-zone` est le repère de positionnement : les trois panneaux en sont
+ * des frères du conteneur Leaflet, absolus, donc jamais rognés par
+ * `.panneau-carte` (`overflow: hidden`, accueil) ni déplacés par les
+ * translations Leaflet lors d'un zoom. */
+.carte-zone {
+    position: relative;
+}
+
+/* Puces de niveau : seul contrôle de l'échelon affiché, désormais sur tous
+ * les écrans (le <select> de la barre d'outils, qui les doublait, a été
+ * supprimé). Fond translucide plutôt que plein : la carte reste lisible
+ * dessous. */
+.carte-puces {
+    position: absolute;
+    z-index: 500;
+    top: 0.5rem;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.25rem;
+    max-width: calc(100% - 1rem);
+    margin: 0;
+    padding: 0.25rem;
+    background: color-mix(in srgb, var(--pico-background-color) 88%, transparent);
+    border-radius: var(--pico-border-radius);
+    border: 1px solid var(--qvq-ligne);
+}
+
+.carte-puces button {
+    margin: 0;
+    padding: 0.15rem 0.55rem;
+    font-size: 0.72rem;
+    line-height: 1.5;
+    border: 1px solid transparent;
+    border-radius: 0.6rem;
+    background: transparent;
+    color: var(--qvq-encre-douce);
+    cursor: pointer;
+}
+
+.carte-puces button[aria-checked="true"] {
+    background: var(--qvq-marine);
+    border-color: var(--qvq-marine);
+    /* `--qvq-sur-accent` et non un blanc figé : en thème sombre, `--qvq-marine`
+     * est un bleu clair, sur lequel un texte clair était invisible. */
+    color: var(--qvq-sur-accent);
+    font-weight: 600;
+}
+
+.carte-puces button:hover:not([aria-checked="true"]) {
+    background: var(--qvq-carte-tint);
+}
+
+/* Pico utilise `--pico-primary-hover` pour le texte des boutons **et** pour
+ * la couleur des liens au survol. En thème sombre, ce token est un bleu clair
+ * pensé pour les liens : laissé tel quel, le survol d'un bouton rendait son
+ * texte clair sur fond clair. On ne le corrige donc que pour les boutons, où
+ * le texte suit l'encre d'accent. */
+button:is(:hover, :active, :focus),
+[role="button"]:is(:hover, :active, :focus),
+[type="submit"]:is(:hover, :active, :focus) {
+    --pico-color: var(--pico-primary-inverse);
+}
+
+/* Légende : le filtre par parti est la liste elle-même (chaque ligne est un
+ * bouton), donc pas de contrôle séparé à maintenir en plus. Son titre est
+ * lui-même le repli/dépliage — sur téléphone, la liste ouverte masquait la
+ * moitié de la carte, et une carte qu'on ne voit plus ne sert plus à filtrer. */
+.carte-legende {
+    position: absolute;
+    z-index: 500;
+    bottom: 0.5rem;
+    left: 0.5rem;
+    max-width: 15rem;
+    padding: 0.4rem 0.5rem;
+    font-size: 0.72rem;
+    background: color-mix(in srgb, var(--pico-background-color) 90%, transparent);
+    border: 1px solid var(--qvq-ligne);
+    border-radius: var(--pico-border-radius);
+}
+
+.carte-legende-titre {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--qvq-encre-douce);
+    background: none;
+    border: none;
+    text-align: left;
+}
+
+.carte-legende-titre:hover {
+    color: var(--pico-color);
+}
+
+.carte-legende-indice {
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--pico-primary);
+}
+
+.carte-legende-corps {
+    margin-top: 0.25rem;
+}
+
+.carte-legende ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    /* Douze partis (échelon « circonscriptions ») débordent la carte : la
+     * liste défile dans sa boîte plutôt que de la recouvrir. Sept lignes
+     * environ : au-delà, la légende prenait la moitié de la carte de
+     * l'accueil, dont la seule fonction est de donner envie de cliquer. */
+    max-height: 7rem;
+    overflow-y: auto;
+}
+
+.carte-legende-parti {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    width: 100%;
+    margin: 0;
+    padding: 0.1rem 0.15rem;
+    font-size: 0.72rem;
+    background: none;
+    border: none;
+    color: inherit;
+    cursor: pointer;
+    text-align: left;
+}
+
+/* Ligne désactivée : la pastille se vide et le nom passe en discret — le
+ * territoire reste dessiné mais presque transparent. */
+.carte-legende-parti[aria-pressed="false"] {
+    opacity: 0.45;
+}
+
+/* Parti sans aucun territoire en tête dans la zone : rien à filtrer. */
+.carte-legende-parti:disabled {
+    cursor: default;
+}
+
+.carte-legende-parti:hover:not(:disabled) {
+    background: var(--qvq-carte-tint);
+}
+
+.carte-legende-nom {
+    font-weight: 600;
+}
+
+.carte-legende-compte {
+    color: var(--qvq-encre-douce);
+}
+
+.carte-legende-tout {
+    margin: 0.25rem 0 0;
+    padding: 0.1rem 0.4rem;
+    font-size: 0.7rem;
+    border: 1px solid var(--qvq-ligne);
+}
+
+/* Pastille de parti : la couleur vient des données (`--parti-couleur` posé
+ * par le JS), donc les mêmes teintes que l'hémicycle et la liste des élus. */
+.pastille-parti {
+    display: inline-block;
+    flex: 0 0 auto;
+    width: 0.7rem;
+    height: 0.7rem;
+    border-radius: 50%;
+    background: var(--parti-couleur, var(--qvq-encre-douce));
+    border: 1px solid rgba(0, 0, 0, 0.15);
+}
+
+/* --- Fiche de résultat, dans le flux de la page ------------------------
+ *
+ * Elle remplace le panneau flottant (coin de l'écran sur desktop, bandeau en
+ * bas sur mobile) et la popup au-dessus de la carte : un seul bloc, toujours
+ * au même endroit, jamais recouvert par la carte ni rogné par elle. L'ordre
+ * de lecture devient « je cherche, je regarde sur la carte, je lis ma fiche ».
+ */
+.fiche-territoire {
+    position: relative;
+    /* La carte occupe toute la largeur de la fenêtre : la fiche, elle, reste
+     * sur une largeur de lecture. Une liste de 200 élus sur 1 900 px serait
+     * impossible à parcourir d'un œil à l'autre. */
+    max-width: 70rem;
+    margin: 1.5rem auto 0;
+    padding: 1.25rem 1.5rem 1.5rem;
+    background: var(--pico-card-background);
+    border: 1px solid var(--qvq-ligne);
+    border-radius: var(--pico-border-radius);
+    /* Marge de défilement : sans elle, le titre du résultat se retrouve collé
+     * sous le bord de la fenêtre après le `scrollIntoView`. */
+    scroll-margin-top: 1rem;
+}
+
+/* Le lieu résolu, sous le titre de la fiche : c'est la réponse à « où suis-je
+ * ? », et la seule ligne qui relie le nom de la circonscription à un point
+ * connu du visiteur. */
+.fiche-lieu {
+    margin: 0 0 0.75rem;
+    font-size: 0.95rem;
+    color: var(--qvq-encre-douce);
+}
+
+.fiche-territoire:focus-visible {
+    outline: 2px solid var(--pico-primary);
+    outline-offset: 2px;
+}
+
+.fiche-territoire-barre {
+    position: absolute;
+    top: 0.6rem;
+    right: 0.6rem;
+}
+
+.fiche-territoire-barre button {
+    margin: 0;
+    padding: 0.15rem 0.5rem;
+    font-size: 1rem;
+    line-height: 1;
+    background: none;
+    border: none;
+    color: var(--qvq-encre-douce);
+    cursor: pointer;
+}
+
+.fiche-territoire-entete {
+    margin-bottom: 0.75rem;
+    padding-right: 2rem;
+}
+
+.fiche-territoire-niveau {
+    margin: 0;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--qvq-encre-douce);
+}
+
+.fiche-territoire h2 {
+    margin: 0.1rem 0 0;
+    font-size: 1.5rem;
+    line-height: 1.2;
+}
+
+.fiche-bloc {
+    margin: 1.25rem 0;
+}
+
+.fiche-bloc h3 {
+    margin: 0 0 0.35rem;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--qvq-encre-douce);
+}
+
+.fiche-elus {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.fiche-elus li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.35rem 0;
+    border-bottom: 1px solid var(--qvq-ligne);
+}
+
+.fiche-parti {
+    font-size: 0.78rem;
+    color: var(--qvq-encre-douce);
+}
+
+.fiche-territoire-pied {
+    margin-top: 1.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--qvq-ligne);
+}
+
+.fiche-chargement,
+.fiche-vide,
+.fiche-territoire-erreur {
+    margin: 0.2rem 0;
+    font-size: 0.85rem;
+    color: var(--qvq-encre-douce);
+}
+
+/* Petits écrans : la légende se resserre en bas de carte (le contrôle de zoom
+ * est en haut à droite) et se replie d'elle-même — les puces, elles, disparaissent
+ * : le <select> de la barre d'outils fait le même office (voir plus bas). */
+@media (max-width: 700px) {
+    /* Repliée, la légende doit tenir sur **une** ligne : c'est le seul élément
+     * que l'on garde par-dessus la carte, et un intitulé sur trois lignes
+     * mange autant de place que la carte. */
+    .carte-legende {
+        max-width: 14rem;
+        font-size: 0.68rem;
+    }
+
+    .carte-legende-titre {
+        font-size: 0.62rem;
+    }
+}
+
+/* Les couleurs de contour sont portées par les expressions `fill-color` du
+ * style MapLibre (voir carte-circonscriptions.js), à partir de la colonne
+ * `parti_couleur` : aucune couleur de tracé n'est définie ici. Le fond raster,
+ * lui, est inversé en thème sombre (cf. `.maplibregl-canvas` plus bas). */
+
+
+/* Message d'état de la carte (role="status") : vide la plupart du temps, il ne
+ * prend de la place que lorsqu'il a quelque chose à dire (chargement, échec,
+ * résultat). `min-height` évite que la barre d'outils remonte à chaque
+ * apparition/disparition du texte. */
+.carte-message {
+    margin: 0;
+    padding: 0 0.6rem;
+    font-size: 0.78rem;
+    color: var(--qvq-encre-douce);
+    min-height: 1.2em;
+}
+
+
+/* Recherche et page « Trouver mes élus ».
+ *
+ * L'ordre visuel suit l'ordre d'usage : on dit ce qu'on cherche (formulaire),
+ * on regarde (carte), on lit (fiche, plus bas). */
+.recherche-territoire {
+    display: grid;
+    gap: 0.6rem;
+    margin: 0 0 1rem;
+}
+
+/* Le libellé est une vraie étiquette reliée au champ par `for` : le texte
+ * d'aide qui suivait expliquait la saisie, pas le label. */
+.recherche-libelle {
+    display: block;
+    margin-bottom: 0.3rem;
+    font-size: 0.82rem;
+    font-weight: 600;
+}
+
+/* Champ et bouton de validation sur la MÊME ligne : c'est là qu'on le cherche
+ * après avoir tapé. `min-width: 0` sur le champ est ce qui permet à la ligne
+ * de rétrécir sur téléphone au lieu de faire passer le bouton à la ligne. */
+.recherche-ligne {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.recherche-ligne input {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0;
+}
+
+.recherche-ligne button {
+    flex: 0 0 auto;
+    width: auto;
+    margin: 0;
+}
+
+.recherche-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.recherche-actions button {
+    flex: 0 0 auto;
+    width: auto;
+    margin: 0;
+    font-size: 0.85rem;
+}
+
+
+/* Suggestions : groupes repliables (les communes sont nombreuses) dans une
+ * boîte bornée, pour ne pas pousser la carte hors de l'écran. */
+#suggestions {
+    margin-bottom: 1rem;
+}
+
+.suggestions-groupe {
+    margin: 0 0 0.5rem;
+    padding: 0.35rem 0.6rem;
+    background: var(--qvq-carte-tint);
+    border-radius: var(--pico-border-radius);
+    max-height: 15rem;
+    overflow-y: auto;
+}
+
+.suggestions-groupe summary {
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+}
+
+.suggestions-groupe ul {
+    margin: 0.3rem 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.88rem;
+}
+
+.suggestions-groupe li {
+    padding: 0.1rem 0;
+}
+
+.suggestions-rien {
+    margin: 0 0 0.5rem;
+    padding: 0.5rem 0.6rem;
+    font-size: 0.85rem;
+    background: var(--qvq-carte-tint);
+    border-radius: var(--pico-border-radius);
+}
+
+.page-entete {
+    max-width: 46rem;
+    margin-bottom: 1.5rem;
+}
+
+.page-entete .chapo {
+    margin: 0.5rem 0 0;
+    font-size: 1.02rem;
+    color: var(--qvq-encre-douce);
+}
+
+/* Carte de la page « Trouver mes élus » : sortie de la gouttière du conteneur
+ * et nettement plus haute que le bandeau de repérage qu'elle était (440 px).
+ * La hauteur reste bornée à la fenêtre : au-delà, la fiche de résultat passe
+ * si bas qu'un clic sur la carte exigeait de faire défiler pour la voir.
+ * `100vw` inclut la barre de défilement verticale, d'où le `overflow-x: clip`
+ * plus bas — sans lui, la page débordait horizontalement d'une largeur de
+ * barre de défilement. */
+.carte-pleine-largeur {
+    width: 100vw;
+    margin-left: calc(50% - 50vw);
+}
+
+.carte-pleine-largeur [data-carte-circonscriptions] {
+    height: min(76vh, 44rem);
+    min-height: 26rem;
+}
+
+/* `clip` et non `hidden` : ce dernier transformerait `body` en conteneur de
+ * défilement et neutraliserait le `position: sticky` du formulaire, qui est
+ * ce qui permet de changer d'échelle sans remonter la page sur téléphone. */
+body {
+    overflow-x: clip;
+}
+.carte-pleine-largeur {
+    width: 100vw;
+    margin-left: calc(50% - 50vw);
+}
+
+.carte-pleine-largeur [data-carte-circonscriptions] {
+    height: min(76vh, 44rem);
+    min-height: 26rem;
+}
+
+.page-suite {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-top: 2rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--qvq-ligne);
+    font-size: 0.9rem;
+}
+
+/* Téléphone : la carte occupe la moitié de l'écran, la fiche reste visible
+ * en dessous, et le formulaire colle en haut — seul moyen de changer
+ * d'échelle sans remonter la page. */
+@media (max-width: 700px) {
+    .carte-pleine-largeur [data-carte-circonscriptions] {
+        height: 56vh;
+        min-height: 20rem;
+    }
+
+    /* Les puces de niveau restent affichées sur téléphone : le <select> qui
+     * les doublait a été supprimé, ce sont donc le seul contrôle de l'échelon.
+     * Elles se resserrent pour tenir sur une ou deux lignes — la carte occupe
+     * 56vh, donc une rangée de plus ne lui coûte rien — et restent en haut,
+     * la légende (repliée) occupant le bas. */
+    .carte-puces {
+        max-width: calc(100% - 0.5rem);
+        padding: 0.2rem;
+    }
+
+    .carte-puces button {
+        padding: 0.15rem 0.4rem;
+        font-size: 0.68rem;
+    }
+
+    .fiche-territoire {
+        padding: 1rem 1rem 1.25rem;
+    }
+
+    .recherche-territoire {
+        position: sticky;
+        top: 0;
+        z-index: 400;
+        padding: 0.5rem 0;
+        background: var(--pico-background-color);
+    }
+}
+
+/* Contrôles MapLibre : anneau de focus visible. Pico ne les style pas (ils sont
+ * hors du HTML sémantique) et MapLibre ne le fournit pas sur ses boutons, donc
+ * un visiteur au clavier ne voyait pas où il se trouve dans la barre de zoom. */
+.maplibregl-ctrl-group button:focus-visible,
+.maplibregl-ctrl-attrib a:focus-visible {
+    outline: 2px solid var(--pico-primary);
+    outline-offset: 2px;
+}
+
+/* Infobulle de territoire au survol : le nom vient de la propriété `libelle`
+ * des contours (voir carte-circonscriptions.js). Fond opaque pour rester
+ * lisible sur les tuiles claires comme sur celles, inversées, du thème
+ * sombre. */
+.carte-infobulle {
+    position: absolute;
+    z-index: 600;
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.15rem 0.45rem;
+    font-size: 0.75rem;
+    white-space: nowrap;
+    pointer-events: none;
+    background: var(--pico-background-color);
+    color: var(--pico-color);
+    border: 1px solid var(--qvq-ligne);
+    border-radius: 0.4rem;
+    box-shadow: 0 2px 6px rgba(20, 40, 63, 0.25);
+}
+
+/* Attribution dépliée : elle partage le bas de la carte avec la légende
+ * (z-index 500), qu'elle recouvrait en transparence — deux textes mêlés,
+ * illisibles. Ouverte, elle passe au-dessus, sur fond opaque ; la refermer
+ * rend la légende. */
+.maplibregl-ctrl-bottom-right:has(.maplibregl-compact-show) {
+    z-index: 550;
+}
+
+.maplibregl-ctrl-attrib.maplibregl-compact-show {
+    max-width: calc(100% - 20px);
+    box-shadow: 0 2px 6px rgba(20, 40, 63, 0.25);
+}
+
+/* Barre d'échelle : lisible sur les tuiles claires de l'IGN. */
+.maplibregl-ctrl-scale {
+    background: rgba(255, 255, 255, 0.75);
+    border-color: #1f3a5c;
+    color: #1f3a5c;
+}
+
+/* Thème sombre : les tuiles raster de l'IGN n'existent qu'en version claire,
+ * d'où une limite assumée — la carte reste claire sur une page sombre.
+ *
+ * La version Leaflet inversait le calque de tuiles, pas celui des contours ;
+ * ce n'est plus possible ici, MapLibre dessinant fond **et** territoires dans
+ * un seul canvas : inverser le canvas inverserait aussi les couleurs
+ * politiques, qui sont précisément ce que la carte doit montrer fidèlement.
+ * Une carte claire vaut mieux que des couleurs de parti fausses. Un fond
+ * vectoriel, qui existe en palette sombre, lèverait la limite — voir
+ * docs/architecture.md. */
+
+:root[data-theme="dark"] .maplibregl-ctrl-attrib,
+:root[data-theme="dark"] .maplibregl-ctrl-scale {
+    background: rgba(18, 26, 30, 0.8);
+    color: #dce6ed;
+    border-color: #2b3a43;
+}
+
+/* Le « i » et les liens de MapLibre sont noirs : sur le fond sombre
+ * ci-dessus, le bouton devenait une tache et les liens disparaissaient. Même
+ * pictogramme que MapLibre, redessiné en clair : un `filter: invert()`
+ * inverserait aussi l'anneau de focus (bleu devenu orange). */
+:root[data-theme="dark"] .maplibregl-ctrl-attrib-button {
+    background-color: rgba(255, 255, 255, 0.08);
+    background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20fill%3D%22%23dce6ed%22%20fill-rule%3D%22evenodd%22%20viewBox%3D%220%200%2020%2020%22%3E%3Cpath%20d%3D%22M4%2010a6%206%200%201%200%2012%200%206%206%200%201%200-12%200m5-3a1%201%200%201%200%202%200%201%201%200%201%200-2%200m0%203a1%201%200%201%201%202%200v3a1%201%200%201%201-2%200%22%2F%3E%3C%2Fsvg%3E");
+}
+
+:root[data-theme="dark"] .maplibregl-ctrl-attrib.maplibregl-compact-show {
+    background: rgb(18, 26, 30);
+}
+
+:root[data-theme="dark"] .maplibregl-ctrl-attrib a {
+    color: #dce6ed;
+    text-decoration: underline;
+}
+
+:root[data-theme="dark"] .maplibregl-ctrl-group {
+    background: #1b262c;
+}
+
+:root[data-theme="dark"] .maplibregl-ctrl-group button + button {
+    border-top-color: #2b3a43;
+}
+
+:root[data-theme="dark"] .maplibregl-ctrl-group button .maplibregl-ctrl-icon {
+    filter: invert(1);
+}
+
+/* --- Grille éditoriale contenu + colonne latérale : introduite pour
+ * l'accueil ("à la une" + fil / encarts), réutilisée telle quelle sur les
+ * fiches détail (élu/loi) pour leur propre colonne latérale (identité/stats,
+ * résultat/auteurs) plutôt que dupliquer ratio+gap+breakpoint. */
+.grille-deux-colonnes {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 3rem;
+}
+
+/* Respiration avant la grille éditoriale : sur l'accueil, la fiche de résultat
+ * se referme juste au-dessus d'elle, et les deux se lisaient comme un seul
+ * bloc — d'où l'impression qu'ils n'étaient « pas assez séparés ». */
+.fiche-territoire:not([hidden]) + .grille-deux-colonnes {
+    margin-top: 3.5rem;
+}
+
+.une h2 {
+    font-family: var(--qvq-police-affichage);
+    font-size: clamp(1.6rem, 3vw, 2.1rem);
+    line-height: 1.18;
+    margin: 0.7rem 0 0.8rem;
+    text-wrap: balance;
+    font-weight: 600;
+}
+
+.une p.chapo {
+    font-size: 1.02rem;
+    color: var(--qvq-encre-douce);
+    max-width: 40rem;
+    margin: 0 0 0.8rem;
+}
+
+.une .meta {
+    font-family: var(--qvq-police-donnees);
+    font-size: 0.8rem;
+    color: var(--qvq-encre-douce);
+}
+
+.fil { margin-top: 2.25rem; }
+
+.fil h2 {
+    font-family: var(--qvq-police-affichage);
+    font-size: 1.05rem;
+    font-weight: 600;
+    margin: 0 0 0.5rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--qvq-ligne);
+}
+
+.fil-item {
+    display: grid;
+    grid-template-columns: 5.5rem 1fr auto;
+    gap: 1rem;
+    align-items: baseline;
+    padding: 0.85rem 0;
+    border-top: 1px solid var(--qvq-ligne);
+    text-decoration: none;
+    color: inherit;
+}
+
+.fil-item:first-child { border-top: none; }
+
+.fil-item time {
+    font-family: var(--qvq-police-donnees);
+    font-size: 0.78rem;
+    color: var(--qvq-encre-douce);
+    font-variant-numeric: tabular-nums;
+}
+
+.fil-item:hover .titre-loi { color: var(--qvq-marine); }
+
+.fil-item .meta {
+    font-size: 0.78rem;
+    color: var(--qvq-encre-douce);
+    white-space: nowrap;
+}
+
+.encart {
+    border: 1px solid var(--qvq-ligne);
+    border-radius: var(--pico-border-radius);
+    padding: 1.25rem 1.3rem;
+    background: var(--qvq-carte-tint);
+}
+
+.encart h2 {
+    font-family: var(--qvq-police-affichage);
+    font-size: 1.1rem;
+    margin: 0 0 0.7rem;
+    font-weight: 600;
+}
+
+/* Second niveau à l'intérieur d'un h2 sur deux lignes (ex: "Scrutins" /
+ * "toutes législatures" sur elu_detail.html) : plus petit et moins appuyé
+ * que la ligne principale, sans être une définition de champ (dl.definitions
+ * dt, plus bas) ni un nouveau titre de section. */
+.encart-sous-titre {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 400;
+    color: var(--qvq-encre-douce);
+}
+
+.encart + .encart { margin-top: 1.75rem; }
+
+.chiffres-encart dl {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin: 0;
+    padding: 0.5rem 0;
+    border-top: 1px solid var(--qvq-ligne);
+}
+
+.chiffres-encart dl:first-of-type { border-top: none; padding-top: 0; }
+.chiffres-encart dt { font-size: 0.85rem; color: var(--qvq-encre-douce); }
+.chiffres-encart dd {
+    margin: 0;
+    font-family: var(--qvq-police-donnees);
+    font-size: 1.02rem;
+    font-variant-numeric: tabular-nums;
+}
+/* Un pourcentage ne se coupe pas ("25,0" / "%") : c'est le libellé (dt),
+ * plus long, qui passe à la ligne dans l'encart étroit desktop. Pas les
+ * paragraphes de dl.definitions ci-dessous. */
+.chiffres-encart dl:not(.definitions) dd {
+    white-space: nowrap;
+    padding-left: 0.5rem;
+}
+
+/* Définitions de champs (ex: "Absent (officiel)"/"Taux d'absence (déduit)"
+ * sur elu_detail.html, section AN) : un vrai <dl> terme/explication (dt
+ * au-dessus, dd — un paragraphe — en dessous), pas la ligne étiquette:valeur
+ * en flex de .chiffres-encart dl ci-dessus (pensée pour un nombre sur une
+ * ligne, pas un paragraphe) — d'où l'override display:block ici. Même
+ * langage visuel que .encart-info plus bas (étiquette discrète en
+ * majuscules) plutôt qu'un 3e style de dl sur le site. */
+.chiffres-encart dl.definitions {
+    display: block;
+    border-top: 1px solid var(--qvq-ligne);
+    padding-top: 0.75rem;
+    margin-top: 0.5rem;
+}
+.chiffres-encart dl.definitions dt {
+    font-family: var(--qvq-police-donnees);
+    font-size: 0.72rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--qvq-encre-douce);
+    margin: 0 0 0.2rem;
+}
+.chiffres-encart dl.definitions dd {
+    margin: 0 0 1rem;
+    font-family: inherit;
+    font-size: 0.9rem;
+    font-variant-numeric: normal;
+    color: var(--qvq-encre-douce);
+}
+.chiffres-encart dl.definitions dd:last-child { margin-bottom: 0; }
+
+/* --- Spectre politique : un repère graphique, pas décoratif — chaque segment
+ * représente un parti actuel réel (voir AccueilView.get_context_data), ordonné
+ * gauche→droite selon Parti.position_politique (même tri que la répartition par parti de
+ * scrutin_detail.html), large de son effectif réel, coloré avec Parti.couleur
+ * (couleur officielle du groupe fournie par la source, déjà le principe
+ * établi ailleurs sur ce champ — voir apps/partis/tasks.py) plutôt qu'un
+ * dégradé inventé : pas de couleur arbitraire à choisir, et pas de risque de
+ * réutiliser accidentellement le vert/rouge déjà porteurs de sens pour/contre
+ * ailleurs (.repartition-*), puisque chaque teinte est celle,
+ * réelle, du parti concerné. Couleur posée en style inline par le template
+ * (valeur dynamique par parti), pas ici. */
+/* Une barre .spectre par chambre (voir AccueilView.get_context_data,
+ * spectres_par_chambre) : le badge_chambre réutilise ses propres couleurs
+ * .badge-chambre-*, pas de nouvelle couleur à inventer ici. */
+.spectre-chambre { margin-bottom: 1.1rem; }
+.spectre-chambre:last-of-type { margin-bottom: 0; }
+
+.spectre-chambre-titre {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    margin: 0 0 0.35rem;
+}
+
+.spectre {
+    display: flex;
+    height: 10px;
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 0.5rem;
+}
+
+.spectre-segment { height: 100%; }
+
+/* Axe gauche/droite et segment "sans groupe" côte à côte, chacun avec sa
+ * propre légende (voir AccueilView._spectre_chambre) : la légende
+ * Gauche/Centre/Droite ne couvre que l'axe, les élus sans groupe n'ayant
+ * pas de position. flex-grow = effectif (posé inline par le template) et
+ * base 0 pour que les largeurs restent proportionnelles à l'hémicycle. */
+.spectre-ligne {
+    display: flex;
+    gap: 0.35rem;
+}
+
+.spectre-axe,
+.spectre-hors-axe {
+    flex-shrink: 1;
+    flex-basis: 0;
+    min-width: 0;
+}
+
+.spectre-hors-axe {
+    flex-shrink: 1;
+    flex-basis: 0;
+    min-width: 4.5rem;
+}
+
+.spectre-hors-axe .spectre-legende { justify-content: flex-end; }
+
+/* Hachures plutôt qu'un aplat : se distingue de tout parti, y compris des
+ * partis gris faute de couleur officielle (RDSE, UC...), sans introduire de
+ * nouvelle teinte porteuse de sens. */
+.spectre-segment.spectre-segment-sans-groupe {
+    background-image: repeating-linear-gradient(
+        -45deg,
+        transparent 0 3px,
+        rgba(255, 255, 255, 0.75) 3px 5px
+    );
+}
+
+.spectre-renouvellement {
+    font-size: 0.8rem;
+    color: var(--qvq-encre-douce);
+    margin: 0 0 0.4rem;
+}
+
+.spectre-legende {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--qvq-police-donnees);
+    font-size: 0.66rem;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: var(--qvq-encre-douce);
+}
+
+/* Liens d'au moins 24 px de haut (WCAG 2.5.8), équivalents des segments. */
+.spectre-partis { margin: 0.2rem 0 0; font-size: 0.85rem; }
+.spectre-partis summary { line-height: 24px; color: var(--qvq-encre-douce); }
+
+.spectre-partis ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.9rem;
+    margin: 0;
+    padding: 0;
+}
+
+.spectre-partis li {
+    margin: 0;
+    list-style: none;
+    position: relative;
+}
+
+.spectre-partis li a { display: inline-block; line-height: 24px; }
+.spectre-effectif { font-family: var(--qvq-police-donnees); }
+
+/* Segment cliquable de l'échiquier (voir spectre-popup.js) : bouton natif
+ * pour l'accessibilité clavier (focus, Entrée/Espace), chrome par défaut
+ * retiré pour ne garder que la couleur posée en style inline par le
+ * template. */
+.spectre-segment {
+    height: 100%;
+    border: none;
+    padding: 0;
+    margin: 0;
+    display: block;
+    cursor: pointer;
+}
+
+/* Popup d'identification du parti au clic sur un segment (voir
+ * spectre-popup.js) : `position: fixed` + coordonnées posées en JS depuis
+ * getBoundingClientRect(), pas de calcul de scroll nécessaire. Même teinte
+ * d'ombre et de rayon que la fiche de territoire (carte de circonscription),
+ * pour rester visuellement cohérent. */
+.spectre-popup {
+    position: fixed;
+    z-index: 1000;
+    max-width: 240px;
+    background: var(--pico-background-color);
+    border: 1px solid var(--qvq-ligne);
+    border-radius: var(--pico-border-radius);
+    box-shadow: 0 0.5rem 1.5rem rgba(20, 40, 63, 0.25);
+    padding: 0.7rem 0.9rem;
+}
+
+.spectre-popup-titre {
+    font-weight: 600;
+    margin: 0 0 0.2rem;
+}
+
+.spectre-popup-effectif {
+    font-size: 0.85rem;
+    color: var(--qvq-encre-douce);
+    margin: 0 0 0.5rem;
+}
+
+.spectre-popup-lien { font-size: 0.9rem; }
+
+.encart p.note {
+    font-size: 0.88rem;
+    color: var(--qvq-encre-douce);
+    margin: 0.8rem 0 0;
+}
+
+@media (max-width: 860px) {
+    .hero-carte { grid-template-columns: 1fr; }
+    .grille-deux-colonnes { grid-template-columns: 1fr; }
+    .fil-item { grid-template-columns: 1fr; gap: 0.2rem; }
+}
+
+/* --- Pages de liste (Élus/Lois/Scrutins/Partis) : deuxième passe de la
+ * refonte graphique (2026-08-05), après l'accueil + l'habillage commun.
+ * Les 4 pages partagent le même gabarit Pico.css par défaut (h1, formulaire
+ * de filtres htmx, liste à puces, pagination) — un seul jeu de classes
+ * partagé plutôt que du CSS par page. Les fiches détail (élu/loi/parti/
+ * scrutin_detail) ne sont volontairement PAS concernées par cette passe
+ * (prévu pour un chantier suivant, périmètre confirmé avec l'utilisateur). */
+main > h1 {
+    font-family: var(--qvq-police-affichage);
+    font-weight: 600;
+    font-size: clamp(1.6rem, 3.4vw, 2.2rem);
+}
+
+/* Sous-titres de section, toutes pages (ex: "Partis actuels" sur /partis/,
+ * "Appartenance politique"/"Votes" sur une fiche élu...) : élargi depuis un
+ * `#parti-liste h2` scopé (passe 2) maintenant que les fiches détail entrent
+ * dans le périmètre de la refonte (passe 3). */
+main h2 {
+    font-family: var(--qvq-police-affichage);
+    font-weight: 600;
+    font-size: 1.25rem;
+}
+
+/* Barre de filtres (recherche + selects) : ligne horizontale plutôt que les
+ * champs empilés par défaut de Pico classless, même esprit que .recherche du
+ * hero d'accueil. */
+.filtres {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 1.1rem 1.5rem;
+    padding: 1.1rem 1.25rem;
+    margin: 1.25rem 0 1.75rem;
+    background: var(--qvq-carte-tint);
+    border-radius: var(--pico-border-radius);
+}
+
+.filtres label {
+    flex: 1 1 11rem;
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--qvq-encre-douce);
+}
+
+.filtres input, .filtres select {
+    margin-top: 0.35rem;
+}
+
+@media (max-width: 700px) {
+    .filtres { flex-direction: column; align-items: stretch; }
+    /* En colonne, flex-basis devient une hauteur : un vide sous chaque champ. */
+    .filtres > * { flex: 0 0 auto !important; }
+}
+
+/* Liste de résultats (élus/lois/scrutins/partis) : lignes séparées par un
+ * filet, pas des puces — même esprit que .fil-item de l'accueil, généralisé
+ * ici puisque le contenu de chaque ligne diffère d'une liste à l'autre
+ * (badges + lien toujours en tête, métadonnées poussées à droite via
+ * margin-left:auto sur .meta). */
+ul.liste-simple {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.rangee-liste {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    row-gap: 0.2rem;
+    column-gap: 0.6rem;
+    padding: 0.85rem 0;
+    border-top: 1px solid var(--qvq-ligne);
+}
+
+ul.liste-simple li.rangee-liste:first-child {
+    border-top: none;
+}
+
+.rangee-liste .meta {
+    margin-left: auto;
+    font-size: 0.85rem;
+    color: var(--qvq-encre-douce);
+    white-space: nowrap;
+}
+
+/* Sur mobile, la métadonnée revient à la ligne : en `nowrap`, une ligne
+ * longue ("En commission à l'Assemblée · dernière activité le 30 septembre
+ * 2026", ou date + résultat + titre de loi d'un scrutin) faisait déborder la
+ * page entière (jusqu'à 581 px de large pour un écran de 390 px sur /lois/,
+ * mesuré le 2026-10-02). Même seuil que le reste de la mise en page mobile. */
+@media (max-width: 700px) {
+    .rangee-liste .meta {
+        white-space: normal;
+    }
+}
+
+/* Ligne de description secondaire dans une .rangee-liste (ex: extrait d'un
+ * exposé sommaire sous une "mesure phare" de loi_detail.html) : forcée sur sa
+ * propre ligne pleine largeur plutôt que de participer au flex-wrap comme un
+ * élément de plus, sans quoi un texte long se retrouverait mal placé entre
+ * le lien et .meta. */
+.rangee-liste-detail {
+    flex-basis: 100%;
+    color: var(--qvq-encre-douce);
+}
+
+/* Variante "compacte" de .rangee-liste : .meta collé au lien (léger espacement)
+ * plutôt que poussé à l'extrémité droite de la ligne (`margin-left: auto`,
+ * comportement par défaut de .rangee-liste .meta). Le renvoi à droite ne se
+ * justifie que pour une VRAIE liste à parcourir (plusieurs dizaines de lignes
+ * empilées, où l'alignement en colonne aide à comparer visuellement — voir
+ * les 4 pages de liste, ou "Élus membres" de parti_detail.html) : sur une
+ * poignée de lignes (appartenances/rôles d'un élu, vote sur l'ensemble/
+ * mesures phares d'une loi), le même espacement ne fait que créer un grand
+ * vide illisible entre le lien et sa métadonnée (signalé par l'utilisateur,
+ * 2026-08-05). Utilisée sur elu_detail.html (appartenances, rôles) et
+ * loi_detail.html (rôles, résumé) — PAS sur les 4 pages de liste ni
+ * "Élus membres"/"Tous les scrutins", qui gardent l'alignement en colonne. */
+.liste-compacte .meta {
+    margin-left: 0.6rem;
+}
+
+/* Pagination : remplace le <ul> à puces par défaut de Pico pour ce cas
+ * précis (Précédent / Page X sur Y / Suivant), centré, police données pour
+ * les chiffres. */
+nav.pagination-liste ul {
+    display: flex;
+    list-style: none;
+    justify-content: center;
+    align-items: center;
+    gap: 1.5rem;
+    margin: 1.5rem 0 0;
+    padding: 0;
+    font-family: var(--qvq-police-donnees);
+    font-size: 0.85rem;
+}
+
+/* Retour pendant une requête htmx : htmx ajoute la classe `htmx-request` sur
+ * l'élément déclencheur (le lien cliqué, ici), ce qui suffit à le signaler
+ * sans markup ni script supplémentaire. `transition` pour que ça ne clignote
+ * pas sur les réponses immédiates. */
+nav.pagination-liste a {
+    transition: opacity 0.15s ease-in-out;
+}
+
+nav.pagination-liste a.htmx-request {
+    opacity: 0.4;
+}
+
+/* États vides ("Aucun X pour l'instant") : en retrait visuel, pas une
+ * erreur — cohérent avec --qvq-encre-douce utilisé pour tout texte
+ * secondaire ailleurs dans la refonte. */
+.etat-vide {
+    color: var(--qvq-encre-douce);
+}
+
+/* Bascule "Afficher les anciens..." (parti_liste, et parti_detail existant) :
+ * couleur d'accent cohérente avec le reste des liens de la refonte, pas la
+ * couleur de texte par défaut du <summary> Pico.
+ *
+ * display:flex (plutôt que le float:right par défaut de Pico sur le
+ * chevron ::after) : avec un texte de résumé assez long pour passer sur
+ * deux lignes (ex: "Intercommunalité — Rennes Metropole (121 élu(s))" sur
+ * la recherche d'élus territoriaux), le chevron flottant se retrouvait
+ * accroché à la fin du texte, donc sur la 2e ligne pour certaines
+ * collectivités et sur la 1re pour d'autres selon la longueur du nom —
+ * signalé par l'utilisateur comme visuellement incohérent d'une section à
+ * l'autre. En flex, le chevron reste sur sa propre colonne, aligné en haut,
+ * quel que soit le nombre de lignes du texte à sa gauche. */
+main details summary {
+    cursor: pointer;
+    color: var(--qvq-marine);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 0.5rem;
+}
+
+main details summary::after {
+    float: none;
+    flex-shrink: 0;
+}
+
+/* --- Fiches détail (élu/loi/scrutin) : troisième passe de la refonte
+ * graphique (2026-08-05), après l'accueil/habillage commun et les pages de
+ * liste. `.fiche-entete` habille le `<hgroup>` titre+méta commun aux 3
+ * (parti_detail.html n'a qu'un h1 nu, déjà couvert par `main > h1`). */
+.fiche-entete h1 {
+    font-family: var(--qvq-police-affichage);
+    font-weight: 600;
+    font-size: clamp(1.6rem, 3.4vw, 2.2rem);
+}
+
+.fiche-entete p {
+    color: var(--qvq-encre-douce);
+    font-size: 0.95rem;
+}
+
+/* Carte d'identité d'un élu, en tête de fiche : photo à gauche, puis le
+ * parti et sa place sur l'échiquier, les faits en deux colonnes et les liens
+ * en pastilles. Tout tient d'un coup d'œil ; sur téléphone, la photo passe
+ * au-dessus et les faits sur une colonne. */
+.fiche-identite {
+    display: flex;
+    gap: 1.25rem 2rem;
+    align-items: flex-start;
+    margin-bottom: 2rem;
+    background: var(--pico-background-color);
+}
+
+.fiche-identite-photo {
+    flex: 0 0 auto;
+    margin: 0;
+    text-align: center;
+}
+
+.fiche-identite-photo img {
+    display: block;
+    width: 132px;
+    height: 132px;
+    object-fit: cover;
+    border-radius: 14px;
+    border: 1px solid var(--qvq-ligne);
+}
+
+.fiche-identite-photo figcaption {
+    margin-top: 0.4rem;
+    font-size: 0.72rem;
+    color: var(--qvq-encre-douce);
+}
+
+.fiche-identite-corps {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.fiche-identite-parti {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    margin: 0 0 0.6rem;
+    font-size: 1.1rem;
+}
+
+.fiche-identite-parti .pastille-parti {
+    width: 0.85rem;
+    height: 0.85rem;
+    align-self: center;
+}
+
+.fiche-identite-precision { color: var(--qvq-encre-douce); }
+
+.fiche-identite-faits {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.9rem 2rem;
+    margin: 1.1rem 0 0;
+}
+
+.fiche-identite-faits dt {
+    font-family: var(--qvq-police-donnees);
+    font-size: 0.72rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--qvq-encre-douce);
+    margin: 0 0 0.15rem;
+}
+
+.fiche-identite-faits dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+/* Plusieurs mandats locaux, libellés longs : toute la largeur de la grille. */
+.fiche-identite-large { grid-column: 1 / -1; }
+
+.fiche-identite-faits dd.fiche-identite-source,
+.fiche-identite-source { font-size: 0.8rem; color: var(--qvq-encre-douce); margin: 0; }
+
+.fiche-identite-groupes { margin: 1.25rem 0 0; font-size: 0.9rem; }
+.fiche-identite-groupes summary { line-height: 24px; }
+
+.fiche-identite-groupes h3,
+.fiche-collaborateurs h3 { margin: 0.8rem 0 0.2rem; font-size: 0.95rem; }
+
+.fiche-identite-groupes ul,
+.fiche-collaborateurs ul { margin: 0; padding: 0; columns: 16rem; column-gap: 2rem; }
+
+.fiche-identite-groupes li,
+.fiche-collaborateurs li {
+    margin: 0;
+    list-style: none;
+    break-inside: avoid;
+    line-height: 24px;
+    position: relative;
+}
+
+.fiche-identite-collaborateurs,
+.fiche-collaborateurs { margin: 0.8rem 0 0; font-size: 0.9rem; }
+
+/* Liens en pastilles : des liens ordinaires (pas des boutons), bordés pour
+ * se lire comme un groupe d'actions. Cible d'au moins 24 px (WCAG 2.5.8). */
+.fiche-identite-liens {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 1.25rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.fiche-identite-liens li {
+    margin: 0;
+    list-style: none;
+}
+
+.fiche-identite-liens a {
+    display: inline-block;
+    padding: 0.3rem 0.9rem;
+    border: 1px solid var(--qvq-ligne);
+    border-radius: 999px;
+    font-size: 0.9rem;
+    color: var(--pico-color);
+    text-decoration: none;
+}
+
+.fiche-identite-liens a:hover {
+    border-color: var(--pico-primary);
+    background: var(--qvq-carte-tint);
+}
+
+@media (max-width: 700px) {
+    .fiche-identite { flex-direction: column; }
+    .fiche-identite-faits { grid-template-columns: 1fr; }
+}
+
+/* Échiquier sous la ligne du parti (_echiquier_elu.html) : la barre de
+ * l'accueil, le parti de l'élu en couleur pleine et les autres estompés — le
+ * seul repère à lire est « où est son groupe », pas la couleur des autres. */
+.echiquier-elu { margin: 0; max-width: 32rem; }
+
+.echiquier-elu .spectre { height: 8px; margin-bottom: 0.3rem; }
+
+.echiquier-elu .spectre-segment {
+    cursor: default;
+    opacity: 0.25;
+}
+
+.echiquier-elu .spectre-segment-actif {
+    opacity: 1;
+    box-shadow: inset 0 0 0 1.5px var(--pico-color);
+}
+
+/* Les autres groupes mènent à leur fiche : le survol les ravive. Leur zone
+ * cliquable déborde de 8 px au-dessus et au-dessous de la barre (24 px de
+ * haut, WCAG 2.5.8) sans changer son dessin : la barre ne coupe plus ce qui
+ * dépasse, ses bouts arrondis passent au premier et au dernier segment. */
+.echiquier-elu .spectre { overflow: visible; }
+.echiquier-elu .spectre > :first-child { border-radius: 999px 0 0 999px; }
+.echiquier-elu .spectre > :last-child { border-radius: 0 999px 999px 0; }
+.echiquier-elu .spectre > :only-child { border-radius: 999px; }
+.echiquier-elu a.spectre-segment { position: relative; cursor: pointer; }
+.echiquier-elu a.spectre-segment::after { content: ""; position: absolute; inset: -8px 0; }
+.echiquier-elu a.spectre-segment:hover { opacity: 0.8; }
+
+.echiquier-elu-detail {
+    margin: 0.3rem 0 0;
+    font-size: 0.85rem;
+    color: var(--qvq-encre-douce);
+}
+
+/* Votes en chiffres : sous l'identité, sur toute la largeur. Une barre de
+ * répartition (décorative : les nombres suivent en texte), une ligne de
+ * totaux, puis le focus de la période en quelques chiffres. Les couleurs
+ * sont celles de l'histogramme d'un scrutin. */
+.chiffres-elu { margin-bottom: 2.5rem; }
+
+.chiffres-elu h2 {
+    font-family: var(--qvq-police-affichage);
+    font-size: 1.2rem;
+    font-weight: 600;
+    margin: 0 0 0.9rem;
+}
+
+.chiffres-elu-portee {
+    font-family: var(--qvq-police-donnees);
+    font-size: 0.72rem;
+    font-weight: 400;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--qvq-encre-douce);
+    margin-left: 0.5rem;
+}
+
+.repartition-votes {
+    display: flex;
+    gap: 2px;
+    height: 14px;
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+/* Largeur plancher : une position rare reste visible et cliquable. */
+.repartition-votes a { flex-basis: 0; min-width: 4px; }
+.repartition-votes a:hover { opacity: 0.8; }
+
+.repartition-pour { background-color: var(--qvq-vote-pour); }
+.repartition-contre { background-color: var(--qvq-vote-contre); }
+.repartition-abstention { background-color: var(--qvq-vote-abstention); }
+.repartition-absent { background-color: var(--qvq-vote-absent); }
+
+.chiffres-ligne,
+.chiffres-focus {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.6rem 2rem;
+    margin: 0.8rem 0 0;
+    padding: 0;
+}
+
+.chiffres-ligne li {
+    list-style: none;
+    margin: 0;
+}
+
+/* Hauteur de cible d'au moins 24 px (WCAG 2.5.8). */
+.chiffres-ligne a {
+    display: inline-flex;
+    align-items: baseline;
+    padding: 0.1rem 0;
+    color: inherit;
+}
+
+.chiffres-ligne a[aria-current] { font-weight: 700; }
+
+.chiffres-nombre {
+    margin-left: 0.45rem;
+    font-family: var(--qvq-police-donnees);
+    font-size: 1.15rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.chiffres-focus dt {
+    font-size: 0.85rem;
+    color: var(--qvq-encre-douce);
+}
+
+.chiffres-focus dd {
+    margin: 0;
+    font-family: var(--qvq-police-donnees);
+    font-size: 1.15rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.chiffres-ligne .chiffres-total { margin-left: auto; }
+
+.repere {
+    display: inline-block;
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 2px;
+    margin-right: 0.35rem;
+}
+
+.chiffres-focus-titre {
+    font-family: var(--qvq-police-donnees);
+    font-size: 0.72rem;
+    font-weight: 400;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--qvq-encre-douce);
+    margin: 1.4rem 0 0;
+    padding-top: 1rem;
+    border-top: 1px solid var(--qvq-ligne);
+}
+
+.chiffres-focus { gap: 0.8rem 2.5rem; }
+
+/* Période en cours et bilan face à face ; l'un sous l'autre en étroit. */
+.chiffres-zones {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+    gap: 1.5rem 3rem;
+}
+
+.chiffres-zone .chiffres-focus-titre { margin: 0 0 0.8rem; }
+
+.chiffres-part {
+    margin-left: 0.3rem;
+    font-size: 0.8rem;
+    color: var(--qvq-encre-douce);
+}
+
+.chiffres-focus dd.chiffres-moyenne {
+    font-family: inherit;
+    font-size: 0.8rem;
+    color: var(--qvq-encre-douce);
+}
+
+.chiffres-definitions { margin: 1.1rem 0 0; font-size: 0.88rem; }
+
+/* Cibles d'au moins 24 px de haut (WCAG 2.5.8). */
+.chiffres-definitions summary { color: var(--qvq-encre-douce); line-height: 24px; }
+a.tri-colonne { line-height: 24px; }
+
+.chiffres-definitions dt { font-weight: 600; margin-top: 0.6rem; }
+
+.chiffres-definitions dd { margin: 0.2rem 0 0; color: var(--qvq-encre-douce); }
+
+/* Onglets de la fiche élu : de vrais liens (une URL par section), l'onglet
+ * courant signalé par `aria-current` plutôt qu'une classe — le style suit
+ * ce que lit un lecteur d'écran. Sélecteurs en `nav.onglets` : Pico met
+ * tout `<nav>` en flex et décale ses listes et liens par des marges
+ * négatives, qui rognaient le filet et décalaient le premier onglet. */
+nav.onglets { display: block; }
+
+nav.onglets ul,
+nav.onglets ul:first-of-type {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.5rem;
+    margin: 0 0 1.5rem;
+    padding: 0;
+    list-style: none;
+    border-bottom: 1px solid var(--qvq-ligne);
+}
+
+nav.onglets li {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+nav.onglets a {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.4rem;
+    padding: 0.6rem 0 0.55rem;
+    margin: 0 0 -1px;
+    border-bottom: 3px solid transparent;
+    color: var(--qvq-encre-douce);
+    text-decoration: none;
+    font-weight: 600;
+}
+
+nav.onglets a:hover { color: var(--pico-color); }
+
+nav.onglets a[aria-current="page"] {
+    color: var(--pico-color);
+    border-bottom-color: var(--pico-primary);
+}
+
+/* Focus clavier : l'anneau de Pico (primaire à 50 % d'opacité) tombe sous les
+ * 3:1 attendus d'un indicateur de focus (WCAG 1.4.11, RGAA 10.7). Un contour
+ * plein en couleur primaire, défini dans les deux thèmes, dépasse largement ce
+ * seuil. */
+:is(a, button, summary, input, select, textarea, [role="button"], [tabindex]):focus-visible {
+    outline: 2px solid var(--pico-primary);
+    outline-offset: 2px;
+    box-shadow: none;
+}
+
+/* Cible du lien d'évitement : tout le contenu, un contour n'y aiderait pas. */
+main[tabindex]:focus-visible { outline: none; }
+
+.lien-evitement {
+    position: absolute;
+    top: 0.5rem;
+    left: 0.5rem;
+    z-index: 1000;
+    padding: 0.5rem 1rem;
+    background: var(--qvq-marine);
+    color: var(--qvq-sur-accent);
+    border-radius: var(--pico-border-radius);
+}
+
+.lien-evitement:not(:focus) {
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    white-space: nowrap;
+}
+
+/* Position d'un vote (_badge_position.html). « Absent » n'est qu'un contour :
+ * ce n'est pas une position exprimée. */
+.badge-position,
+.badge-statut {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.05rem 0.6rem;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    line-height: 1.6;
+    white-space: nowrap;
+    color: var(--qvq-sur-vote);
+}
+
+.badge-position svg,
+.badge-statut svg {
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.badge-position-pour { background-color: var(--qvq-vote-pour); }
+.badge-position-contre { background-color: var(--qvq-vote-contre); }
+.badge-position-abstention { background-color: var(--qvq-vote-abstention); }
+
+.badge-position-absent {
+    border-color: var(--qvq-vote-absent);
+    color: var(--qvq-encre-douce);
+}
+/* Statut d'une loi (_badge_statut_loi.html) : couleurs des positions de
+ * vote, mêmes contrastes que ci-dessus. Libellés longs (« Censurée par le
+ * Conseil constitutionnel ») : la pastille passe à la ligne plutôt que
+ * d'élargir la colonne. */
+.badge-statut { white-space: normal; border-radius: 0.8rem; }
+.badge-statut-adoptee { background-color: var(--qvq-vote-pour); }
+.badge-statut-rejetee { background-color: var(--qvq-vote-contre); }
+.badge-statut-en_cours { background-color: var(--qvq-vote-abstention); }
+.badge-statut-arretee { border-color: var(--qvq-vote-absent); color: var(--qvq-encre-douce); }
+
+/* Un tableau trop large pour l'écran défile dans son conteneur, pas la page
+ * entière (WCAG 1.4.10, RGAA 10.11) : à 320 px, l'historique débordait. Les
+ * navigateurs actuels rendent ce conteneur atteignable au clavier quand il
+ * défile. */
+.tableau-defilant {
+    overflow-x: auto;
+}
+
+@media (max-width: 480px) {
+    #fiche-elu-sections table th,
+    #fiche-elu-sections table td {
+        padding-left: 0.4rem;
+        padding-right: 0.4rem;
+    }
+    /* Le badge ne doit pas faire défiler le tableau à 320 px. */
+    .badge-position { padding: 0.05rem 0.3rem; gap: 0.2rem; font-size: 0.7rem; letter-spacing: 0; }
+}
+
+/* En-têtes triables (fiche élu, liste des élus) : le lien garde l'apparence de
+ * l'étiquette de colonne (majuscules discrètes) ; la colonne triée passe à
+ * l'encre pleine, et sa flèche dit le sens. */
+thead .tri-colonne {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.3rem;
+    color: inherit;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+thead .tri-colonne:hover { color: var(--pico-color); text-decoration: underline; }
+
+thead th[aria-sort] { color: var(--pico-color); }
+
+.tri-indicateur {
+    font-size: 0.8em;
+    letter-spacing: 0;
+}
+
+/* Recherche d'un onglet : un seul champ au-dessus du tableau, sans encadré
+ * ni bouton, pour ne pas repousser la liste. */
+.fiche-elu-recherche { margin: 0 0 1rem; }
+.fiche-elu-recherche label { margin: 0; }
+.fiche-elu-recherche input { margin: 0; }
+
+.fiche-elu-resultats {
+    font-size: 0.9rem;
+    color: var(--qvq-encre-douce);
+    margin: 0 0 1rem;
+}
+
+/* Présentation des votes (par loi ou tous les scrutins) et tri des lois. Le
+ * choix courant se distingue aussi par le soulignement, pas par la seule
+ * couleur. */
+.barre-votes {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.25rem 1.5rem;
+    margin-bottom: 0.75rem;
+}
+
+.barre-votes nav ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.barre-votes li { margin: 0; padding: 0; list-style: none; }
+
+.barre-votes a {
+    display: inline-block;
+    margin: 0;
+    padding: 0.2rem 0;
+    line-height: 24px;
+    font-size: 0.9rem;
+    color: var(--qvq-encre-douce);
+    text-decoration: none;
+}
+
+.barre-votes a:hover { text-decoration: underline; }
+
+.barre-votes a[aria-current] {
+    color: var(--pico-color);
+    font-weight: 600;
+    text-decoration: underline;
+}
+
+/* Une carte par loi, ses scrutins repliés. */
+.dossiers-votes { margin: 0 0 1rem; padding: 0; }
+
+.dossier-votes {
+    margin: 0 0 1rem;
+    padding: 1rem 1.2rem;
+    border: 1px solid var(--qvq-ligne);
+    border-radius: var(--pico-border-radius);
+    list-style: none;
+}
+
+.dossier-votes h3 { margin: 0 0 0.3rem; font-size: 1.1rem; overflow-wrap: anywhere; }
+
+.dossier-votes p { margin: 0 0 0.5rem; }
+
+.dossier-badges {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.dossier-statut { font-size: 0.8rem; font-weight: 600; }
+
+.dossier-meta { font-size: 0.85rem; color: var(--qvq-encre-douce); }
+
+.dossier-votes .repartition-votes { height: 8px; }
+
+.repartition-votes span { flex-basis: 0; min-width: 4px; }
+
+.dossier-positions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2rem 1.2rem;
+    margin: 0.5rem 0;
+    padding: 0;
+    font-size: 0.85rem;
+}
+
+.dossier-positions li { margin: 0; list-style: none; }
+
+.dossier-votes details { margin: 0.5rem 0 0; padding: 0; border: 0; }
+
+.dossier-votes summary { line-height: 24px; font-size: 0.9rem; }
+
+.dossier-scrutins { margin: 0; padding: 0; }
+
+.dossier-scrutins li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.2rem 0.8rem;
+    margin: 0;
+    padding: 0.5rem 0;
+    border-top: 1px solid var(--qvq-ligne);
+    list-style: none;
+}
+
+.dossier-scrutins li > a { flex: 1 1 16rem; }
+
+.onglet-nombre {
+    font-family: var(--qvq-police-donnees);
+    font-size: 0.75rem;
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+    color: var(--qvq-encre-douce);
+}
+
+/* Tableaux de données (historique de vote d'un élu, votes d'un scrutin) :
+ * seuls tableaux du site, remplace le style par défaut de Pico classless par
+ * quelque chose de cohérent avec le reste de la refonte (en-tête façon
+ * étiquette, filets plutôt que zébrage, survol de ligne). */
+main table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+}
+
+main table th {
+    text-align: left;
+    font-family: var(--qvq-police-donnees);
+    font-size: 0.72rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--qvq-encre-douce);
+    padding: 0.6rem 0.75rem;
+    border-bottom: 1px solid var(--qvq-ligne);
+}
+
+/* En-tête de ligne (`<th scope="row">`, ex: le scrutin d'un vote) : il nomme
+ * la ligne pour un lecteur d'écran, mais se lit comme une cellule ordinaire —
+ * pas l'étiquette en majuscules des en-têtes de colonne ci-dessus. */
+main table tbody th {
+    font-family: inherit;
+    font-size: inherit;
+    letter-spacing: normal;
+    text-transform: none;
+    color: inherit;
+    font-weight: 400;
+    padding: 0.55rem 0.75rem;
+}
+
+/* Texte réservé aux lecteurs d'écran (ex: `<caption>` d'un tableau déjà
+ * titré par le `<h2>` de sa section) : retiré de l'affichage, pas de
+ * l'arbre d'accessibilité, contrairement à `display: none`. */
+.visuellement-masque {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* Étiquette/valeur empilées dans un .encart (ex: "Identité" sur elu_detail,
+ * "Informations générales" sur loi_detail) : même langage visuel que
+ * main table th ci-dessus (étiquette en majuscules, police données,
+ * discrète) plutôt qu'un <strong> qui rivalise en poids visuel avec la
+ * valeur juste en dessous — signalé par l'utilisateur (2026-08-09) sur les
+ * premiers encarts de la refonte des fiches détail. */
+.encart-info dt {
+    font-family: var(--qvq-police-donnees);
+    font-size: 0.72rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--qvq-encre-douce);
+    margin: 0 0 0.2rem;
+}
+
+.encart-info dd {
+    margin: 0 0 1rem;
+}
+
+.encart-info dd:last-child {
+    margin-bottom: 0;
+}
+
+main table td {
+    padding: 0.55rem 0.75rem;
+    border-bottom: 1px solid var(--qvq-ligne);
+}
+
+main table tbody tr:hover {
+    background: var(--qvq-carte-tint);
+}
+
+/* Exposé sommaire (citation officielle d'un amendement, scrutin_detail.html) :
+ * seul blockquote du site, traité comme une vraie citation (filet, italique)
+ * plutôt que le cadre plein de Pico par défaut. */
+main blockquote {
+    border-left: 3px solid var(--qvq-ligne);
+    margin-left: 0;
+    padding: 0.3rem 0 0.3rem 1.15rem;
+    color: var(--qvq-encre-douce);
+    font-style: italic;
+}
+
+/* Répartition par parti de la page scrutin (_scrutin_votes_fragment.html) :
+ * un tableau plutôt qu'un graphique, pour que chaque chiffre se lise sans
+ * survol, au clavier comme au lecteur d'écran. La barre sous le sigle ne
+ * montre que les proportions du parti (chiffres dans les colonnes). */
+.tableau-repartition th[scope="row"] { min-width: 11rem; }
+
+.tableau-repartition td,
+.tableau-repartition thead th:not(:first-child) {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.tableau-repartition .repartition-votes {
+    height: 8px;
+    margin-top: 0.35rem;
+}
+
+/* Cible d'au moins 24 px (WCAG 2.5.8). */
+.tableau-repartition th a {
+    display: inline-block;
+    padding: 0.15rem 0;
+}
+
+/* Parti filtré : marqué en gras ET par le fond de sa ligne. */
+.tableau-repartition th a[aria-current] { font-weight: 700; }
+/* Sur les cellules : Pico y pose son propre fond. */
+.tableau-repartition tr:has(a[aria-current]) > * { background: var(--qvq-carte-tint); }
+
+/* Liens du scrutin, détachés de la section qui suit. */
+.fiche-entete ~ .fiche-identite-liens { margin-bottom: 2rem; }
+
+/* Pastille "AN"/"Sénat" (voir _badge_chambre.html) : sans elle, seul le texte
+ * "Assemblée nationale"/"Sénat" distinguait les deux chambres dans les listes
+ * de lois et de scrutins — peu visible en lecture rapide, et carrément absent
+ * de certaines listes (accueil, liste des lois). Couleurs volontairement à
+ * l'écart du vert/rouge/gris déjà utilisés ailleurs pour pour/contre/neutre
+ * (.repartition-*) : une pastille de chambre rouge à côté d'un résultat
+ * "contre" rouge aurait suggéré un lien qui n'existe pas entre les deux.
+ * Contrastes texte blanc vérifiés par luminance relative WCAG 2.x :
+ *   - AN (#000091, bleu institutionnel "Marianne") : 14,9:1
+ *   - Sénat (#7a1f3d, bordeaux) : 10,0:1
+ *   - UE (#003399, bleu institutionnel du drapeau européen) : 10,9:1
+ * Bien au-dessus du seuil AA (4,5:1) déjà visé ailleurs dans ce fichier. */
+.badge-chambre {
+    display: inline-block;
+    padding: 0.05rem 0.5rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.6;
+    color: #fff;
+    white-space: nowrap;
+    /* Ancre le libellé complet, masqué en position absolue. */
+    position: relative;
+}
+
+.badge-chambre-an {
+    background-color: #000091;
+}
+
+.badge-chambre-senat {
+    background-color: #7a1f3d;
+}
+
+.badge-chambre-ue {
+    background-color: #003399;
+}
+
+/* Pastille "Ancien mandat" (voir _badge_mandat_ancien.html) : contours
+ * (pas de fond plein) plutôt qu'une couleur pleine comme .badge-chambre-* —
+ * volontairement en retrait visuellement (info secondaire, pas une catégorie
+ * à parcourir comme la chambre) et surtout pour ne réutiliser AUCUNE couleur
+ * déjà chargée de sens ailleurs sur le site (bleu/bordeaux des chambres,
+ * vert/rouge/orange/gris des positions de vote — .repartition-*) :
+ * un badge "ancien" ne doit suggérer ni une chambre, ni un résultat de vote.
+ * --pico-muted-color hérite déjà du contraste WCAG AA vérifié en haut de ce
+ * fichier, pas de nouveau calcul de contraste nécessaire. */
+.badge-mandat-ancien {
+    display: inline-block;
+    padding: 0.05rem 0.5rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.6;
+    color: var(--pico-muted-color);
+    border: 1px solid var(--pico-muted-color);
+    white-space: nowrap;
+}
+
+/* Pastille de thématique de loi (voir _badge_thematique.html) : même style
+ * contour que .badge-mandat-ancien, même raison — 12 thématiques (voir
+ * apps.scrutins.migrations.0016_seed_thematiques), pas question d'inventer
+ * 12 couleurs distinctes sans clash avec le sens déjà porté par les couleurs
+ * existantes (chambre, pour/contre). Une loi pouvant porter plusieurs
+ * thématiques (ManyToMany), plusieurs pastilles peuvent s'afficher côte à
+ * côte : margin-right pour l'espacement entre elles. */
+.badge-thematique {
+    display: inline-block;
+    margin-right: 0.25rem;
+    padding: 0.05rem 0.5rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.6;
+    color: var(--pico-muted-color);
+    border: 1px solid var(--pico-muted-color);
+    white-space: nowrap;
+}
+
+/* Synthèse PE de la fiche loi : un `<summary>` nu se lit comme une ligne de
+ * texte ; l'encadré et le libellé souligné, comme un lien, disent qu'on peut
+ * le déplier. Tokens de `.encart`, définis dans les deux thèmes. */
+.synthese-loi {
+    border: 1px solid var(--qvq-ligne);
+    border-radius: var(--pico-border-radius);
+    padding: 0.8rem 1.1rem;
+    margin-bottom: 1.5rem;
+    background: var(--qvq-carte-tint);
+}
+
+.synthese-loi > summary { font-weight: 600; }
+.synthese-loi > summary span { text-decoration: underline; text-underline-offset: 0.2em; }
+.synthese-loi[open] > summary { margin-bottom: 0.8rem; }
+
+/* Carte d'identité de la fiche loi : celle des fiches élu et parti, sans
+ * photo ; trois colonnes de faits sur grand écran (dates, auteurs, votes). */
+.carte-loi-statut {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 0.7rem;
+    margin: 0;
+    font-size: 1.05rem;
+}
+
+.carte-loi-faits { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+.carte-loi-voix dd { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem; margin-bottom: 0.3rem; }
+
+@media (max-width: 860px) {
+    .carte-loi-faits { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* Parcours d'un texte en frise (_frise_loi.html) : une pastille par grande
+ * étape, reliée à la suivante par un trait plein (franchi) ou pointillé (à
+ * venir). Couleurs des positions de vote, définies dans les deux thèmes :
+ * adoptée = pour, modifiée = abstention, rejetée = contre, en cours =
+ * absent. L'état est aussi écrit sous la pastille, jamais porté par la seule
+ * couleur. Au-delà de la largeur, la frise défile dans son cadre. */
+.frise-loi { margin: 2rem 0; }
+.frise-loi > h2 { margin-bottom: 0.2rem; }
+.frise-consigne { margin: 0 0 0.8rem; }
+
+/* Fond de page figé ici : Pico redéfinit --pico-background-color dans un
+ * bouton, où sont dessinées les pastilles. */
+.frise-loi { --frise-couleur: var(--qvq-vote-pour); --frise-fond: var(--pico-background-color); }
+.frise-modifiee { --frise-couleur: var(--qvq-vote-abstention); }
+.frise-rejetee { --frise-couleur: var(--qvq-vote-contre); }
+.frise-en_cours { --frise-couleur: var(--qvq-vote-absent); }
+.frise-a_venir { --frise-couleur: var(--qvq-ligne); }
+
+.frise-cadre {
+    border: 1px solid var(--qvq-ligne);
+    border-radius: var(--pico-border-radius);
+    padding: 0.6rem 0.6rem 0;
+    overflow-x: auto;
+}
+
+/* Écart entre colonnes : deux étapes surlignées (« Tout dérouler ») restent
+ * deux blocs distincts. */
+.frise-etapes {
+    --frise-ecart: 0.3rem;
+    display: grid;
+    grid-template-columns: repeat(var(--frise-colonnes), minmax(7.5rem, 1fr));
+    gap: var(--frise-ecart);
+    margin: 0 0 0.6rem;
+    padding: 0;
+}
+
+/* Flex : le bouton prend toute la hauteur de la rangée, et son surlignage
+ * aussi, quelle que soit la longueur du titre. */
+.frise-etape { position: relative; display: flex; list-style: none; margin: 0; }
+
+/* Trait depuis la pastille précédente, au-dessus du surlignage. */
+.frise-etape + .frise-etape::before {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    top: calc(0.9rem + 18.5px);
+    left: calc(-50% - var(--frise-ecart));
+    width: calc(100% + var(--frise-ecart));
+    height: 3px;
+    background: var(--frise-couleur);
+}
+
+.frise-etape.frise-a_venir::before {
+    background: repeating-linear-gradient(90deg, var(--qvq-ligne) 0 6px, transparent 6px 10px);
+}
+
+/* Bouton nu : toute la colonne est la cible (WCAG 2.5.8), pas seulement la pastille. */
+.frise-etape button {
+    all: unset;
+    box-sizing: border-box;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.2rem;
+    flex: 1;
+    padding: 0.9rem 0.4rem;
+    text-align: center;
+    border-radius: var(--pico-border-radius);
+    position: relative;
+}
+
+.frise-etape button:focus-visible { outline: 2px solid var(--pico-primary); outline-offset: -2px; }
+.frise-etape button[aria-expanded="true"] { background: var(--qvq-carte-tint); }
+
+.frise-point {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 3px solid var(--frise-fond);
+    box-shadow: 0 0 0 2px var(--frise-couleur);
+    background: var(--frise-couleur);
+    color: var(--qvq-sur-vote);
+    font: 700 0.85rem var(--qvq-police-donnees);
+    margin-bottom: 0.3rem;
+}
+
+.frise-en_cours .frise-point,
+.frise-a_venir .frise-point {
+    background: var(--frise-fond);
+    color: var(--qvq-encre-douce);
+}
+
+.frise-titre { font-weight: 700; font-size: 0.88rem; line-height: 1.2; }
+.frise-issue { font-size: 0.78rem; font-weight: 600; }
+.frise-issue::first-letter { text-transform: uppercase; }
+.frise-date { font-size: 0.75rem; color: var(--qvq-encre-douce); }
+
+.frise-derouler {
+    margin-top: 0.3rem;
+    padding: 0 0.55rem;
+    border: 1px solid var(--qvq-ligne);
+    border-radius: 999px;
+    font-size: 0.74rem;
+    font-weight: 600;
+    line-height: 1.6;
+    color: var(--pico-primary);
+    white-space: nowrap;
+}
+
+.frise-derouler::after { content: " ▾"; }
+button[aria-expanded="true"] .frise-derouler::after { content: " ▴"; }
+.frise-a_venir .frise-derouler { border-style: dashed; color: var(--qvq-encre-douce); }
+
+.frise-pied {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin: 0 -0.6rem;
+    padding: 0.5rem 0.75rem;
+    border-top: 1px solid var(--qvq-ligne);
+    font-size: 0.8rem;
+    color: var(--qvq-encre-douce);
+}
+
+.frise-legende { display: flex; flex-wrap: wrap; gap: 0.3rem 0.9rem; }
+.frise-legende span::before {
+    content: "";
+    display: inline-block;
+    width: 0.65rem;
+    height: 0.65rem;
+    margin-right: 0.3rem;
+    border-radius: 50%;
+    background: var(--frise-couleur);
+}
+.frise-legende-franchie { --frise-couleur: var(--qvq-vote-pour); }
+.frise-legende-modifiee { --frise-couleur: var(--qvq-vote-abstention); }
+.frise-legende-rejetee { --frise-couleur: var(--qvq-vote-contre); }
+.frise-legende-en_cours { --frise-couleur: var(--qvq-vote-absent); }
+.frise-legende-a_venir { --frise-couleur: var(--qvq-ligne); }
+
+.frise-tout {
+    all: unset;
+    cursor: pointer;
+    font-weight: 600;
+    color: var(--pico-primary);
+    text-decoration: underline;
+    line-height: 24px;
+}
+
+.frise-panneau {
+    border: 1px solid var(--qvq-ligne);
+    border-left: 4px solid var(--frise-couleur);
+    border-radius: var(--pico-border-radius);
+    padding: 1rem 1.25rem;
+    margin-top: 0.75rem;
+}
+
+.frise-panneau-entete {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.5rem 1rem;
+    margin-bottom: 0.75rem;
+}
+
+.frise-panneau-entete h3 { margin: 0; font-size: 1.05rem; }
+.frise-panneau-entete p { margin: 0.1rem 0 0; }
+
+.frise-explication {
+    margin: 0 0 0.8rem;
+    padding: 0.55rem 0.85rem;
+    border-radius: var(--pico-border-radius);
+    background: var(--qvq-carte-tint);
+    font-size: 0.9rem;
+}
+
+.frise-lien-texte { font-size: 0.85rem; font-weight: 600; white-space: nowrap; }
+
+/* Sous-étapes : un filet vertical, une puce par moment, pleine pour une décision. */
+.frise-moments { position: relative; margin: 0; padding: 0 0 0 1.6rem; }
+
+.frise-moments::before {
+    content: "";
+    position: absolute;
+    left: 0.45rem;
+    top: 0.5rem;
+    bottom: 0.5rem;
+    width: 2px;
+    background: var(--qvq-ligne);
+}
+
+.frise-moment { position: relative; list-style: none; margin: 0; padding: 0.35rem 0; }
+
+.frise-moment::before {
+    content: "";
+    position: absolute;
+    left: -1.45rem;
+    top: 0.65rem;
+    width: 0.8rem;
+    height: 0.8rem;
+    border-radius: 50%;
+    border: 2px solid var(--qvq-marine);
+    background: var(--frise-fond);
+}
+
+.frise-moment-decision::before { background: var(--frise-couleur); border-color: var(--frise-couleur); }
+
+.frise-moment-entete { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; }
+.frise-moment-entete strong { font-weight: 600; }
+.frise-moment-entete .meta { font-size: 0.82rem; }
+
+.frise-decision,
+.frise-moment-detail {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.3rem 0.7rem;
+    margin: 0.25rem 0 0;
+    font-size: 0.9rem;
+}
+
+.frise-badge-franchie { background-color: var(--qvq-vote-pour); }
+.frise-badge-modifiee { background-color: var(--qvq-vote-abstention); }
+.frise-badge-rejetee { background-color: var(--qvq-vote-contre); }
+.frise-badge-en_cours,
+.frise-badge-a_venir { border-color: var(--qvq-vote-absent); color: var(--qvq-encre-douce); }
+
+/* Passage d'une chambre à l'autre : séparateur en pointillés, en tête du
+ * panneau d'arrivée et en pied du panneau de départ. */
+.frise-navette {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    list-style: none;
+    margin: 0.3rem 0 0.3rem -1.6rem;
+    font-size: 0.82rem;
+    color: var(--qvq-encre-douce);
+}
+
+.frise-navette::before,
+.frise-navette::after { content: ""; flex: 1; border-top: 1px dashed var(--qvq-ligne); }
+
+.frise-detail { margin: 0.25rem 0 0; font-size: 0.88rem; }
+.frise-detail summary { color: var(--pico-primary); font-weight: 600; font-size: 0.82rem; line-height: 24px; }
+.frise-detail ol { margin: 0.3rem 0 0; padding: 0; }
+
+.frise-detail li {
+    display: grid;
+    grid-template-columns: 8.5rem 1fr;
+    gap: 0 0.75rem;
+    list-style: none;
+    margin: 0;
+    padding: 0.15rem 0;
+    border-bottom: 1px solid var(--qvq-ligne);
+    /* Un nom de commission spéciale insécable dépasse 200 caractères. */
+    overflow-wrap: anywhere;
+}
+
+/* Réunion inscrite à l'agenda mais pas encore tenue : visible, en retrait. */
+.frise-detail .frise-a-venir { color: var(--qvq-encre-douce); font-style: italic; }
+
+/* Sur petit écran, la frise devient verticale : pastille à gauche, texte à
+ * droite, plutôt qu'un défilement horizontal qui cacherait la suite. */
+@media (max-width: 700px) {
+    .frise-detail li { grid-template-columns: 1fr; }
+    .frise-panneau { padding: 0.8rem; }
+    .frise-etapes { grid-template-columns: 1fr; --frise-ecart: 0; }
+    .frise-etape + .frise-etape::before { left: calc(0.3rem + 18.5px); top: 0; width: 3px; height: 100%; }
+    .frise-etape:last-child::before { height: calc(0.4rem + 20px); }
+    .frise-etape.frise-a_venir::before {
+        background: repeating-linear-gradient(180deg, var(--qvq-ligne) 0 6px, transparent 6px 10px);
+    }
+    .frise-etape button {
+        display: grid;
+        grid-template-columns: 40px 1fr;
+        column-gap: 0.75rem;
+        justify-items: start;
+        padding: 0.4rem 0.3rem;
+        text-align: left;
+        border-radius: var(--pico-border-radius);
+    }
+    .frise-etape button > :not(.frise-point) { grid-column: 2; }
+    .frise-point { grid-row: 1 / span 5; align-self: start; margin: 0; }
+    .frise-titre br { display: none; }
+}
+.chiffres-note { margin: 0.6rem 0 0; font-size: 0.85rem; color: var(--qvq-encre-douce); }
+
+/* Pied de liste standard (_pied_liste.html) : total à gauche, pagination
+ * au centre, taille de page à droite ; empilés quand la place manque. */
+.pied-liste {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
+    margin-top: 1.5rem;
+    font-size: 0.9rem;
+}
+
+.pied-liste-total { margin: 0; color: var(--qvq-encre-douce); }
+.pied-liste nav.pagination-liste ul { margin: 0; }
+.pied-liste-par-page { display: flex; align-items: center; gap: 0.5rem; margin: 0; }
+.pied-liste-par-page label { margin: 0; color: var(--qvq-encre-douce); }
+.pied-liste-par-page select { width: auto; margin: 0; padding-block: 0.3rem; }
+
+/* Pagination numérotée : plus serrée que Précédent/Suivant seuls, et repliée
+ * sur plusieurs lignes en mobile plutôt que de déborder. */
+nav.pagination-numerotee ul { gap: 0.4rem 0.9rem; flex-wrap: wrap; }
+nav.pagination-numerotee a,
+nav.pagination-numerotee [aria-current] {
+    display: inline-block;
+    min-width: 24px;
+    min-height: 24px;
+    text-align: center;
+}
+nav.pagination-numerotee [aria-current] { font-weight: 700; text-decoration: underline; }
+
+/* Le champ de recherche, filtre principal, prend la place que les selects laissent. */
+.filtres label[for="elu-recherche"] { flex: 2 1 18rem; }
+
+/* Liste des scrutins : la loi sous le titre, en retrait ; la date sur une
+ * ligne, elle n'a pas à se couper. */
+.tableau-scrutins-loi { display: block; margin-top: 0.2rem; font-size: 0.85rem; font-weight: 400; color: var(--qvq-encre-douce); }
+.tableau-scrutins-date { white-space: nowrap; }
+
+/* Liste des lois : la procédure sous la pastille de statut, en retrait ;
+ * la date sur une ligne. */
+.tableau-lois-procedure { display: block; margin-top: 0.25rem; font-size: 0.8rem; color: var(--qvq-encre-douce); }
+.tableau-lois-date { white-space: nowrap; }
+
+/* Fiche d'un parti : le logo aux dimensions de la photo d'un élu
+ * (.fiche-identite-photo img), entier plutôt que recadré ; sans logo, le
+ * sigle dans un cadre de même taille. Une place dans l'hémicycle par
+ * chambre, espacées. */
+.fiche-identite-photo img.parti-logo { object-fit: contain; padding: 0.5rem; }
+
+.parti-logo-reserve {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 132px;
+    height: 132px;
+    border: 1px solid var(--qvq-ligne);
+    border-radius: 14px;
+    font-family: var(--qvq-police-donnees);
+    font-size: 1.1rem;
+    color: var(--qvq-encre-douce);
+}
+
+.parti-declaration { margin: 0 0 2rem; }
+.parti-declaration blockquote { margin: 1rem 0 0; }
+
+.fiche-identite-corps .echiquier-elu + .echiquier-elu { margin-top: 1.25rem; }
+
+/* Présidence du groupe : étoile et fonction en toutes lettres (jamais la
+ * seule icône), en contour discret comme une position « absent ». */
+.badge-presidence {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    margin-left: 0.4rem;
+    padding: 0.05rem 0.55rem;
+    border: 1px solid var(--qvq-ligne);
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.badge-presidence svg { fill: currentColor; }
+
+/* Chiffres de la fiche parti, sous l'échiquier : l'espacement des
+ * « Votes en chiffres », sans le filet de séparation. */
+.parti-chiffres { margin-top: 1rem; }
+
+/* Hémicycle de la page scrutin (scrutin_detail.html) : un point par élu,
+ * mêmes couleurs de position que les barres de répartition. */
+.hemicycle svg {
+    display: block;
+    width: 100%;
+    max-width: 44rem;
+    height: auto;
+    margin: 0 auto;
+}
+
+.siege-pour { fill: var(--qvq-vote-pour); }
+.siege-contre { fill: var(--qvq-vote-contre); }
+.siege-abstention { fill: var(--qvq-vote-abstention); }
+.siege-absent { fill: var(--qvq-vote-absent); }
+
+.hemicycle figcaption { text-align: center; }
+
+.hemicycle-cles {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.4rem 1.5rem;
+    margin: 0.8rem 0 0.4rem;
+    padding: 0;
+}
+
+.hemicycle-cles li { list-style: none; margin: 0; }
+
+/* Siège sans vote enregistré (absent non nommé par la source, ou vacant) :
+ * la couleur des filets, discrète dans les deux thèmes, distincte du gris
+ * « Absent ». */
+.siege-vide,
+.repartition-vide { fill: var(--qvq-ligne); background-color: var(--qvq-ligne); }
+
+.hemicycle circle:hover {
+    stroke: var(--pico-color);
+    stroke-width: 0.8;
+}
+
+.hemicycle figure { position: relative; }
+
+/* Info-bulle d'un siège, posée au-dessus du point survolé. */
+.hemicycle-bulle {
+    position: absolute;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    width: max-content;
+    max-width: 20rem;
+    padding: 0.6rem 0.9rem;
+    transform: translate(-50%, calc(-100% - 0.6rem));
+    pointer-events: none;
+    background: var(--pico-background-color);
+    border: 1px solid var(--qvq-ligne);
+    border-radius: 0.75rem;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+    font-size: 0.9rem;
+    text-align: left;
+}
+
+.hemicycle-bulle-parti { color: var(--qvq-encre-douce); }
+
+[x-cloak] { display: none !important; }
+
+/* Vote par délégation : cercle évidé de la couleur du vote, lisible sans
+ * dépendre de la couleur (forme différente) ; repère de légende assorti. */
+.siege-delegation { fill-opacity: 0.15; stroke-width: 0.9; }
+.siege-pour.siege-delegation { stroke: var(--qvq-vote-pour); }
+.siege-contre.siege-delegation { stroke: var(--qvq-vote-contre); }
+.siege-abstention.siege-delegation { stroke: var(--qvq-vote-abstention); }
+.siege-absent.siege-delegation { stroke: var(--qvq-vote-absent); }
+
+.repere-delegation {
+    border: 2px solid var(--qvq-encre-douce);
+    border-radius: 50%;
+    background: transparent;
+}
+
+.mention-delegation {
+    margin-left: 0.4rem;
+    font-size: 0.8rem;
+    color: var(--qvq-encre-douce);
+    white-space: nowrap;
+}

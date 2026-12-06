@@ -1,0 +1,96 @@
+{% comment %}
+Formulaire de recherche d'élus : partagé entre
+site/recherche_circonscription.html (page dédiée) et site/accueil.html (hero,
+depuis la refonte graphique de l'accueil) pour ne pas dupliquer le markup htmx.
+Le div #suggestions cible de hx-target est ici, à côté du champ ; l'appelant
+fournit le champ #carte et #resultat-circonscription séparément (voir
+_recherche_circonscription_carte.html), la carte n'a pas besoin d'être
+visuellement adjacente au formulaire pour que le JS (site/js/
+carte-circonscriptions.js, qui cible ces éléments par id/attribut, pas par
+proximité DOM) fonctionne.
+
+Un seul formulaire pour les deux modes de fonctionnement : `method="get"` +
+`action` pointant sur la page de recherche, donc navigable sans JavaScript (la
+vue rend alors le résultat côté serveur). Avec JavaScript, htmx intercepte la
+saisie et remplit #suggestions sans rechargement.
+
+La recherche porte sur les **communes, départements et régions** (nos tables)
+comme sur les **adresses et codes postaux** (géocodage IGN) : le service de
+l'IGN ne connaît ni les départements ni les régions, et rejetait même le code
+« 67 » en HTTP 400. Voir `apps.site.views.RechercheTerritoireView`.
+
+Sélecteur "Vous vivez à l'étranger ?" : les 11 circonscriptions des Français
+établis hors de France n'ont pas de contours, donc ni l'adresse ni la carte ne
+les trouvent ; le pays de résidence suffit à les résoudre (voir
+PaysFrancaisEtranger et RechercheParPaysView). Le résultat va dans le même
+#resultat-circonscription que la carte, ce qui ouvre le même panneau
+(carte-circonscriptions.js) sans JS dédié. L'appelant fournit
+`pays_francais_etranger`. Sans JavaScript, le bouton du <noscript> soumet le
+formulaire vers le même endpoint (résultat brut, mais lisible).
+
+#suggestions est une région de statut : l'apparition des résultats doit être
+annoncée aux lecteurs d'écran, elle était muette.
+{% endcomment %}
+<form class="recherche-territoire"
+      method="get"
+      action="{% url 'site:recherche-circonscription' %}"
+      hx-get="{% url 'site:recherche-territoire' %}"
+      hx-trigger="input changed delay:300ms from:find input[name='q'], submit"
+      hx-target="#suggestions"
+      hx-swap="innerHTML">
+    {% comment %}
+    `role="combobox"` + `aria-expanded` : le champ commande une liste de
+    suggestions qui s'ouvre dessous. Sans ces attributs, un lecteur d'écran
+    annonçait un champ de texte ordinaire, et rien n'indiquait que des
+    résultats allaient apparaître — ni qu'on pouvait y aller au clavier. Le
+    mode d'emploi qui expliquait les flèches a été supprimé (demande
+    explicite) ; `recherche-territoire.js` porte toujours ce comportement.
+    {% endcomment %}
+    <label class="recherche-libelle" for="adresse-recherche">
+        Commune, département, région, code postal ou adresse
+    </label>
+    {% comment %}
+    Le bouton de validation est **en bout de ligne** du champ, pas sur une
+    ligne en dessous : c'est là qu'on le cherche après avoir tapé, et c'est ce
+    que fait toute barre de recherche. Le raccourci qui ne valide pas
+    (« Où suis-je ? ») reste sur la ligne suivante.
+    {% endcomment %}
+    <div class="recherche-ligne">
+        <input type="search" id="adresse-recherche" name="q"
+               role="combobox"
+               aria-expanded="false"
+               aria-controls="suggestions"
+               aria-autocomplete="list"
+               placeholder="ex : Montpellier, 34000, Hérault, Grand Est…"
+               autocomplete="off" enterkeyhint="search"
+               spellcheck="false">
+        <button type="submit">Rechercher</button>
+    </div>
+    <div class="recherche-actions">
+        <button type="button" id="geolocalisation" data-carte-action="geolocalisation">
+            Où suis-je&nbsp;?
+        </button>
+    </div>
+</form>
+
+<div id="suggestions" role="status" aria-live="polite">
+    {% include "site/_adresse_suggestions_fragment.html" %}
+</div>
+<details class="recherche-pays">
+    <summary>Vous vivez à l'étranger&nbsp;?</summary>
+    <form action="{% url 'site:recherche-circonscription-pays' %}"
+          hx-get="{% url 'site:recherche-circonscription-pays' %}"
+          hx-trigger="change"
+          hx-target="#resultat-circonscription">
+        <label for="pays-residence">
+            Pays de résidence
+            <select id="pays-residence" name="pays">
+                <option value="" selected disabled>Choisissez votre pays…</option>
+                {% for pays in pays_francais_etranger %}
+                <option>{{ pays }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <noscript><button type="submit">Voir mes élus</button></noscript>
+    </form>
+</details>

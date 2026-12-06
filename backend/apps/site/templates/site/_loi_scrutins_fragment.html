@@ -1,0 +1,30 @@
+<ul class="liste-simple">
+    {% for scrutin in page_scrutins %}
+    <li class="rangee-liste">
+        <span>
+            {% if loi.url_senat %}{% include "site/_badge_chambre.html" with chambre=scrutin.chambre %}{% endif %}
+            <a href="{% url 'site:scrutin-detail' scrutin.slug %}">{{ scrutin.titre_dans_loi }}</a>
+        </span>
+        <span class="meta">
+            {{ scrutin.date_scrutin }}
+            {% if scrutin.resultat %}· {{ scrutin.get_resultat_display }}{% endif %}
+        </span>
+    </li>
+    {% endfor %}
+</ul>
+{% if page_scrutins.has_other_pages %}
+{% comment %}
+Même principe que la pagination de _elu_liste_fragment.html : `hx-boost`
+envoie « Précédent »/« Suivant » en requête htmx, LoiDetailView renvoie
+alors ce seul fragment, échangé dans #loi-scrutins (`show:` ramène le titre
+de la liste en haut de l'écran). Le `href` reste une URL complète pour un visiteur
+sans JavaScript, qui recharge alors la fiche entière.
+{% endcomment %}
+<nav class="pagination-liste" aria-label="pagination des scrutins" hx-boost="true" hx-target="#loi-scrutins" hx-swap="innerHTML show:#loi-scrutins-titre:top" hx-push-url="true">
+    <ul>
+        {% if page_scrutins.has_previous %}<li><a href="?page={{ page_scrutins.previous_page_number }}">← Précédent</a></li>{% endif %}
+        <li>Page {{ page_scrutins.number }} / {{ page_scrutins.paginator.num_pages }}</li>
+        {% if page_scrutins.has_next %}<li><a href="?page={{ page_scrutins.next_page_number }}">Suivant →</a></li>{% endif %}
+    </ul>
+</nav>
+{% endif %}

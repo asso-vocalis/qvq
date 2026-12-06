@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="Logo Qui Vote Quoi">
+    <!-- Urne électorale dans un badge. Couleurs reprises de la palette du site
+         (primary bleu, DAE5ED en accent) — contraste icône/fond vérifié à 5.97:1
+         (WCAG), voir custom.css pour le détail. -->
+    <rect x="2" y="2" width="44" height="44" rx="10" fill="#015887"/>
+
+    <!-- Corps de l'urne (trapèze, vue de face) -->
+    <path d="M13 35 L35 35 L32 23 L16 23 Z" fill="none" stroke="#DAE5ED"
+          stroke-width="3" stroke-linejoin="round"/>
+
+    <!-- Couvercle -->
+    <rect x="14" y="21" width="20" height="4" rx="1" fill="#DAE5ED"/>
+    <!-- Fente du couvercle (creusée dans la couleur du badge) -->
+    <rect x="22" y="21.8" width="4" height="2.4" rx="0.5" fill="#015887"/>
+
+    <!-- Bulletin glissé dans la fente -->
+    <rect x="20.5" y="9" width="7" height="13" rx="1" fill="#DAE5ED"
+          transform="rotate(-10 24 15.5)"/>
+</svg>

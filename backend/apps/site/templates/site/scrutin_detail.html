@@ -1,0 +1,111 @@
+{% extends "site/base.html" %}
+
+{% block title %}{{ titre_page }}{% endblock %}
+{% block meta_description %}{{ scrutin.titre }} — résultat du scrutin du {{ scrutin.date_scrutin }} ({{ scrutin.get_chambre_display }}) et détail des votes par élu.{% endblock %}
+
+{% block content %}
+<hgroup class="fiche-entete">
+    <h1>{{ scrutin.titre }}</h1>
+    <p>
+        {% include "site/_badge_chambre.html" with chambre=scrutin.chambre %}
+        {{ scrutin.date_scrutin }}
+        {% if scrutin.resultat == "ADOPTE" %}— <strong>Adopté</strong>
+        {% elif scrutin.resultat == "REJETE" %}— <strong>Rejeté</strong>{% endif %}
+        {% if scrutin.type_scrutin %}· {{ scrutin.get_type_scrutin_display }}{% endif %}
+    </p>
+</hgroup>
+
+{% if scrutin.loi %}<p>Ce scrutin fait partie de la loi « {{ scrutin.loi.titre }} ».</p>{% endif %}
+
+{% if scrutin.description and scrutin.chambre == "UE" %}
+{% comment %}
+Côté Parlement européen, `description` garde le libellé brut de la source,
+remplacé dans le titre par une version lisible (voir
+apps.scrutins.tasks.titre_scrutin_pe) : affiché comme référence officielle.
+{% endcomment %}
+<p class="meta">Référence officielle : {{ scrutin.description }}</p>
+{% elif scrutin.description %}<p>{{ scrutin.description }}</p>{% endif %}
+
+{% if scrutin.loi or scrutin.url_source %}
+{% comment %}
+Liens en pastilles, comme sur les fiches élu et parti. Le lien officiel
+s'ouvre dans le même onglet (le retour arrière suffit) ; sa destination
+est dite en toutes lettres, la flèche ↗ n'étant qu'un repère visuel.
+{% endcomment %}
+<ul class="fiche-identite-liens">
+    {% if scrutin.loi %}<li><a href="{% url 'site:loi-detail' scrutin.loi.slug %}">Voir la loi et ses autres scrutins<span aria-hidden="true"> →</span></a></li>{% endif %}
+    {% if scrutin.url_source and scrutin.chambre == "UE" %}
+    <li><a href="{{ scrutin.url_source }}" rel="nofollow noopener">Résultat officiel des votes par appel nominal<span aria-hidden="true"> ↗</span><span class="visuellement-masque"> (site du Parlement européen, séance du {{ scrutin.date_scrutin }})</span></a></li>
+    {% elif scrutin.url_source %}
+    <li><a href="{{ scrutin.url_source }}" rel="nofollow noopener">Voir le scrutin sur le site {% if scrutin.chambre == "SENAT" %}du Sénat{% else %}de l'Assemblée nationale{% endif %}<span aria-hidden="true"> ↗</span></a></li>
+    {% endif %}
+</ul>
+{% if scrutin.url_source and scrutin.chambre == "UE" %}
+<p><small>Sur la page officielle, dépliez le point puis le vote portant la référence officielle ci-dessus ; le filtre « Pays » permet de n'afficher que la France.</small></p>
+{% endif %}
+{% endif %}
+
+{% if scrutin.expose_sommaire %}
+<h2>Exposé sommaire</h2>
+<p><small>Texte officiel rédigé par l'auteur de l'amendement pour justifier son dépôt (source : Assemblée nationale).</small></p>
+<blockquote>{{ scrutin.expose_sommaire|linebreaks }}</blockquote>
+{% endif %}
+
+{% if scrutin.chambre == "UE" %}
+{% comment %}
+Le site n'importe que les eurodéputé·es français·es (voir docs/
+architecture.md, "Lois et titres des scrutins du Parlement européen") : sans
+cette précision, les décomptes ci-dessous passeraient pour ceux de tout
+l'hémicycle.
+{% endcomment %}
+<p><small>
+    Seuls les votes des eurodéputés français sont recensés ici : la répartition
+    et la liste ci-dessous ne couvrent pas l'ensemble du Parlement européen.
+</small></p>
+{% endif %}
+
+{% if a_des_votes %}
+{% comment %}
+Hémicycle : un siège par élu, coloré selon son vote, puis les membres sans
+vote recensé et les sièges vides (voir views.scrutins.sieges_hemicycle).
+Le SVG est une image pour les lecteurs d'écran, résumée par son titre.
+L'info-bulle (Alpine) suit la souris ou le doigt : décorative, ses données
+(élu, parti, vote, siège) sont aussi dans les tableaux ci-dessous.
+{% endcomment %}
+<section class="hemicycle" aria-labelledby="hemicycle-titre">
+    <h2 id="hemicycle-titre">Hémicycle</h2>
+    <figure x-data="{ bulle: null, montrer(e) { const c = e.target.closest('circle'); if (!c) { this.bulle = null; return; } const r = c.getBoundingClientRect(), f = e.currentTarget.closest('figure').getBoundingClientRect(); this.bulle = { ...c.dataset, x: Math.min(Math.max(r.left + r.width / 2 - f.left, 150), f.width - 150), y: r.top - f.top }; } }">
+        <svg viewBox="-105 -105 210 110" role="img" aria-labelledby="hemicycle-resume" @pointerover="montrer($event)" @pointerleave="bulle = null">
+            <title id="hemicycle-resume">Hémicycle du scrutin : {% for part in repartition %}{{ part.nombre }} {{ part.libelle|lower }}, {% endfor %}{{ sans_vote }} siège{{ sans_vote|pluralize }} sans vote enregistré{% if delegations %} ; {{ delegations }} vote{{ delegations|pluralize }} par délégation{% endif %}.</title>
+            {% for siege in hemicycle.sieges %}<circle cx="{{ siege.x }}" cy="{{ siege.y }}" r="{{ hemicycle.rayon }}" class="siege-{{ siege.cle }}{% if siege.par_delegation %} siege-delegation{% endif %}" data-cle="{{ siege.cle }}"{% if siege.par_delegation %} data-delegation="1"{% endif %} data-nom="{% if siege.elu %}{{ siege.elu.prenom }} {{ siege.elu.nom }}{% else %}Siège sans élu recensé{% endif %}" data-parti="{% if siege.parti %}{{ siege.parti.sigle }} — {{ siege.parti.nom }}{% elif siege.elu %}Non rattaché{% endif %}" data-vote="{% if siege.position %}{{ siege.libelle }}{% elif siege.elu %}Pas de vote enregistré{% endif %}" data-siege="{{ siege.siege|default_if_none:'' }}"></circle>{% endfor %}
+        </svg>
+        <div class="hemicycle-bulle" x-show="bulle" x-cloak :style="bulle && `left: ${bulle.x}px; top: ${bulle.y}px`" aria-hidden="true">
+            <strong x-text="bulle?.nom"></strong>
+            <span class="hemicycle-bulle-parti" x-show="bulle?.parti" x-text="bulle?.parti"></span>
+            <span x-show="bulle?.vote"><span class="repere" :class="'repartition-' + bulle?.cle"></span><span x-text="bulle?.vote"></span><span x-show="bulle?.delegation"> · par délégation</span><span x-show="bulle?.siege" x-text="' · siège ' + bulle?.siege"></span></span>
+        </div>
+        <figcaption>
+            <ul class="hemicycle-cles" aria-hidden="true">
+                {% for part in repartition %}<li><span class="repere repartition-{{ part.cle }}"></span>{{ part.libelle }}</li>{% endfor %}
+                {% if sans_vote %}<li><span class="repere repartition-vide"></span>Pas de vote enregistré</li>{% endif %}
+                {% if delegations %}<li><span class="repere repere-delegation"></span>Cercle évidé : vote par délégation</li>{% endif %}
+            </ul>
+            <small>Un siège par élu, les groupes placés de la gauche à la droite comme dans l'hémicycle. Survolez un siège pour voir l'élu, son parti, son vote et son numéro de siège.</small>
+        </figcaption>
+    </figure>
+</section>
+
+{% comment %}
+Région live hors du bloc remplacé : elle annonce le nombre de votes après
+chaque filtre, tri ou changement de page (hx-swap-oob).
+{% endcomment %}
+<p id="scrutin-votes-annonce" class="visuellement-masque" role="status"></p>
+
+<div id="scrutin-votes">
+    {% include "site/_scrutin_votes_fragment.html" %}
+</div>
+{% else %}
+<h2>Votes</h2>
+<p class="etat-vide"><em>Aucun vote enregistré pour l'instant.</em></p>
+{% endif %}
+{% endblock %}

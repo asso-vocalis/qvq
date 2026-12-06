@@ -1,0 +1,41 @@
+{% comment %}
+Recherche dans le tableau de l'onglet courant de la fiche élu, en une ligne.
+Un vrai GET qui marche sans JavaScript : Entrée soumet un formulaire à un
+seul champ, pas besoin de bouton. htmx rafraîchit la section à la saisie,
+et rend le focus au champ grâce à son id. Le tri choisi, la vue
+et l'onglet sont conservés ; la page, non (une nouvelle recherche repart de la page 1).
+`<search>` plutôt que role="search" : Pico met en ligne tout [role=search].
+{% endcomment %}
+<search>
+<form id="fiche-elu-recherche" class="fiche-elu-recherche" action="{{ request.path }}" method="get"
+      hx-get="{{ request.path }}" hx-trigger="submit, input changed delay:300ms from:find input[name='q']"
+      hx-swap="outerHTML" hx-push-url="true">
+    {% if onglet_actif != "votes" %}<input type="hidden" name="onglet" value="{{ onglet_actif }}">{% endif %}
+    {% if tri_explicite %}<input type="hidden" name="tri" value="{{ tri }}"><input type="hidden" name="ordre" value="{{ ordre }}">{% endif %}
+    {% if position_filtree %}<input type="hidden" name="position" value="{{ position_filtree }}">{% endif %}
+    {% if onglet_actif == "votes" and not par_loi %}<input type="hidden" name="vue" value="liste">{% endif %}
+    {% if loi_filtree %}<input type="hidden" name="loi" value="{{ loi_filtree.slug }}">{% endif %}
+    <label for="fiche-elu-q">
+        <span class="visuellement-masque">{{ invite_recherche }}</span>
+        <input type="search" id="fiche-elu-q" name="q" value="{{ recherche }}" placeholder="{{ invite_recherche }}" autocomplete="off">
+    </label>
+</form>
+</search>
+{% if loi_filtree %}
+<p class="fiche-elu-resultats">
+    Votes sur « {{ loi_filtree.titre }} » uniquement.
+    <a href="{% querystring loi=None page=None %}">Voir toutes les lois</a>
+</p>
+{% endif %}
+{% if position_filtree %}
+<p class="fiche-elu-resultats">
+    Votes « {{ position_libelle }} » uniquement.
+    <a href="{% querystring position=None page=None %}">Retirer le filtre</a>
+</p>
+{% endif %}
+{% if recherche %}
+<p class="fiche-elu-resultats">
+    {{ nombre_resultats }} résultat{{ nombre_resultats|pluralize }} pour « {{ recherche }} ».
+    <a href="{% querystring q=None page=None %}">Effacer la recherche</a>
+</p>
+{% endif %}

@@ -1,0 +1,8 @@
+{% comment %}
+Pastille visuelle AN/Sénat/UE (voir custom.css, .badge-chambre-*) : le texte
+"Assemblée nationale"/"Sénat"/"Parlement européen" seul est peu visible en
+lecture rapide dans une liste. Attend une variable `chambre` ("AN", "SENAT"
+ou "UE") dans le contexte d'inclusion, ex:
+{% include "site/_badge_chambre.html" with chambre=loi.chambre %}
+{% endcomment %}
+<span class="badge-chambre badge-chambre-{{ chambre|lower }}">{% if chambre == "AN" %}<span aria-hidden="true">AN</span><span class="visuellement-masque">Assemblée nationale</span>{% elif chambre == "SENAT" %}Sénat{% else %}<span aria-hidden="true">UE</span><span class="visuellement-masque">Parlement européen</span>{% endif %}</span>

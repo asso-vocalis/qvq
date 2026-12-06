@@ -1,0 +1,7 @@
+{% comment %}
+Pastille de thématique de loi (voir custom.css, .badge-thematique) — même
+raisonnement que _badge_chambre.html/_badge_mandat_ancien.html. Attend une
+variable `thematique` (instance Thematique) dans le contexte d'inclusion, ex:
+{% include "site/_badge_thematique.html" with thematique=thematique %}
+{% endcomment %}
+<span class="badge-thematique">{{ thematique.nom }}</span>

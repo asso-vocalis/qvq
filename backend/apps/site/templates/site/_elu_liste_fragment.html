@@ -1,0 +1,94 @@
+{% load affichage %}{% if htmx %}<title>{{ titre_page }} — Qui Vote Quoi</title>
+<p id="elu-annonce" class="visuellement-masque" role="status" hx-swap-oob="true">{{ annonce }}</p>{% endif %}
+{% comment %}
+Requête htmx : le titre de l'onglet suit la page et la recherche (htmx le
+prend dans <title>), et l'annonce du nombre de résultats arrive dans la
+région live de elu_liste.html, qui doit exister avant l'échange pour être lue.
+Les formulaires restent de vrais GET : leur bouton n'est montré que sans
+JavaScript, htmx relançant la liste à chaque changement (`input`, émis par
+tous les champs, est écouté sur le formulaire). Chacun reporte en champs
+cachés les paramètres qu'il n'affiche pas.
+{% endcomment %}
+<form id="elu-filtres" class="filtres" action="{% url 'site:elu-liste' %}" method="get"
+      hx-get="{% url 'site:elu-liste' %}" hx-trigger="input delay:300ms" hx-target="#elu-page" hx-push-url="true">
+    {% for cle, valeur in caches_filtres %}<input type="hidden" name="{{ cle }}" value="{{ valeur }}">{% endfor %}
+    <label for="elu-recherche">
+        Rechercher par nom, prénom ou département
+        <input type="search" id="elu-recherche" name="q" placeholder="ex : Jean Dupont, Hérault"
+               value="{{ request.GET.q }}" autocomplete="off">
+    </label>
+    <label for="echelon-filter">
+        Échelon
+        <select id="echelon-filter" name="echelon">
+            <option value="" {% if not echelon_selectionne %}selected{% endif %}>National (Assemblée, Sénat, Parlement européen)</option>
+            <option value="COMMUNE" {% if echelon_selectionne == "COMMUNE" %}selected{% endif %}>Commune</option>
+            <option value="EPCI" {% if echelon_selectionne == "EPCI" %}selected{% endif %}>Intercommunalité (EPCI)</option>
+            <option value="DEPARTEMENT" {% if echelon_selectionne == "DEPARTEMENT" %}selected{% endif %}>Département</option>
+            <option value="REGION" {% if echelon_selectionne == "REGION" %}selected{% endif %}>Région</option>
+        </select>
+    </label>
+    {% if libelle_lieu %}
+    <label for="lieu-filter">
+        {{ libelle_lieu.label }}
+        <input type="search" id="lieu-filter" name="lieu" placeholder="ex : {{ libelle_lieu.exemple }}"
+               value="{{ request.GET.lieu }}" autocomplete="off">
+    </label>
+    {% else %}
+    <label for="chambre-filter">
+        Chambre
+        <select id="chambre-filter" name="chambre">
+            <option value="" {% if not request.GET.chambre %}selected{% endif %}>Toutes</option>
+            <option value="AN" {% if request.GET.chambre == "AN" %}selected{% endif %}>Assemblée nationale</option>
+            <option value="SENAT" {% if request.GET.chambre == "SENAT" %}selected{% endif %}>Sénat</option>
+            <option value="UE" {% if request.GET.chambre == "UE" %}selected{% endif %}>Parlement européen</option>
+        </select>
+    </label>
+    <label for="statut-filter">
+        Statut
+        <select id="statut-filter" name="statut">
+            <option value="actuels" {% if not request.GET.statut or request.GET.statut == "actuels" %}selected{% endif %}>Actuels</option>
+            <option value="anciens" {% if request.GET.statut == "anciens" %}selected{% endif %}>Anciens</option>
+            <option value="tous" {% if request.GET.statut == "tous" %}selected{% endif %}>Tous</option>
+        </select>
+    </label>
+    {% endif %}
+    <noscript><button type="submit">Afficher</button></noscript>
+</form>
+
+<div id="elu-liste" hx-boost="true" hx-target="#elu-page" hx-push-url="true">
+{% if libelle_lieu and recherche_territoriale_vide %}
+<p class="etat-vide"><em>Indiquez {{ libelle_lieu.article }}, ou un nom d'élu, pour afficher des résultats :
+les élus locaux sont trop nombreux pour un listing complet.</em></p>
+{% elif elus %}
+<h2 id="elu-resultats-titre" class="visuellement-masque" tabindex="-1"{% if focus_resultats %} autofocus{% endif %}>Résultats{% if is_paginated %}, page {{ page_obj.number }} sur {{ page_obj.paginator.num_pages }}{% endif %}</h2>
+{% comment %}
+Deux colonnes triables, mêmes en-têtes que les tableaux de la fiche élu
+(_entetes_triables.html).
+{% endcomment %}
+<div class="tableau-defilant">
+<table class="tableau-elus">
+    <caption class="visuellement-masque">Élus{% if is_paginated %}, page {{ page_obj.number }} sur {{ page_obj.paginator.num_pages }}{% endif %}</caption>
+    <thead>{% include "site/_entetes_triables.html" %}</thead>
+    <tbody hx-boost="false">
+        {% for elu in elus %}
+        <tr>
+            {% if elu.chambre %}
+            <th scope="row">{% include "site/_badge_chambre.html" with chambre=elu.chambre %} {% include "site/_badge_mandat_ancien.html" with elu=elu %} <a href="{% url 'site:elu-detail' elu.slug %}">{{ elu.prenom }} {{ elu.nom }}</a></th>
+            <td>{% if elu.circonscription %}{{ elu.circonscription|circonscription }}{% else %}{{ elu.departement_nom }}{% endif %}</td>
+            {% else %}
+            <th scope="row">{% include "site/_badge_territorial.html" with libelle=elu.get_echelon_display %} <a href="{% url 'site:elu-territorial-detail' elu.slug %}">{{ elu.prenom }} {{ elu.nom }}</a></th>
+            <td>{% if elu.fonction %}{{ elu.fonction }} — {% endif %}{% if elu.commune_nom %}{{ elu.commune_nom }}{% elif elu.epci_nom %}{{ elu.epci_nom }}{% elif elu.departement_nom %}{{ elu.departement_nom }}{% elif elu.region_nom %}{{ elu.region_nom }}{% endif %}</td>
+            {% endif %}
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+</div>
+
+{% include "site/_pied_liste.html" %}
+{% elif request.GET.q %}
+<p class="etat-vide"><em>Aucun élu ne correspond à « {{ request.GET.q }} ».{% if not libelle_lieu and request.GET.statut != "tous" %} <a href="{% querystring statut='tous' page=None %}">Chercher aussi parmi {% if request.GET.statut == "anciens" %}les élus actuels{% else %}les anciens élus{% endif %}</a>.{% endif %}</em></p>
+{% else %}
+<p class="etat-vide"><em>Aucun élu ne correspond à ces filtres.</em></p>
+{% endif %}
+</div>

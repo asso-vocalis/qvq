@@ -1,0 +1,8 @@
+{% comment %}
+Position d'un vote en badge : couleur, icône et texte, pour ne jamais reposer
+sur la couleur seule. Des signes neutres plutôt qu'un pouce, qui se lit comme
+une approbation. SVG plutôt que caractères : le rendu ne dépend d'aucune
+police. Attend `vote` :
+{% include "site/_badge_position.html" with vote=vote %}
+{% endcomment %}
+<span class="badge-position badge-position-{{ vote.position|lower }}"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false">{% if vote.position == "POUR" %}<path d="M2 6.5 5 9.5 10 3"/>{% elif vote.position == "CONTRE" %}<path d="M2.5 2.5l7 7M9.5 2.5l-7 7"/>{% elif vote.position == "ABSTENTION" %}<path d="M2 6h8"/>{% else %}<circle cx="6" cy="6" r="4"/>{% endif %}</svg>{{ vote.get_position_display }}</span>

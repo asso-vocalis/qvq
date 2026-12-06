@@ -1,0 +1,7 @@
+{% load l10n %}{% comment %}
+Segment de _echiquier_elu.html : le parti affiché, en `span` ; un autre
+parti, en lien vers sa fiche (hors du parcours clavier, voir le composant).
+Attend `segment` (un Parti annoté de effectif_actuel), `parti` (le parti
+affiché), `classe` et `largeur`.
+{% endcomment %}
+{% if segment.pk == parti.pk %}<span class="spectre-segment spectre-segment-actif{{ classe }}" style="flex-grow: {{ largeur|unlocalize }}; background-color: {{ segment.couleur }};" title="{{ segment.sigle }} — {{ segment.effectif_actuel }} élu{{ segment.effectif_actuel|pluralize }}"></span>{% else %}<a class="spectre-segment{{ classe }}" href="{% url 'site:parti-detail' segment.slug %}" tabindex="-1" style="flex-grow: {{ largeur|unlocalize }}; background-color: {{ segment.couleur }};" title="{{ segment.sigle }} — {{ segment.effectif_actuel }} élu{{ segment.effectif_actuel|pluralize }}"></a>{% endif %}

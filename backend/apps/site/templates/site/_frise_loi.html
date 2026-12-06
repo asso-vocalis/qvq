@@ -1,0 +1,130 @@
+{% comment %}
+Parcours du texte en frise (voir apps/site/frise_loi.py) : une pastille par
+grande étape, verte si franchie, orange si le texte y a été modifié, rouge si
+rejeté, en pointillés si à venir. Chaque pastille est un bouton qui déroule
+son panneau de sous-étapes (Alpine, un seul ouvert à la fois). Sans
+JavaScript, tous les panneaux restent visibles (noscript) ; avec, seul celui
+de l'étape en cours est ouvert au chargement, rendu ainsi côté serveur pour
+ne pas faire sauter la page à l'initialisation d'Alpine.
+{% endcomment %}
+<section class="frise-loi" aria-labelledby="frise-loi-titre"
+         x-data="{ ouvert: {{ frise_ouvert }}, tout: false }">
+    <h2 id="frise-loi-titre">Parcours du texte</h2>
+    <p class="meta frise-consigne">Chaque étape se déroule : dépôts, commissions, séances, votes et passages d'une chambre à l'autre.</p>
+    {% if "de finances" in loi.nature %}
+    <p class="frise-explication">Une loi de finances se vote en deux parties : les recettes, puis les dépenses. Si une chambre rejette la première partie, le texte entier est rejeté sans examen des dépenses.</p>
+    {% endif %}
+
+    <div class="frise-cadre">
+        <ol class="frise-etapes" style="--frise-colonnes: {{ frise|length }}">
+            {% for noeud in frise %}
+            <li class="frise-etape frise-{{ noeud.etat }}">
+                <button type="button" id="frise-bouton-{{ noeud.numero }}" aria-controls="frise-panneau-{{ noeud.numero }}"
+                        aria-expanded="{% if noeud.ouvert %}true{% else %}false{% endif %}"
+                        :aria-expanded="(tout || ouvert === {{ noeud.numero }}).toString()"
+                        @click="tout = false; ouvert = ouvert === {{ noeud.numero }} ? 0 : {{ noeud.numero }}">
+                    <span class="frise-point" aria-hidden="true">{{ noeud.numero }}</span>
+                    <span class="frise-titre">{{ noeud.titre|capfirst }}{% if noeud.chambre_courte %} <br>{{ noeud.chambre_courte }}{% endif %}</span>
+                    <span class="frise-issue">
+                        {% if noeud.etat == "a_venir" %}à venir
+                        {% elif noeud.etat == "en_cours" %}en cours
+                        {% elif noeud.decision %}{{ noeud.decision.conclusion|default:noeud.decision.libelle }}
+                        {% endif %}
+                    </span>
+                    <span class="frise-date">
+                        {% if noeud.decision %}{{ noeud.decision.date|date:"j N Y" }}
+                        {% elif noeud.debut %}{% if noeud.etat == "en_cours" %}depuis le {% endif %}{{ noeud.debut|date:"j N Y" }}
+                        {% endif %}
+                    </span>
+                    <span class="frise-derouler">{% if noeud.a_venir %}Comprendre{% else %}{{ noeud.nombre }} étape{{ noeud.nombre|pluralize }}{% endif %}</span>
+                </button>
+            </li>
+            {% endfor %}
+        </ol>
+        <p class="frise-pied">
+            <span class="frise-legende">
+                <span class="frise-legende-franchie">franchie</span>
+                <span class="frise-legende-modifiee">modifiée</span>
+                <span class="frise-legende-rejetee">rejetée</span>
+                <span class="frise-legende-en_cours">en cours</span>
+                <span class="frise-legende-a_venir">à venir</span>
+            </span>
+            <button type="button" class="frise-tout" @click="tout = !tout; ouvert = 0" x-text="tout ? 'Tout replier' : 'Tout dérouler ({{ nombre_etapes }} étape{{ nombre_etapes|pluralize }})'" x-cloak>Tout dérouler</button>
+        </p>
+    </div>
+
+    {% for noeud in frise %}
+    <section class="frise-panneau frise-{{ noeud.etat }}" id="frise-panneau-{{ noeud.numero }}" aria-labelledby="frise-panneau-titre-{{ noeud.numero }}"
+             {% if not noeud.ouvert %}hidden{% endif %} :hidden="!(tout || ouvert === {{ noeud.numero }})">
+        <header class="frise-panneau-entete">
+            <div>
+                <h3 id="frise-panneau-titre-{{ noeud.numero }}">{{ noeud.numero }} · {{ noeud.titre|capfirst }}{% if noeud.chambre_courte %} — {% if noeud.code_chambre == "AN" %}Assemblée nationale{% else %}Sénat{% endif %}{% endif %}</h3>
+                {% if not noeud.a_venir %}<p class="meta">{{ noeud.debut }}{% if noeud.decision and noeud.decision.date != noeud.debut %} → {{ noeud.decision.date }}{% endif %} · {{ noeud.nombre }} étape{{ noeud.nombre|pluralize }}</p>{% endif %}
+            </div>
+            {% if noeud.texte %}<a class="frise-lien-texte" href="{{ noeud.texte.url_texte }}" rel="noopener">{{ noeud.texte.libelle_texte }}<span aria-hidden="true"> ↗</span></a>{% endif %}
+        </header>
+
+        {% if noeud.explication %}<p class="frise-explication">{{ noeud.explication }}</p>{% endif %}
+
+        {% if noeud.moments %}
+        <ol class="frise-moments">
+            {% if noeud.arrivee %}<li class="frise-navette">Le texte arrive {{ noeud.arrivee }}</li>{% endif %}
+            {% for moment in noeud.moments %}
+            <li class="frise-moment{% if moment.decision %} frise-moment-decision{% endif %}">
+                <div class="frise-moment-entete">
+                    <strong>{{ moment.titre }}</strong>
+                    <span class="meta">{{ moment.debut }}{% if moment.fin != moment.debut %} → {{ moment.fin }}{% endif %}</span>
+                </div>
+                {% with decision=moment.decision %}
+                {% if decision %}
+                <p class="frise-decision">
+                    {% if decision.conclusion %}<span class="badge-position frise-badge-{{ noeud.etat }}">{{ decision.conclusion|capfirst }}</span>{% endif %}
+                    {% if decision.scrutin %}
+                    {% if decision.scrutin.nombre_pour is not None %}
+                    <span class="badge-position badge-position-pour">{{ decision.scrutin.nombre_pour }} pour</span>
+                    <span class="badge-position badge-position-contre">{{ decision.scrutin.nombre_contre }} contre</span>
+                    {% if decision.scrutin.nombre_abstention %}<span class="badge-position badge-position-abstention">{{ decision.scrutin.nombre_abstention }} abst.</span>{% endif %}
+                    {% endif %}
+                    <a href="{% url 'site:scrutin-detail' decision.scrutin.slug %}">voir le scrutin</a>
+                    {% elif decision.code_acte|slice:"-4:" == "-DEC" %}<span class="meta">sans scrutin public</span>
+                    {% endif %}
+                    {% if decision.url_texte %}<a class="frise-lien-texte" href="{{ decision.url_texte }}" rel="noopener">{{ decision.libelle_texte }}<span aria-hidden="true"> ↗</span></a>{% endif %}
+                </p>
+                {% elif moment.nombre == 1 %}
+                {% with etape=moment.etapes.0 %}
+                {% if etape.organe and etape.organe not in moment.titre or etape.url_texte or etape.scrutin %}
+                <p class="frise-moment-detail">
+                    {% if etape.organe and etape.organe not in moment.titre %}<span class="meta">{{ etape.organe }}</span>{% endif %}
+                    {% if etape.scrutin %}<a href="{% url 'site:scrutin-detail' etape.scrutin.slug %}">voir le scrutin</a>{% endif %}
+                    {% if etape.url_texte %}<a class="frise-lien-texte" href="{{ etape.url_texte }}" rel="noopener">{{ etape.libelle_texte }}<span aria-hidden="true"> ↗</span></a>{% endif %}
+                </p>
+                {% endif %}
+                {% endwith %}
+                {% else %}
+                {% if moment.organes|length > 1 %}<p class="frise-moment-detail meta">{{ moment.organes|join:" · " }}</p>{% endif %}
+                <details class="frise-detail">
+                    <summary>Voir les {{ moment.nombre }} étapes</summary>
+                    <ol>
+                        {% for etape in moment.etapes %}
+                        <li{% if etape.a_venir %} class="frise-a-venir"{% endif %}>
+                            <span class="meta">{% if etape.a_venir %}prévue le {% endif %}{{ etape.date }}</span>
+                            <span>
+                                {{ etape.libelle }}{% if etape.repetitions > 1 %} (×{{ etape.repetitions }}){% endif %}{% if etape.conclusion %} : <strong>{{ etape.conclusion }}</strong>{% endif %}{% if etape.organe and moment.organes|length > 1 %} · {{ etape.organe }}{% endif %}
+                                {% if etape.scrutin %}(<a href="{% url 'site:scrutin-detail' etape.scrutin.slug %}">voir le scrutin</a>){% endif %}
+                                {% if etape.url_texte %}<a class="frise-lien-texte" href="{{ etape.url_texte }}" rel="noopener">{{ etape.libelle_texte }}<span aria-hidden="true"> ↗</span></a>{% endif %}
+                            </span>
+                        </li>
+                        {% endfor %}
+                    </ol>
+                </details>
+                {% endif %}
+                {% endwith %}
+            </li>
+            {% endfor %}
+            {% if noeud.depart %}<li class="frise-navette">Le texte part {{ noeud.depart }}</li>{% endif %}
+        </ol>
+        {% endif %}
+    </section>
+    {% endfor %}
+    <noscript><style>.frise-panneau[hidden] { display: block; }</style></noscript>
+</section>

@@ -1,0 +1,8 @@
+# flake8 limité aux erreurs pyflakes (F) : imports inutilisés, noms non
+# définis, variables jamais lues — de vrais défauts. Les règles de style
+# (pycodestyle E/W, longueur de ligne...) sont volontairement écartées : le
+# projet n'impose pas de formateur, et les appliquer signalait plus d'un
+# millier de lignes sans aucun bug derrière. Voir CLAUDE.md, "Vérification avant merge request".
+[flake8]
+select = F
+exclude = staticfiles,__pycache__

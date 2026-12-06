@@ -1,0 +1,9 @@
+{% comment %}
+Pastille "ancien mandat" (voir custom.css, .badge-mandat-ancien) — même
+raisonnement que _badge_chambre.html : sans elle, rien ne distingue
+visuellement un élu toujours en mandat d'un ancien dans une liste. Attend une
+variable `elu` dans le contexte d'inclusion et ne s'affiche que si
+elu.mandat_en_cours est False, ex:
+{% include "site/_badge_mandat_ancien.html" with elu=elu %}
+{% endcomment %}
+{% if not elu.mandat_en_cours %}<span class="badge-mandat-ancien">Ancien mandat</span>{% endif %}

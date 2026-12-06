@@ -1,0 +1,104 @@
+{% load l10n %}
+{% comment %}
+Contenu de la popup affichée au clic sur un territoire de la carte, quel que
+soit l'échelon affiché (région, département, EPCI, commune, circonscription) —
+voir apps.site.views.TerritoireElusView. À distinguer du panneau
+`_circonscription_resultat_fragment.html`, qui répond à une autre question :
+« qui me représente à CE POINT ».
+
+Les listes longues (conseil régional, conseil communautaire d'un grand EPCI)
+sont repliées en `<details>` : la popup doit rester lisible d'un coup d'œil,
+sans tronquer la liste — l'utilisateur déplie ce qui l'intéresse.
+
+Les élus locaux (`EluTerritorial`) n'ont pas de badge de parti : le RNE ne
+publie aucune appartenance politique (voir docs/architecture.md). La couleur
+politique de la carte ne porte donc que sur les parlementaires, alors que cette
+popup va plus large.
+{% endcomment %}
+{% if erreur %}
+    <p class="fiche-territoire-erreur">{{ erreur }}</p>
+{% else %}
+    <header class="fiche-territoire-entete">
+        <p class="fiche-territoire-niveau">{{ libelle_niveau }}</p>
+        <h2>{{ libelle }}</h2>
+    </header>
+    {% if deputes %}
+        <section class="fiche-bloc">
+            <h3>Député{{ deputes|length|pluralize }}</h3>
+            <ul class="fiche-elus">
+                {% for elu in deputes %}
+                    <li>
+                        <span class="pastille-parti" style="--parti-couleur: {% if elu.dernier_parti %}{{ elu.dernier_parti.couleur }}{% endif %}" aria-hidden="true"></span>
+                        {% include "site/_badge_chambre.html" with chambre=elu.chambre %}
+                        <a href="{% url 'site:elu-detail' elu.slug %}">{{ elu.prenom }} {{ elu.nom }}</a>
+                        {% if elu.departement_nom and niveau == "regions" %} — {{ elu.departement_nom }}{% endif %}
+                        {% if elu.dernier_parti %} <span class="fiche-parti">{{ elu.dernier_parti.sigle }}</span>{% endif %}
+                    </li>
+                {% endfor %}
+            </ul>
+        </section>
+    {% endif %}
+
+    {% if senateurs %}
+        <section class="fiche-bloc">
+            <h3>Sénateur{{ senateurs|length|pluralize }}</h3>
+            <ul class="fiche-elus">
+                {% for elu in senateurs %}
+                    <li>
+                        <span class="pastille-parti" style="--parti-couleur: {% if elu.dernier_parti %}{{ elu.dernier_parti.couleur }}{% endif %}" aria-hidden="true"></span>
+                        <a href="{% url 'site:elu-detail' elu.slug %}">{{ elu.prenom }} {{ elu.nom }}</a>
+                        {% if elu.dernier_parti %} <span class="fiche-parti">{{ elu.dernier_parti.sigle }}</span>{% endif %}
+                    </li>
+                {% endfor %}
+            </ul>
+        </section>
+    {% endif %}
+
+    {% if conseillers %}
+        <section class="fiche-bloc">
+            <h3>{{ echelon_conseil }} ({{ conseillers|length }} élu{{ conseillers|length|pluralize }})</h3>
+            {% if conseillers|length > 6 %}
+                <details>
+                    <summary>Voir les {{ conseillers|length }} élus</summary>
+                    <ul class="fiche-elus">
+                        {% for elu in conseillers %}
+                            <li>
+                                <a href="{% url 'site:elu-territorial-detail' elu.slug %}">{{ elu.prenom }} {{ elu.nom }}</a>{% if elu.fonction %} — {{ elu.fonction }}{% endif %}
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </details>
+            {% else %}
+                <ul class="fiche-elus">
+                    {% for elu in conseillers %}
+                        <li>
+                            <a href="{% url 'site:elu-territorial-detail' elu.slug %}">{{ elu.prenom }} {{ elu.nom }}</a>{% if elu.fonction %} — {{ elu.fonction }}{% endif %}
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        </section>
+    {% endif %}
+
+    {% if not deputes and not senateurs and not conseillers %}
+        <p class="fiche-vide">Aucun élu trouvé pour ce territoire.</p>
+    {% endif %}
+    {% comment %}
+    « Qui me représente ici ? » : c'est la question d'origine du site, à ne
+    pas perdre au profit de la fiche de territoire. Le bouton emporte les
+    coordonnées du clic (pas le centre du territoire) et résout le point exact,
+    via le même endpoint htmx que la touche Entrée sur la carte. Absent quand
+    la fiche vient d'une recherche (aucun point choisi) : il envoyait alors
+    des coordonnées vides et répondait « Coordonnées invalides ».
+    {% endcomment %}
+    {% if lat and lon %}
+    <footer class="fiche-territoire-pied">
+        <button type="button" data-territoire-resolution
+                hx-get="{% url 'site:recherche-circonscription-point' %}?lat={{ lat|unlocalize }}&amp;lon={{ lon|unlocalize }}"
+                hx-target="#resultat-circonscription"
+                hx-swap="innerHTML">
+            Qui me représente à cet endroit précis&nbsp;?
+        </button>
+    </footer>
+    {% endif %}
+{% endif %}

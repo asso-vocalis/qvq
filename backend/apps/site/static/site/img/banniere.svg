@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 160" role="img" aria-labelledby="banniere-titre banniere-tagline">
+    <title id="banniere-titre">Qui Vote Quoi</title>
+    <desc id="banniere-tagline">Les positions de vote des élus et de leurs partis, en toute transparence</desc>
+
+    <rect width="640" height="160" fill="#DAE5ED"/>
+
+    <!-- Même badge/urne que logo.svg (coordonnées identiques), repositionné et
+         mis à l'échelle (×2.18) pour occuper un carré de 96×96 ici. -->
+    <g transform="translate(27.64,27.64) scale(2.1818)">
+        <rect x="2" y="2" width="44" height="44" rx="10" fill="#015887"/>
+        <path d="M13 35 L35 35 L32 23 L16 23 Z" fill="none" stroke="#DAE5ED"
+              stroke-width="3" stroke-linejoin="round"/>
+        <rect x="14" y="21" width="20" height="4" rx="1" fill="#DAE5ED"/>
+        <rect x="22" y="21.8" width="4" height="2.4" rx="0.5" fill="#015887"/>
+        <rect x="20.5" y="9" width="7" height="13" rx="1" fill="#DAE5ED"
+              transform="rotate(-10 24 15.5)"/>
+    </g>
+
+    <!-- Texte en police système (pas de font embarquée) : #1b1f24 et #4b5563 sont
+         les mêmes couleurs que le corps du site sur ce fond, contrastes déjà
+         vérifiés dans custom.css (8.67:1 et 5.91:1). -->
+    <text x="152" y="82" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
+          font-size="48" font-weight="700" fill="#1b1f24">Qui Vote Quoi</text>
+    <text x="152" y="116" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
+          font-size="20" fill="#4b5563">Transparence de la vie politique</text>
+</svg>

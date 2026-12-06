@@ -1,0 +1,136 @@
+{% extends "site/base.html" %}
+
+{% block title %}{{ loi.titre }}{% endblock %}
+{% block meta_description %}{{ loi.titre }} — parcours du texte (commissions, séances, navette), mesures phares et détail de tous les scrutins qui s'y rapportent, vote par vote.{% endblock %}
+
+{% block content %}
+<hgroup class="fiche-entete">
+    <h1>{{ loi.titre }}</h1>
+    <p>
+        {% for chambre in loi.chambres %}{% include "site/_badge_chambre.html" with chambre=chambre %}{% endfor %}
+        {% for thematique in loi.thematiques.all %}
+        {% if thematique.code != "autre-non-classe" %}
+        {% include "site/_badge_thematique.html" with thematique=thematique %}
+        {% endif %}
+        {% endfor %}
+    </p>
+</hgroup>
+
+{% comment %}
+Carte d'identité du texte, sur le modèle des fiches élu et parti : où il en
+est, qui l'a écrit, quand il a été déposé et adopté, ses derniers votes sur
+l'ensemble, puis les liens officiels en pastilles.
+{% endcomment %}
+<section class="fiche-identite encart carte-loi" aria-labelledby="loi-identite-titre">
+    <h2 id="loi-identite-titre" class="visuellement-masque">Identité du texte</h2>
+    <div class="fiche-identite-corps">
+        <p class="carte-loi-statut">
+            {% include "site/_badge_statut_loi.html" with loi=loi %}
+            {% if promulgation %}<span>promulguée le {{ promulgation.date }}</span>
+            {% elif adoption %}<span>le {{ adoption.date }}{% if phase_adoption %}, en {{ phase_adoption.titre|lower }}{% if phase_adoption.chambre %} {% if phase_adoption.code_chambre == "AN" %}à l'Assemblée{% else %}au Sénat{% endif %}{% endif %}{% endif %}</span>
+            {% endif %}
+        </p>
+        <dl class="fiche-identite-faits carte-loi-faits">
+            {% if loi.nature %}
+            <div><dt>Type</dt><dd>{{ loi.nature }}</dd><dd class="fiche-identite-source">{% if par_le_gouvernement %}texte du Gouvernement{% elif loi.nature|slice:":11" == "Proposition" %}texte d'un ou plusieurs parlementaires{% endif %}</dd></div>
+            {% elif loi.type_procedure %}
+            <div><dt>Type</dt><dd>{{ loi.type_procedure }}</dd><dd class="fiche-identite-source">{{ loi.identifiant_source }}</dd></div>
+            {% endif %}
+            {% if auteurs or par_le_gouvernement %}
+            <div><dt>Auteur{{ auteurs|length|pluralize }}</dt><dd>{% for role in auteurs %}<a href="{% url 'site:elu-detail' role.elu.slug %}">{{ role.elu.prenom }} {{ role.elu.nom }}</a>{% if not forloop.last %}, {% endif %}{% empty %}Le Gouvernement{% endfor %}</dd></div>
+            {% endif %}
+            {% if depot %}
+            <div><dt>Déposé</dt><dd>{{ depot.date }}</dd><dd class="fiche-identite-source">{% if depot.chambre == "SENAT" %}au Sénat{% else %}à l'Assemblée nationale{% endif %}</dd></div>
+            {% endif %}
+            {% if adoption %}
+            <div><dt>Adopté</dt><dd>{{ adoption.date }}</dd></div>
+            {% elif depot and loi.famille_statut == "en_cours" %}
+            <div><dt>Adopté</dt><dd>Pas encore</dd></div>
+            {% endif %}
+            {% if rapporteurs %}
+            <div><dt>Rapporteur{{ rapporteurs|length|pluralize }}</dt><dd>{% for role in rapporteurs %}<a href="{% url 'site:elu-detail' role.elu.slug %}">{{ role.elu.prenom }} {{ role.elu.nom }}</a>{% if loi.url_senat %} {% include "site/_badge_chambre.html" with chambre=role.elu.chambre %}{% endif %}{% if not forloop.last %}<br>{% endif %}{% endfor %}</dd>{% if autres_rapporteurs %}<dd class="fiche-identite-source">et {{ autres_rapporteurs }} autre{{ autres_rapporteurs|pluralize }} (pour avis, spéciaux…)</dd>{% endif %}</div>
+            {% endif %}
+            {% if votes_ensemble %}
+            <div class="carte-loi-voix">
+                <dt>Vote{{ votes_ensemble|length|pluralize }} sur l'ensemble</dt>
+                {% for scrutin in votes_ensemble %}
+                <dd>
+                    {% if loi.url_senat %}{% include "site/_badge_chambre.html" with chambre=scrutin.chambre %}{% endif %}
+                    <span class="badge-position badge-position-pour">{{ scrutin.nombre_pour }} pour</span>
+                    <span class="badge-position badge-position-contre">{{ scrutin.nombre_contre }} contre</span>
+                    {% if scrutin.nombre_abstention %}<span class="badge-position badge-position-abstention">{{ scrutin.nombre_abstention }} abst.</span>{% endif %}
+                    <a href="{% url 'site:scrutin-detail' scrutin.slug %}" class="fiche-identite-source">{% if scrutin.resultat == "ADOPTE" %}adopté{% elif scrutin.resultat == "REJETE" %}rejeté{% else %}voté{% endif %} le {{ scrutin.date_scrutin }}</a>
+                    {% if loi.chambre == "UE" %}<small>parmi les eurodéputés français</small>{% endif %}
+                </dd>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div><dt>Vote sur l'ensemble</dt><dd class="fiche-identite-source">Aucun scrutin public enregistré{% if frise %} : un texte peut être adopté à main levée{% endif %}.</dd></div>
+            {% endif %}
+        </dl>
+        {% if loi.url_source or texte_officiel %}
+        <ul class="fiche-identite-liens">
+            {% if loi.chambre == "UE" and loi.url_source %}
+            <li><a href="{{ loi.url_source }}" rel="noopener">Fiche de la procédure<span aria-hidden="true"> ↗</span><span class="visuellement-masque"> (Observatoire législatif du Parlement européen)</span></a></li>
+            {% elif loi.url_source %}
+            <li><a href="{{ loi.url_source }}" rel="noopener">Dossier sur le site {% if loi.chambre == "SENAT" %}du Sénat{% else %}de l'Assemblée nationale{% endif %}<span aria-hidden="true"> ↗</span></a></li>
+            {% endif %}
+            {% if loi.url_senat %}<li><a href="{{ loi.url_senat }}" rel="noopener">Dossier sur le site du Sénat<span aria-hidden="true"> ↗</span></a></li>{% endif %}
+            {% if texte_officiel %}<li><a href="{{ texte_officiel.url_texte }}" rel="noopener">Lire le {{ texte_officiel.libelle_texte|lower }}<span aria-hidden="true"> ↗</span></a></li>{% endif %}
+        </ul>
+        {% endif %}
+    </div>
+</section>
+
+{% if loi.synthese %}
+{% comment %}
+Repliée : plusieurs milliers de caractères, qui repousseraient le parcours
+et les votes ; le texte reste dans le HTML (indexable).
+{% endcomment %}
+<details class="synthese-loi">
+    <summary><span>Lire la synthèse officielle du texte adopté</span></summary>
+    {{ loi.synthese|linebreaks }}
+    <p><small>Texte rédigé par le Parlement européen, reproduit tel quel (source : Observatoire législatif du Parlement européen).</small></p>
+</details>
+{% endif %}
+
+{% if frise %}
+{% include "site/_frise_loi.html" %}
+{% endif %}
+
+{% comment %}
+Mesures phares et liste des scrutins masquées pour un texte sans aucun
+scrutin (examiné en commission, adopté à main levée...) : deux sections
+vides n'apportent rien, le parcours ci-dessus dit déjà où en est le texte.
+{% endcomment %}
+{% if page_scrutins.paginator.count %}
+<h2>Mesures phares (votes les plus disputés)</h2>
+{% if votes_cles %}
+<ul class="liste-simple liste-compacte">
+    {% for scrutin in votes_cles %}
+    <li class="rangee-liste">
+        <span>
+            {% if loi.url_senat %}{% include "site/_badge_chambre.html" with chambre=scrutin.chambre %}{% endif %}
+            <a href="{% url 'site:scrutin-detail' scrutin.slug %}">{{ scrutin.titre_dans_loi }}</a>
+        </span>
+        <span class="meta">
+            {{ scrutin.date_scrutin }} ·
+            {{ scrutin.nombre_pour }} pour / {{ scrutin.nombre_contre }} contre
+            {% if loi.chambre == "UE" %}(eurodéputés français){% endif %}
+        </span>
+        {% if scrutin.expose_sommaire %}
+        <small class="rangee-liste-detail">{{ scrutin.expose_sommaire|truncatewords:40 }}</small>
+        {% endif %}
+    </li>
+    {% endfor %}
+</ul>
+{% else %}
+<p class="etat-vide"><em>Pas assez de votes enregistrés pour dégager des mesures phares.</em></p>
+{% endif %}
+
+<h2 id="loi-scrutins-titre">Tous les scrutins ({{ page_scrutins.paginator.count }})</h2>
+<div id="loi-scrutins">
+{% include "site/_loi_scrutins_fragment.html" %}
+</div>
+{% endif %}
+{% endblock %}

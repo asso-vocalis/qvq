@@ -1,0 +1,376 @@
+{% extends "site/base.html" %}
+{% load affichage l10n %}
+
+{% block title %}{% if onglet_actif != "votes" %}{{ onglet_actif_libelle }} — {% endif %}{{ elu.prenom }} {{ elu.nom }}{% if page_obj.number > 1 %}, page {{ page_obj.number }}{% endif %}{% endblock %}
+{% block meta_description %}Positions de vote de {{ elu.prenom }} {{ elu.nom }} ({{ elu.get_chambre_display }}) sur les scrutins parlementaires.{% endblock %}
+
+{% block content %}
+<hgroup class="fiche-entete">
+    <h1>{{ elu.prenom }} {{ elu.nom }}</h1>
+    <p>
+        {% include "site/_badge_chambre.html" with chambre=elu.chambre %}
+        {% include "site/_badge_mandat_ancien.html" with elu=elu %}
+        {% if elu.circonscription %}{{ elu.circonscription|circonscription }}{% endif %}
+    </p>
+</hgroup>
+
+{% comment %}
+Carte d'identité, en tête de page : photo, parti et sa place sur
+l'échiquier, faits en deux colonnes, liens en pastilles. Ce que le visiteur
+vient chercher en premier (qui est cet élu, de quel bord), d'un coup d'œil,
+avant le détail des votes. Chaque fait n'apparaît que si la source le publie.
+{% endcomment %}
+<section class="fiche-identite encart" aria-labelledby="fiche-identite-titre">
+    <h2 id="fiche-identite-titre" class="visuellement-masque">Identité</h2>
+    {% comment %}
+    Photo servie par le site (copie locale, voir PhotoElu) : la fiche ne
+    charge aucune image tierce. Le crédit dit d'où vient l'original.
+    {% endcomment %}
+    {% if a_photo %}
+    <figure class="fiche-identite-photo">
+        <img src="{% url 'site:elu-photo' elu.slug %}" alt="Photo officielle de {{ elu.prenom }} {{ elu.nom }}" width="132" height="132" decoding="async">
+        {% if credit_photo %}<figcaption>Photo : {{ credit_photo }}</figcaption>{% endif %}
+    </figure>
+    {% endif %}
+    <div class="fiche-identite-corps">
+        <p class="fiche-identite-parti">
+            {% if elu.dernier_parti %}
+            <span class="pastille-parti" style="--parti-couleur: {{ elu.dernier_parti.couleur }}" aria-hidden="true"></span>
+            {% if not elu.mandat_en_cours %}<span class="fiche-identite-precision">Dernier parti connu :</span> {% endif %}<a href="{% url 'site:parti-detail' elu.dernier_parti.slug %}">{{ elu.dernier_parti.sigle }} — {{ elu.dernier_parti.nom }}</a>
+            {% else %}
+            <em>Parti inconnu</em>
+            {% endif %}
+        </p>
+        {% if position_echiquier %}
+        {% include "site/_echiquier_elu.html" with position=position_echiquier %}
+        {% endif %}
+
+        {% comment %}
+        Groupes <div> dans le <dl>, permis par HTML, pour la grille en deux
+        colonnes.
+        {% endcomment %}
+        <dl class="fiche-identite-faits">
+            {% if elu.date_naissance or elu.lieu_naissance %}
+            <div>
+                <dt>Naissance</dt>
+                <dd>{% if elu.date_naissance %}{{ elu.date_naissance }} ({{ age }}&nbsp;ans){% if elu.lieu_naissance %}, à {% endif %}{% endif %}{{ elu.lieu_naissance }}</dd>
+            </div>
+            {% endif %}
+            {% if elu.profession %}
+            <div>
+                <dt>Profession</dt>
+                <dd>{{ elu.profession }}</dd>
+            </div>
+            {% endif %}
+            {% if commissions %}
+            <div>
+                <dt>Commission{{ commissions|length|pluralize }}</dt>
+                {% for membre in commissions %}
+                <dd>{% if membre.url %}<a href="{{ membre.url }}" rel="noopener">{{ membre.commission.libelle_abrege|default:membre.commission.libelle }}<span aria-hidden="true"> ↗</span><span class="visuellement-masque"> (site de l'Assemblée nationale)</span></a>{% else %}{{ membre.commission.libelle_abrege|default:membre.commission.libelle }}{% endif %}{% if membre.qualite %} ({{ membre.qualite|lower }}){% endif %}</dd>
+                {% endfor %}
+            </div>
+            {% endif %}
+            <div>
+                <dt>Mandat</dt>
+                {% comment %}
+                En toutes lettres plutôt qu'avec une flèche : un lecteur d'écran
+                lisait « 7 juillet 2024 flèche droite en cours ».
+                {% endcomment %}
+                <dd>{% if elu.date_debut_mandat and elu.date_fin_mandat %}Du {{ elu.date_debut_mandat }} au {{ elu.date_fin_mandat }}{% elif elu.date_debut_mandat and elu.mandat_en_cours %}Depuis le {{ elu.date_debut_mandat }}{% elif elu.date_debut_mandat %}Du {{ elu.date_debut_mandat }} à une date inconnue{% elif elu.date_fin_mandat %}Jusqu'au {{ elu.date_fin_mandat }}{% else %}Dates inconnues{% endif %}</dd>
+            </div>
+            {% if mandats_locaux %}
+            <div class="fiche-identite-large">
+                <dt>Mandat{{ mandats_locaux|length|pluralize }} loca{{ mandats_locaux|length|pluralize:"l,ux" }}</dt>
+                {% for mandat in mandats_locaux %}
+                <dd>{% include "site/_mandat_local.html" %}</dd>
+                {% endfor %}
+                <dd class="fiche-identite-source">Répertoire national des élus, import du {{ date_rne }}, rapproché par nom, prénom et date de naissance.</dd>
+            </div>
+            {% endif %}
+        </dl>
+
+        {% comment %}
+        Liens en pastilles. Ceux qui quittent le site le disent (flèche
+        décorative, et texte masqué pour les lecteurs d'écran) ; le mail
+        reste lisible au survol et pour les lecteurs d'écran.
+        {% endcomment %}
+        {% if elu.email or elu.url_hatvp or elu.url_wikipedia or url_fiche_officielle %}
+        <ul class="fiche-identite-liens">
+            {% if elu.email %}<li><a href="mailto:{{ elu.email }}" title="{{ elu.email }}">Écrire<span class="visuellement-masque"> à {{ elu.email }}</span></a></li>{% endif %}
+            {% if elu.url_hatvp %}<li><a href="{{ elu.url_hatvp }}" rel="noopener">Déclarations HATVP<span aria-hidden="true"> ↗</span><span class="visuellement-masque"> (site de la Haute Autorité pour la transparence de la vie publique)</span></a></li>{% endif %}
+            {% if elu.url_wikipedia %}<li><a href="{{ elu.url_wikipedia }}" rel="noopener" hreflang="fr">Wikipédia<span aria-hidden="true"> ↗</span><span class="visuellement-masque"> (article sur fr.wikipedia.org)</span></a></li>{% endif %}
+            {% if url_fiche_officielle %}<li><a href="{{ url_fiche_officielle }}" rel="noopener">{{ libelle_fiche_officielle }}<span aria-hidden="true"> ↗</span></a></li>{% endif %}
+        </ul>
+        {% endif %}
+
+        {% if groupes %}
+        <details class="fiche-identite-groupes">
+            <summary>Groupes d'études et d'amitié ({{ nombre_groupes }})</summary>
+            {% for libelle, membres in groupes %}
+            <h3>{{ libelle }} <span class="fiche-identite-precision">({{ membres|length }})</span></h3>
+            <ul>
+                {% for membre in membres %}
+                <li><a href="{{ membre.url }}" rel="noopener">{{ membre.groupe.libelle }}<span class="visuellement-masque"> (site de l'Assemblée nationale)</span></a>{% if membre.qualite and membre.qualite|lower != "membre" %} <span class="fiche-identite-precision">({{ membre.qualite|lower }})</span>{% endif %}</li>
+                {% endfor %}
+            </ul>
+            {% endfor %}
+        </details>
+        {% endif %}
+
+        {% if nombre_collaborateurs %}
+        {% comment %}
+        Noms chargés à la demande, hors de la fiche indexée. Sans JavaScript,
+        le lien ouvre leur page.
+        {% endcomment %}
+        <p class="fiche-identite-collaborateurs"><a href="{% url 'site:elu-collaborateurs' elu.slug %}" rel="nofollow" hx-get="{% url 'site:elu-collaborateurs' elu.slug %}" hx-target="closest p" hx-swap="outerHTML">Voir {{ nombre_collaborateurs|pluralize:"le collaborateur,les collaborateurs" }} ({{ nombre_collaborateurs }})</a></p>
+        {% endif %}
+    </div>
+</section>
+
+{% comment %}
+Votes en chiffres, sous l'identité : deux zones face à face, la période en
+cours (législature, triennat, mandature) et le bilan de toute la carrière,
+chacune avec sa répartition des positions et ses chiffres. Les définitions,
+longues, sont repliées : elles restent dans la page (et pour les moteurs)
+sans peser sur la lecture.
+{% endcomment %}
+<section class="chiffres-elu" aria-labelledby="chiffres-elu-titre">
+    <h2 id="chiffres-elu-titre">Votes en chiffres</h2>
+    {% if stats_votes.total %}
+    {% comment %}
+    Tous les votes de l'élu tombent dans la période en cours (premier
+    mandat, le plus souvent) : le bilan la répéterait chiffre pour chiffre,
+    une seule zone suffit.
+    {% endcomment %}
+    <div class="chiffres-zones">
+    <div class="chiffres-zone">
+    <h3 class="chiffres-focus-titre">{% if elu.chambre == "AN" %}{{ legislature_an_courante }}<sup>e</sup> législature{% elif elu.chambre == "SENAT" %}Triennat en cours{% else %}{{ mandature_ue_courante }}<sup>e</sup> mandature{% endif %}{% if periode_seule %} · l'ensemble de ses votes{% endif %}</h3>
+    {% if periode_seule %}
+    {% include "site/_chiffres_repartition.html" %}
+    <p class="chiffres-note">Tous ses votes enregistrés datent de cette période : pas de bilan distinct.</p>
+    {% elif total_periode %}
+    <div class="repartition-votes" aria-hidden="true">
+        {% for part in repartition_periode %}{% if part.nombre %}<span class="repartition-{{ part.cle }}" style="flex-grow: {{ part.nombre|unlocalize }}"></span>{% endif %}{% endfor %}
+    </div>
+    <ul class="chiffres-ligne">
+        {% for part in repartition_periode %}
+        <li><span class="repere repartition-{{ part.cle }}" aria-hidden="true"></span>{{ part.libelle }} <span class="chiffres-nombre">{{ part.nombre }}</span> <span class="chiffres-part">{% widthratio part.nombre total_periode 100 %} %</span></li>
+        {% endfor %}
+        <li class="chiffres-total">Total <span class="chiffres-nombre">{{ total_periode }}</span></li>
+    </ul>
+    {% else %}
+    <p class="etat-vide"><em>Aucun vote sur cette période.</em></p>
+    {% endif %}
+
+    {% if elu.chambre == "AN" %}
+    <dl class="chiffres-focus">
+        <div><dt>Présence (déduite)</dt><dd>{% if taux_presence_an is not None %}{{ taux_presence_an|floatformat:1 }} %{% else %}–{% endif %}</dd>{% if taux_presence_moyen_an is not None %}<dd class="chiffres-moyenne">moyenne AN {{ taux_presence_moyen_an|floatformat:1 }} %</dd>{% endif %}</div>
+        {% if taux_solennels_an is not None %}
+        <div><dt>Scrutins solennels</dt><dd>{{ taux_solennels_an|floatformat:1 }} %</dd><dd class="chiffres-moyenne">{{ presents_solennels_an }} sur {{ solennels_an }}{% if taux_solennels_moyen_an is not None %} · moyenne AN {{ taux_solennels_moyen_an|floatformat:1 }} %{% endif %}</dd></div>
+        {% endif %}
+        <div><dt>Scrutins</dt><dd>{{ scrutins_eligibles_an }}</dd></div>
+    </dl>
+    {% elif elu.chambre == "SENAT" %}
+    <dl class="chiffres-focus">
+        <div><dt>Présence (officielle)</dt><dd>{% if taux_presence_senat is not None %}{{ taux_presence_senat|floatformat:1 }} %{% else %}–{% endif %}</dd>{% if taux_presence_moyen_senat is not None %}<dd class="chiffres-moyenne">moyenne Sénat {{ taux_presence_moyen_senat|floatformat:1 }} %</dd>{% endif %}</div>
+        <div><dt>Scrutins</dt><dd>{{ scrutins_eligibles_senat }}</dd></div>
+    </dl>
+    {% elif elu.chambre == "UE" %}
+    <dl class="chiffres-focus">
+        <div><dt>Présence (déduite)</dt><dd>{% if taux_presence_ue is not None %}{{ taux_presence_ue|floatformat:1 }} %{% else %}–{% endif %}</dd>{% if taux_presence_moyen_ue is not None %}<dd class="chiffres-moyenne">moyenne PE {{ taux_presence_moyen_ue|floatformat:1 }} %</dd>{% endif %}</div>
+        <div><dt>Scrutins</dt><dd>{{ scrutins_eligibles_ue }}</dd></div>
+    </dl>
+    {% endif %}
+    </div>
+
+    {% if not periode_seule %}
+    <div class="chiffres-zone">
+    <h3 class="chiffres-focus-titre">Bilan · {% if elu.chambre == "SENAT" %}toutes sessions{% elif elu.chambre == "UE" %}toutes mandatures{% else %}toutes législatures{% endif %}</h3>
+    {% include "site/_chiffres_repartition.html" %}
+    </div>
+    {% endif %}
+    </div>
+
+    <details class="chiffres-definitions">
+        <summary>Comment ces chiffres sont calculés</summary>
+        <dl>
+            {% if elu.chambre == "AN" %}
+            <dt>Absent (officiel)</dt>
+            <dd>Élu·e explicitement recensé·e "non-votant·e" par l'Assemblée
+            nationale — une catégorie étroite, en pratique quasi uniquement un
+            usage procédural (ex: la présidence, structurellement neutre).
+            Donnée fournie telle quelle par la source.</dd>
+            <dt>Présence (déduite)</dt>
+            <dd>Part des scrutins de cette législature où l'élu·e était en
+            mandat et apparaît dans au moins une liste de la source (pour,
+            contre, abstention ou "non-votant·e"). La non-participation à un
+            scrutin est fréquente à l'Assemblée (la plupart des votes
+            d'amendements n'atteignent pas l'effectif complet) sans y être
+            recensée comme telle : ce taux est calculé par complément, à
+            titre indicatif — pas une donnée officielle. La moyenne est ce
+            même taux sur l'ensemble des député·es en mandat.</dd>
+            {% if taux_solennels_an is not None %}
+            <dt>Scrutins solennels</dt>
+            <dd>Même calcul, restreint aux scrutins publics solennels : votes
+            sur l'ensemble des textes importants, annoncés à l'avance, où
+            tous les député·es sont attendu·es. C'est généralement ce
+            chiffre qu'un·e député·e cite comme son "taux de présence" ; le
+            taux de présence inclut aussi les scrutins ordinaires
+            (amendements, articles), à toute heure des débats.</dd>
+            {% endif %}
+            {% elif elu.chambre == "SENAT" %}
+            <dt>Absent (officiel)</dt>
+            <dd>Élu·e explicitement recensé·e "n'a pas pris part au vote" par
+            le Sénat — contrairement à l'Assemblée nationale, cette catégorie
+            couvre ici la quasi-totalité de l'effectif sur chaque scrutin
+            (relevé de présence complet, pas un usage procédural étroit).
+            Donnée fournie telle quelle par la source.</dd>
+            <dt>Présence (officielle)</dt>
+            <dd>Part des scrutins depuis le dernier renouvellement sénatorial
+            partiel ({{ debut_triennat_senat|date:"j F Y" }}) où l'élu·e a réellement voté
+            pour/contre/abstention, d'après le relevé de présence du Sénat
+            (contrairement à l'AN et au Parlement européen, cette donnée
+            n'est pas déduite ni calculée par complément). La moyenne est ce
+            même taux sur l'ensemble des sénateur·rices en mandat.</dd>
+            {% else %}
+            <dt>Absent (déduit)</dt>
+            <dd>Le Parlement européen ne publie pas de liste officielle des
+            absents : ici, "Absent" est déduit par complément (élu en mandat à
+            la date du scrutin, non recensé pour/contre/abstention par la
+            source). Ce calcul est signalé par <code>Vote.absence_deduite</code>,
+            distinct d'une position officielle.</dd>
+            <dt>Présence (déduite)</dt>
+            <dd>Part des scrutins de la {{ mandature_ue_courante }}e mandature où
+            l'élu·e apparaît dans une position pour/contre/abstention
+            réellement fournie par la source, faute de liste officielle des
+            absents — à titre indicatif, pas une donnée officielle. La
+            moyenne est ce même taux sur l'ensemble des eurodéputé·es
+            français·es en mandat.</dd>
+            {% endif %}
+            <dt>Vote comme son groupe</dt>
+            <dd>Part des scrutins où l'élu·e a voté comme la majorité des
+            autres membres de son groupe, celui auquel il ou elle appartenait
+            le jour du vote. Seuls comptent ses votes exprimés (pour, contre,
+            abstention) et les scrutins où le groupe a une position
+            majoritaire : une égalité au sein du groupe est écartée.</dd>
+        </dl>
+    </details>
+    {% else %}
+    <p class="etat-vide"><em>Aucun vote enregistré pour l'instant.</em></p>
+    {% endif %}
+</section>
+
+{% comment %}
+Région d'annonce hors du bloc remplacé par htmx : une région live insérée
+avec le nouveau contenu n'est pas lue, il faut qu'elle existe déjà. Son texte
+(nombre de résultats, tri) arrive par `hx-select-oob` à chaque recherche ou
+tri.
+{% endcomment %}
+<p id="fiche-elu-annonce" class="visuellement-masque" role="status">{{ annonce }}</p>
+
+{% comment %}
+Onglets en liens : chaque section a sa propre URL (partageable, indexable,
+utilisable sans JavaScript). htmx ne fait que remplacer ce bloc au lieu de
+recharger la page ; pagination, tri et recherche en profitent aussi. Les liens
+vers une autre page (loi, scrutin, parti) sortent du boost (`hx-boost="false"`) :
+boostés, ils chercheraient #fiche-elu-sections dans une page qui n'en a pas.
+{% endcomment %}
+<div id="fiche-elu-sections" hx-boost="true" hx-target="#fiche-elu-sections" hx-select="#fiche-elu-sections" hx-select-oob="#fiche-elu-annonce,#chiffres-repartition" hx-swap="outerHTML show:#fiche-elu-sections:top">
+<nav class="onglets" aria-label="Sections de la fiche">
+    <ul>
+        {% for onglet in onglets %}
+        <li><a href="{{ onglet.url }}"{% if onglet.cle == onglet_actif %} aria-current="page"{% endif %}>{{ onglet.libelle }} <span class="onglet-nombre" aria-hidden="true">{{ onglet.nombre }}</span><span class="visuellement-masque">, {{ onglet.nombre }} {{ onglet.unite }}</span></a></li>
+        {% endfor %}
+    </ul>
+</nav>
+
+<section aria-labelledby="section-titre">
+<h2 id="section-titre" class="visuellement-masque" tabindex="-1"{% if focus_section %} autofocus{% endif %}>{% if onglet_actif == "historique" %}Historique d'appartenance politique{% elif onglet_actif == "lois" %}Auteur / rapporteur de lois{% else %}Votes{% endif %}</h2>
+{% if total_onglet %}{% include "site/_fiche_elu_recherche.html" %}{% endif %}
+
+{% if onglet_actif == "votes" and lignes %}
+<div class="barre-votes">
+<nav class="vue-votes" aria-label="Présentation des votes">
+    <ul>
+        <li><a href="{% querystring vue=None loi=None page=None %}"{% if par_loi %} aria-current="true"{% endif %}>Par loi</a></li>
+        <li><a href="{% querystring vue="liste" page=None %}"{% if not par_loi %} aria-current="true"{% endif %}>Tous les scrutins</a></li>
+    </ul>
+</nav>
+{% if par_loi %}
+<nav class="tri-dossiers" aria-label="Tri des lois">
+    <ul>
+        {% for colonne in colonnes %}{% if colonne.cle != "position" %}
+        <li><a class="tri-colonne" id="tri-{{ colonne.cle }}" href="{% querystring tri=colonne.cle ordre=colonne.ordre_suivant page=None %}"{% if colonne.aria_sort %} aria-current="true"{% endif %}>{% if colonne.cle == "scrutin" %}Titre{% else %}{{ colonne.libelle }}{% endif %} <span class="tri-indicateur" aria-hidden="true">{% if colonne.aria_sort == "ascending" %}▲{% elif colonne.aria_sort == "descending" %}▼{% else %}↕{% endif %}</span><span class="visuellement-masque"> : trier par ordre {{ colonne.ordre_suivant_libelle }}</span></a></li>
+        {% endif %}{% endfor %}
+    </ul>
+</nav>
+{% endif %}
+</div>
+{% endif %}
+{% if lignes %}
+{% if par_loi %}
+{% include "site/_fiche_elu_dossiers.html" %}
+{% else %}
+<div class="tableau-defilant">
+<table>
+    {% if onglet_actif == "historique" %}
+    <caption class="visuellement-masque">Partis et groupes de {{ elu.prenom }} {{ elu.nom }}</caption>
+    <thead>{% include "site/_entetes_triables.html" %}</thead>
+    <tbody hx-boost="false">
+        {% for appartenance in lignes %}
+        <tr>
+            <th scope="row"><span class="pastille-parti" style="--parti-couleur: {{ appartenance.parti.couleur }}" aria-hidden="true"></span> <a href="{% url 'site:parti-detail' appartenance.parti.slug %}">{{ appartenance.parti.nom }}</a></th>
+            <td>{{ appartenance.parti.sigle }}</td>
+            <td>{{ appartenance.date_debut }}</td>
+            <td>{{ appartenance.date_fin|default:"en cours" }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+    {% elif onglet_actif == "lois" %}
+    <caption class="visuellement-masque">Lois dont {{ elu.prenom }} {{ elu.nom }} est auteur ou rapporteur</caption>
+    <thead>{% include "site/_entetes_triables.html" %}</thead>
+    <tbody hx-boost="false">
+        {% for role in lignes %}
+        <tr>
+            <th scope="row"><a href="{% url 'site:loi-detail' role.loi.slug %}">{{ role.loi.titre }}</a></th>
+            <td>{{ role.get_role_display }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+    {% else %}
+    <caption class="visuellement-masque">Votes de {{ elu.prenom }} {{ elu.nom }}{% if is_paginated %} (page {{ page_obj.number }} sur {{ page_obj.paginator.num_pages }}){% endif %}</caption>
+    <thead>{% include "site/_entetes_triables.html" %}</thead>
+    <tbody hx-boost="false">
+        {% for vote in lignes %}
+        <tr>
+            <th scope="row"><a href="{% url 'site:scrutin-detail' vote.scrutin.slug %}">{{ vote.scrutin.titre }}</a></th>
+            <td>{{ vote.scrutin.date_scrutin }}</td>
+            <td>{% include "site/_badge_position.html" with vote=vote %}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+    {% endif %}
+</table>
+</div>
+{% endif %}
+{% if is_paginated %}
+<nav class="pagination-liste" aria-label="pagination">
+    <ul>
+        {% if page_obj.has_previous %}<li><a href="{% querystring page=page_obj.previous_page_number %}">← Précédent</a></li>{% endif %}
+        <li>Page {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</li>
+        {% if page_obj.has_next %}<li><a href="{% querystring page=page_obj.next_page_number %}">Suivant →</a></li>{% endif %}
+    </ul>
+</nav>
+{% endif %}
+{% elif recherche %}
+<p class="etat-vide"><em>Aucun résultat pour « {{ recherche }} »{% if position_filtree %} parmi les votes « {{ position_libelle }} »{% endif %}.</em></p>
+{% elif onglet_actif == "historique" %}
+<p class="etat-vide"><em>Aucune appartenance enregistrée pour l'instant.</em></p>
+{% elif onglet_actif == "lois" %}
+<p class="etat-vide"><em>Aucun rôle enregistré pour l'instant (couverture non exhaustive, voir docs/architecture.md).</em></p>
+{% else %}
+<p class="etat-vide"><em>Aucun vote enregistré pour l'instant.</em></p>
+{% endif %}
+</section>
+</div>
+{% endblock %}

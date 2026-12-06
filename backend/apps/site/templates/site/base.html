@@ -1,0 +1,89 @@
+{% load static %}<!DOCTYPE html>
+{% comment %}
+Pas d'attribut `data-theme` ici, volontairement : Pico 2 applique alors son
+thème clair par défaut, puis sa règle `@media (prefers-color-scheme: dark)`
+sur `:root:not([data-theme])` — le site suit donc nativement le thème du
+système, sans JavaScript. `site/js/theme.js` pose "light"/"dark" sur le <html>
+avant le premier rendu si et seulement si le visiteur a choisi un thème
+explicite (mémorisé en localStorage) ; le sélecteur du pied de page le remet
+à zéro en retirant l'attribut.
+
+Note : commentaire en `{% comment %}` et non `{# ... #}` parce que Django ne
+ reconnait pas les commentaires `{# #}` sur plusieurs lignes (son lexer est
+ sans option DOTALL) : ils seraient rendus tels quels dans la page.
+{% endcomment %}
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    {% comment %}
+    Applique le thème mémorisé avant le premier rendu (sinon clignotement), puis
+    expose qvqTheme.lire/appliquer au sélecteur du pied de page.
+    {% endcomment %}
+    <script src="{% static 'site/js/theme.js' %}"></script>
+    <title>{% block title %}Accueil{% endblock %} — Qui Vote Quoi</title>
+    <meta name="description" content="{% block meta_description %}Qui Vote Quoi : les positions de vote des députés, sénateurs et partis politiques sur les scrutins du Parlement français, en toute transparence.{% endblock %}">
+    <link rel="canonical" href="{{ url_canonique }}">
+    <link rel="stylesheet" href="{% static 'site/css/pico.classless.min.css' %}">
+    <!-- Après Pico : surcharge le fond/couleurs de liens (voir custom.css pour le détail des contrastes). -->
+    <link rel="stylesheet" href="{% static 'site/css/custom.css' %}">
+    <link rel="icon" type="image/svg+xml" href="{% static 'site/img/logo.svg' %}">
+    {% block extra_css %}{% endblock %}
+    <script src="{% static 'site/js/htmx.min.js' %}"></script>
+    {% comment %}
+    Alpine (comportements locaux : sélecteur de thème), sans build — même
+    convention que htmx/Leaflet ci-dessus : un fichier vendored, servi tel quel
+    par WhiteNoise. `defer` pour qu'il s'initialise après le DOM.
+    {% endcomment %}
+    <script defer src="{% static 'site/js/alpine.min.js' %}"></script>
+    {% block extra_js %}{% endblock %}
+</head>
+<body>
+    <a class="lien-evitement" href="#contenu">Aller au contenu</a>
+    <header class="masthead">
+        <a class="marque" href="{% url 'site:accueil' %}">
+            <img src="{% static 'site/img/logo.svg' %}" alt="" width="26" height="26">
+            <span class="nom">Qui Vote Quoi</span>
+        </a>
+        <p class="dateline">Transparence de la vie politique · Assemblée nationale, Sénat, Parlement européen &amp; élus locaux</p>
+    </header>
+    <nav class="rubriques">
+        <a href="{% url 'site:recherche-circonscription' %}">Trouver mes élus</a>
+        <a href="{% url 'site:loi-liste' %}">Lois</a>
+        <a href="{% url 'site:scrutin-liste' %}">Scrutins</a>
+        <a href="{% url 'site:elu-liste' %}">Élus</a>
+        <a href="{% url 'site:parti-liste' %}">Partis</a>
+        <a href="/api/docs/">API</a>
+    </nav>
+
+    <main id="contenu" tabindex="-1">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="pied-de-page">
+        <small>
+            Qui Vote Quoi — site citoyen de transparence de la vie politique. Données
+            issues des jeux de données open data de l'Assemblée nationale, du Sénat, du
+            Parlement européen, du Répertoire National des Élus (Ministère de
+            l'Intérieur), de l'Annuaire de l'administration (DILA), du Code officiel
+            géographique (INSEE) et de la Géoplateforme (IGN).
+        </small>
+        {% comment %}
+        Sélecteur de thème dans le pied de page (et pas dans le bandeau) : la
+        quasi-totalité des visiteurs n'a rien à y faire — le site suit déjà leur
+        thème système — donc on n'alourdit pas l'en-tête institutionnel avec un
+        réglage qu'ils n'ouvriront jamais.
+        {% endcomment %}
+        <label class="choix-theme">
+            <span>Thème</span>
+            <select x-data="{ pref: qvqTheme.lire() || 'auto' }"
+                    x-model="pref"
+                    @change="qvqTheme.appliquer(pref)">
+                <option value="auto">Automatique</option>
+                <option value="light">Clair</option>
+                <option value="dark">Sombre</option>
+            </select>
+        </label>
+    </footer>
+</body>
+</html>

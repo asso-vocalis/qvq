@@ -1,0 +1,18 @@
+{% extends "site/base.html" %}
+
+{% block title %}{{ titre_page }}{% endblock %}
+{% block meta_description %}Liste des partis et groupes politiques référencés par Qui Vote Quoi.{% endblock %}
+
+{% block content %}
+<h1>Partis</h1>
+
+{% comment %}
+Région live hors du bloc remplacé : elle annonce le nombre de partis après
+chaque changement d'onglet, de tri ou de page (hx-swap-oob).
+{% endcomment %}
+<p id="parti-annonce" class="visuellement-masque" role="status"></p>
+
+<div id="parti-page">
+    {% include "site/_parti_liste_fragment.html" %}
+</div>
+{% endblock %}

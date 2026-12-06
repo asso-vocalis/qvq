@@ -1,0 +1,24 @@
+{% load l10n %}{% comment %}
+Barre et légende de tous les votes filtrent les votes de l'onglet : la légende
+porte les vrais liens, la barre n'est qu'un raccourci à la souris (hors
+du parcours clavier et des lecteurs d'écran). Pas d'id sur ces liens :
+après le filtrage, le focus va au titre des votes (voir focus_section).
+Le bloc est remplacé avec les onglets (hx-select-oob), pour que la
+position choisie y reste marquée.
+{% endcomment %}
+<div id="chiffres-repartition" hx-boost="true" hx-target="#fiche-elu-sections" hx-select="#fiche-elu-sections" hx-select-oob="#fiche-elu-annonce,#chiffres-repartition" hx-swap="outerHTML show:#fiche-elu-sections:top">
+    <div class="repartition-votes" aria-hidden="true">
+        {% for part in repartition %}{% if part.nombre %}<a class="repartition-{{ part.cle }}" style="flex-grow: {{ part.nombre|unlocalize }}" href="{{ part.url }}" tabindex="-1" title="{{ part.libelle }} : {{ part.nombre }}"></a>{% endif %}{% endfor %}
+    </div>
+    <ul class="chiffres-ligne">
+        {% for part in repartition %}
+        <li>{% if part.nombre %}<a href="{{ part.url }}"{% if part.active %} aria-current="true"{% endif %}><span class="repere repartition-{{ part.cle }}" aria-hidden="true"></span>{{ part.libelle }} <span class="chiffres-nombre">{{ part.nombre }}</span><span class="visuellement-masque"> : {% if part.active %}retirer le filtre{% else %}filtrer les votes{% endif %}</span></a> <span class="chiffres-part">{% widthratio part.nombre stats_votes.total 100 %} %</span>{% else %}<span class="repere repartition-{{ part.cle }}" aria-hidden="true"></span>{{ part.libelle }} <span class="chiffres-nombre">0</span>{% endif %}</li>
+        {% endfor %}
+        <li class="chiffres-total">Total <span class="chiffres-nombre">{{ stats_votes.total }}</span></li>
+    </ul>
+</div>
+{% if comparables_groupe %}
+<dl class="chiffres-focus">
+    <div><dt>Vote comme son groupe</dt><dd>{% widthratio accords_groupe comparables_groupe 100 %} %</dd><dd class="chiffres-moyenne">{{ accords_groupe }} scrutin{{ accords_groupe|pluralize }} sur {{ comparables_groupe }}</dd></div>
+</dl>
+{% endif %}

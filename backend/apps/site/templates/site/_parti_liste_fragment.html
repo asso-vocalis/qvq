@@ -1,0 +1,52 @@
+{% if htmx %}<title>{{ titre_page }} — Qui Vote Quoi</title>
+<p id="parti-annonce" class="visuellement-masque" role="status" hx-swap-oob="true">{{ annonce }}</p>{% endif %}
+{% comment %}
+Fragment de /partis/ (voir parti_liste.html) : rendu seul pour une requête
+htmx, page complète sinon — même modèle que la liste des élus. Onglets,
+en-têtes de tri et pagination sont de vrais liens (URL partageable, sans
+JavaScript), boostés par htmx ; les id des onglets et des en-têtes leur
+rendent le focus après l'échange. Chaque onglet de chambre ne montre que
+les partis qui y ont un élu en mandat, sans pastille (redondante) ;
+« Anciens partis », sans élu en mandat, montre les chambres où ils ont
+siégé, d'après l'historique.
+{% endcomment %}
+<div id="parti-liste" hx-boost="true" hx-target="#parti-page" hx-push-url="true">
+<nav class="onglets" aria-label="Chambres et anciens partis">
+    <ul>
+        {% for onglet in onglets %}
+        <li><a id="onglet-{{ onglet.cle }}" href="{% querystring onglet=onglet.cle chambre=None page=None %}"{% if onglet.cle == onglet_actif %} aria-current="page"{% endif %}>{{ onglet.libelle }} <span class="onglet-nombre" aria-hidden="true">{{ onglet.nombre }}</span><span class="visuellement-masque">, {{ onglet.nombre }} parti{{ onglet.nombre|pluralize }}</span></a></li>
+        {% endfor %}
+    </ul>
+</nav>
+
+{% if partis %}
+<h2 id="parti-resultats-titre" class="visuellement-masque" tabindex="-1"{% if focus_resultats %} autofocus{% endif %}>{{ onglet_actif_libelle }}{% if is_paginated %}, page {{ page_obj.number }} sur {{ page_obj.paginator.num_pages }}{% endif %}</h2>
+<div class="tableau-defilant">
+<table class="tableau-partis">
+    <caption class="visuellement-masque">Partis — {{ onglet_actif_libelle }}</caption>
+    <thead>{% include "site/_entetes_triables.html" %}</thead>
+    <tbody hx-boost="false">
+        {% for parti in partis %}
+        <tr>
+            <th scope="row">
+                <span class="pastille-parti" style="--parti-couleur: {{ parti.couleur }}" aria-hidden="true"></span>
+                <a href="{% url 'site:parti-detail' parti.slug %}">{{ parti.nom }}</a>
+                {% if onglet_actif == "anciens" %}
+                {% if parti.an_membre_historique %}{% include "site/_badge_chambre.html" with chambre="AN" %}{% endif %}
+                {% if parti.senat_membre_historique %}{% include "site/_badge_chambre.html" with chambre="SENAT" %}{% endif %}
+                {% if parti.ue_membre_historique %}{% include "site/_badge_chambre.html" with chambre="UE" %}{% endif %}
+                {% endif %}
+            </th>
+            <td>{{ parti.sigle }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+</div>
+{% include "site/_pied_liste.html" %}
+{% elif onglet_actif == "anciens" %}
+<p class="etat-vide"><em>Aucun ancien parti.</em></p>
+{% else %}
+<p class="etat-vide"><em>Aucun parti n'a d'élu en mandat dans cette chambre pour l'instant.</em></p>
+{% endif %}
+</div>

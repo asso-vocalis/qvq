@@ -1,0 +1,59 @@
+{% extends "site/base.html" %}
+{% load static %}
+
+{% block title %}Trouver mes élus{% endblock %}
+{% block meta_description %}Retrouvez le député, les sénateurs, le maire et les élus locaux qui vous représentent, à partir d'une adresse, d'un nom de commune, d'un département ou d'un clic sur la carte.{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'site/css/maplibre-gl.css' %}">
+{% endblock %}
+
+{% comment %}
+Ordre de lecture, du plus simple au plus fin : on **dit qui on cherche**, on
+**cherche**, puis on **regarde**. La fiche de résultat arrive toujours sous la
+carte, au même endroit quelle que soit l'entrée (clic, recherche, géolocalisation,
+touche Entrée) — une seule forme de lecture à comprendre, sur téléphone comme
+sur ordinateur.
+{% endcomment %}
+{% block content %}
+<header class="page-entete">
+    <h1>Trouver mes élus</h1>
+    <p class="chapo">
+        Cherchez une commune, un département, une région, un code postal ou une
+        adresse — ou cliquez directement sur la carte. Vous verrez le député, les
+        sénateurs, le maire et les élus locaux qui vous représentent.
+    </p>
+</header>
+
+{% include "site/_recherche_circonscription_formulaire.html" %}
+
+{% comment %}
+Carte pleine largeur et plus haute : c'est l'outil principal de la page, et un
+bandeau encadré par la gouttière du conteneur la rendait illisible (les noms
+de communes à l'échelon « communes » tenaient à peine sur 1 200 px de large).
+`.carte-pleine-largeur` la sort de la gouttière sans toucher au gabarit de la
+carte, qui reste identique sur l'accueil.
+{% endcomment %}
+<div class="carte-pleine-largeur">
+{% include "site/_recherche_circonscription_carte.html" %}
+</div>
+
+{% include "site/_recherche_circonscription_resultat.html" %}
+
+{% comment %}
+Renvoi vers la carte courte de l'accueil et vers les listes par thème : la page
+reste le point d'entrée le plus complet, mais elle ne doit pas être un cul-de-sac
+— quelqu'un qui cherche un élu précis peut vouloir la liste complète plutôt que
+« celui de ma commune ».
+{% endcomment %}
+<nav class="page-suite" aria-label="Aller plus loin">
+    <a href="{% url 'site:elu-liste' %}">Tous les élus par département</a>
+    <a href="{% url 'site:parti-liste' %}">Les partis et leurs groupes</a>
+</nav>
+{% endblock %}
+
+{% block extra_js %}
+{% include "site/_maplibre.html" %}
+<script src="{% static 'site/js/carte-circonscriptions.js' %}"></script>
+<script src="{% static 'site/js/recherche-territoire.js' %}"></script>
+{% endblock %}

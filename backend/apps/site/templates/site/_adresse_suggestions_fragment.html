@@ -1,0 +1,122 @@
+{% load l10n %}
+{% comment %}
+Suggestions de recherche, groupées par nature : communes, départements et
+régions (nos tables, voir `apps.site.views.RechercheTerritoireView`), puis
+adresses et codes postaux (géocodage IGN).
+
+Deux sorties différentes, parce que ce sont deux questions différentes :
+- un **territoire** (commune, département, région) ouvre sa fiche d'élus, via
+  `TerritoireElusView` ;
+- une **adresse** ouvre la résolution au point, via `RechercheParPointView`.
+
+Chaque lien reste une vraie URL : sans JavaScript, le navigateur suit le lien
+et la page `?lat=…&lon=…` se rend côté serveur (voir
+`RechercheCirconscriptionView`). Les `data-suggestion-*` servent uniquement à
+centrer la carte sur le choix, quand JavaScript est présent.
+
+Region de statut (`role="status"`) : l'apparition des suggestions doit être
+annoncée, elle était muette avant.
+{% endcomment %}
+{% if territoires.communes or territoires.departements or territoires.regions or suggestions %}
+    {% if territoires.regions %}
+        <details class="suggestions-groupe" open>
+            <summary>Régions</summary>
+            <ul>
+                {% for region in territoires.regions %}
+                    <li>
+                        <a href="?niveau=regions&amp;code={{ region.code }}"
+                           hx-get="{% url 'site:recherche-circonscription-territoire' %}?niveau=regions&amp;code={{ region.code }}"
+                           hx-target="#resultat-circonscription"
+                           hx-swap="innerHTML"
+                           data-suggestion-territoire="regions"
+                           data-suggestion-emprise="{{ region.emprise }}">
+                            {{ region.nom }}
+                        </a>
+                    </li>
+                {% endfor %}
+            </ul>
+        </details>
+    {% endif %}
+
+    {% if territoires.departements %}
+        <details class="suggestions-groupe" open>
+            <summary>Départements</summary>
+            <ul>
+                {% for departement in territoires.departements %}
+                    <li>
+                        <a href="?niveau=departements&amp;code={{ departement.code }}"
+                           hx-get="{% url 'site:recherche-circonscription-territoire' %}?niveau=departements&amp;code={{ departement.code }}"
+                           hx-target="#resultat-circonscription"
+                           hx-swap="innerHTML"
+                           data-suggestion-territoire="departements"
+                           data-suggestion-emprise="{{ departement.emprise }}">
+                            {{ departement.nom }}
+                        </a>
+                    </li>
+                {% endfor %}
+            </ul>
+        </details>
+    {% endif %}
+
+    {% if territoires.communes %}
+        <details class="suggestions-groupe" open>
+            <summary>Communes</summary>
+            <ul>
+                {% for commune in territoires.communes %}
+                    <li>
+                        <a href="?niveau=communes&amp;code={{ commune.code }}"
+                           hx-get="{% url 'site:recherche-circonscription-territoire' %}?niveau=communes&amp;code={{ commune.code }}"
+                           hx-target="#resultat-circonscription"
+                           hx-swap="innerHTML"
+                           data-suggestion-territoire="communes"
+                           data-suggestion-emprise="{{ commune.emprise }}">
+                            {{ commune.nom }}
+                        </a>
+                    </li>
+                {% endfor %}
+            </ul>
+        </details>
+    {% endif %}
+
+    {% if suggestions %}
+        <details class="suggestions-groupe" open>
+            <summary>Adresses et codes postaux</summary>
+            <ul>
+                {% for suggestion in suggestions %}
+                    <li>
+                        {% comment %}
+                        unlocalize : LANGUAGE_CODE="fr-fr" afficherait sinon les
+                        coordonnées avec une virgule décimale ("3,87048"),
+                        imparsable par float() côté vue.
+                        citycode : transmis pour éviter un géocodage inverse côté
+                        serveur, déjà connu à ce stade.
+                        {% endcomment %}
+                        <a href="?lat={{ suggestion.geometry.coordinates.1|unlocalize }}&amp;lon={{ suggestion.geometry.coordinates.0|unlocalize }}&amp;citycode={{ suggestion.properties.citycode }}"
+                           hx-get="{% url 'site:recherche-circonscription-point' %}?lat={{ suggestion.geometry.coordinates.1|unlocalize }}&amp;lon={{ suggestion.geometry.coordinates.0|unlocalize }}&amp;citycode={{ suggestion.properties.citycode }}"
+                           hx-target="#resultat-circonscription"
+                           hx-swap="innerHTML"
+                           data-suggestion-lat="{{ suggestion.geometry.coordinates.1|unlocalize }}"
+                           data-suggestion-lon="{{ suggestion.geometry.coordinates.0|unlocalize }}"
+                           data-suggestion-type="{{ suggestion.properties.type }}">
+                            {{ suggestion.properties.label }}
+                        </a>
+                    </li>
+                {% endfor %}
+            </ul>
+        </details>
+    {% endif %}
+{% elif recherche %}
+    {% comment %}
+    Les deux cas sont exclusifs, et ne se ressemblent pas : une panne du
+    géocodage ne veut PAS dire « aucun résultat » — l'adresse cherchée peut très
+    bien exister, le service est simplement injoignable. Les deux messages
+    ensemble annonçaient une absence de résultat qui n'était pas établie, et
+    faisaient croire à une faute de frappe.
+    {% endcomment %}
+    {% if indisponible %}
+        <p class="suggestions-rien">La recherche d'adresses (service de l'IGN) ne répond pas pour le moment ; les communes, départements et régions, eux, restent consultables.</p>
+    {% else %}
+        <p class="suggestions-rien">Aucun résultat pour «&nbsp;{{ recherche }}&nbsp;». Une commune, un département, une région, un code postal ou une adresse ?</p>
+    {% endif %}
+{% endif %}
+

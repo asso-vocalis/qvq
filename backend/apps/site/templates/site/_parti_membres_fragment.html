@@ -1,0 +1,45 @@
+{% load affichage %}{% if htmx %}<title>{{ titre_page }} — Qui Vote Quoi</title>
+<p id="parti-annonce" class="visuellement-masque" role="status" hx-swap-oob="true">{{ annonce }}</p>{% endif %}
+{% comment %}
+Membres d'un parti (voir parti_detail.html), même modèle que les listes :
+onglets, en-têtes de tri et pagination en vrais liens, boostés par htmx ;
+pied de liste standard. La présidence du groupe arrive en tête (tri de
+la vue), signalée par une étoile et sa fonction en toutes lettres.
+{% endcomment %}
+<div id="parti-membres-liste" hx-boost="true" hx-target="#parti-membres" hx-push-url="true">
+<h2 id="parti-membres-titre">Membres</h2>
+<nav class="onglets" aria-label="Membres actuels et anciens">
+    <ul>
+        {% for onglet in onglets %}
+        <li><a id="onglet-{{ onglet.cle }}" href="{% querystring onglet=onglet.cle page=None %}"{% if onglet.cle == onglet_actif %} aria-current="page"{% endif %}>{{ onglet.libelle }} <span class="onglet-nombre" aria-hidden="true">{{ onglet.nombre }}</span><span class="visuellement-masque">, {{ onglet.nombre }} membre{{ onglet.nombre|pluralize }}</span></a></li>
+        {% endfor %}
+    </ul>
+</nav>
+
+{% if appartenances %}
+<h3 id="parti-resultats-titre" class="visuellement-masque" tabindex="-1"{% if focus_resultats %} autofocus{% endif %}>{{ onglet_actif_libelle }}{% if is_paginated %}, page {{ page_obj.number }} sur {{ page_obj.paginator.num_pages }}{% endif %}</h3>
+<div class="tableau-defilant">
+<table class="tableau-membres">
+    <caption class="visuellement-masque">{{ onglet_actif_libelle }} de {{ parti.nom }}</caption>
+    <thead>{% include "site/_entetes_triables.html" %}</thead>
+    <tbody hx-boost="false">
+        {% for appartenance in appartenances %}{% with elu=appartenance.elu %}
+        <tr>
+            <th scope="row">
+                {% include "site/_badge_chambre.html" with chambre=elu.chambre %}
+                <a href="{% url 'site:elu-detail' elu.slug %}">{{ elu.prenom }} {{ elu.nom }}</a>
+                {% if appartenance.preside %}<span class="badge-presidence"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M6 1l1.5 3.1 3.4.5-2.5 2.4.6 3.4L6 8.8 3 10.4l.6-3.4L1.1 4.6l3.4-.5z"/></svg>{{ appartenance.qualite }}</span>{% endif %}
+            </th>
+            <td>{% if elu.circonscription %}{{ elu.circonscription|circonscription }}{% else %}{{ elu.departement_nom|default:"—" }}{% endif %}</td>
+        </tr>
+        {% endwith %}{% endfor %}
+    </tbody>
+</table>
+</div>
+{% include "site/_pied_liste.html" %}
+{% elif onglet_actif == "anciens" %}
+<p class="etat-vide"><em>Aucun ancien élu rattaché.</em></p>
+{% else %}
+<p class="etat-vide"><em>Aucun élu actuellement en mandat rattaché.</em></p>
+{% endif %}
+</div>

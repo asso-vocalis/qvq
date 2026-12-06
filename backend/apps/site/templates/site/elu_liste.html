@@ -1,0 +1,18 @@
+{% extends "site/base.html" %}
+
+{% block title %}{{ titre_page }}{% endblock %}
+{% block meta_description %}Liste des élus nationaux (député·es, sénateur·rices, eurodéputé·es) et des élus locaux (maires, conseiller·es municipaux/communautaires/départementaux/régionaux) référencés par Qui Vote Quoi.{% endblock %}
+
+{% block content %}
+<h1>Élus</h1>
+
+{% comment %}
+Région live hors du bloc remplacé : elle annonce le nombre de résultats
+après chaque recherche, filtre ou changement de page (hx-swap-oob).
+{% endcomment %}
+<p id="elu-annonce" class="visuellement-masque" role="status"></p>
+
+<div id="elu-page">
+    {% include "site/_elu_liste_fragment.html" %}
+</div>
+{% endblock %}

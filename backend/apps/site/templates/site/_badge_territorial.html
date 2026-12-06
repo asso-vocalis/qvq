@@ -1,0 +1,12 @@
+{% comment %}
+Pastille "Ma commune"/"Mon canton" — réutilise telle quelle .badge-mandat-ancien
+(custom.css) : même intention "pastille grise neutre" que pour "Ancien
+mandat", pas une nouvelle couleur à inventer. Distingue, dans la liste
+complète d'un conseil communautaire/départemental (voir
+RechercheParPointView), les élus spécifiquement envoyés/votés par la
+commune/le canton du citoyen plutôt que par une autre commune/un autre
+canton du même EPCI/département. Attend une variable `libelle` ("Ma
+commune" ou "Mon canton"), ex:
+{% include "site/_badge_territorial.html" with libelle="Mon canton" %}
+{% endcomment %}
+<span class="badge-mandat-ancien">{{ libelle }}</span>

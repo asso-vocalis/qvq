@@ -1,0 +1,9 @@
+{% comment %}
+Statut d'une loi en pastille, sur le modèle des positions de vote
+(_badge_position.html) : mêmes couleurs, icône et texte, pour ne jamais
+reposer sur la couleur seule. Adoptée = pour, rejetée = contre, en cours =
+abstention (orange), retirée ou non aboutie = absent (contour). Famille :
+Loi.famille_statut. Attend `loi` :
+{% include "site/_badge_statut_loi.html" with loi=loi %}
+{% endcomment %}
+{% with famille=loi.famille_statut %}<span class="badge-statut badge-statut-{{ famille }}"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false">{% if famille == "adoptee" %}<path d="M2 6.5 5 9.5 10 3"/>{% elif famille == "rejetee" %}<path d="M2.5 2.5l7 7M9.5 2.5l-7 7"/>{% elif famille == "en_cours" %}<circle cx="6" cy="6" r="4"/><path d="M6 3.8V6l1.5 1"/>{% else %}<path d="M3.5 3.5h5v5h-5z"/>{% endif %}</svg>{% if loi.statut %}{{ loi.libelle_statut }}{% elif famille == "adoptee" %}Adoptée{% elif famille == "rejetee" %}Rejetée{% else %}En cours d'examen{% endif %}</span>{% endwith %}

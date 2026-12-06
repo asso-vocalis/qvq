@@ -1,0 +1,78 @@
+# Versions vérifiées sur PyPI le 2026-09-07 : dernière version stable de chaque paquet
+# compatible avec Django 5.2 LTS (requires_python et changelog vérifiés avant de figer).
+
+# Django 5.2 est LTS (support jusqu'en avril 2028) : on colle au dernier correctif de
+# la branche 5.2.x plutôt qu'à Django 6.0/6.1, pour bénéficier des correctifs de
+# sécurité sans absorber les breaking changes d'une montée de version majeure.
+Django==5.2.19
+
+# 3.18.0 change le format des erreurs des ListSerializer (many=True, liste →
+# dict indexé) — un vrai breaking change en général, mais réévalué et jugé
+# sans impact ici : ce changement ne s'exprime que sur ListSerializer.is_valid()
+# (validation en écriture), or cette API est 100% en lecture seule
+# (ReadOnlyModelViewSet, aucun many=True en entrée) — voir CLAUDE.md, "Apps métier".
+# 3.18.1 (2026-09-07) : corrections de bugs uniquement (erreurs de validation
+# dupliquées sur GenericIPAddressField, détection int64 pour IntegerField dans
+# le schéma OpenAPI, validateur de contrainte unique sur ListSerializer, rejet
+# des valeurs non finies nan/inf dans FloatField) — pas de breaking change.
+# 3.18.2 (2026-10-06) : correctifs de sécurité (en-tête Accept trop long,
+# charsets non textuels refusés) ; 3.18.3 corrige une régression de 3.18.2
+# sur le tri (order_by_precedence) : figer 3.18.3, jamais 3.18.2 seule.
+djangorestframework==3.18.3
+drf-spectacular==0.30.0
+
+#necessaire pour celery, plus inclus dans python
+packaging==26.4
+
+# Driver psycopg 3 (successeur de psycopg2, recommandé par Django >= 4.2). [binary]
+psycopg[binary]==3.3.9
+
+celery==5.7.0
+django-celery-beat==2.9.0
+
+# Persiste le résultat de chaque exécution de tâche (succès/échec/traceback) en base
+# plutôt que dans Redis (voir CELERY_RESULT_BACKEND, config/settings.py) : Redis seul
+# ne permettait pas de consulter l'historique d'exécution des imports planifiés (durée
+# de vie courte, pas d'interface de consultation) — cette lib l'expose dans /admin/.
+django-celery-results==2.6.0
+
+# Client Python pour Redis (broker Celery). Le numéro de version du client n'a pas à
+# correspondre à celui du serveur Redis (8.10 dans docker-compose.yml) : le protocole
+# RESP est stable et rétro-compatible.
+redis==8.2.0
+
+# Lecture de config non sensible depuis l'environnement (DEBUG, ALLOWED_HOSTS...).
+# Les secrets, eux, passent par le mécanisme dédié dans config/settings.py (get_secret),
+# pas par django-environ.
+django-environ==0.14.0
+
+# Sert les fichiers statiques (CSS/JS du front) directement depuis Django, avec
+# compression et cache-busting : pas besoin d'un service nginx séparé pour un site
+# de cette taille (voir docs/architecture.md).
+whitenoise==6.12.0
+
+# Serveur WSGI de production pour le service `web` (voir Dockerfile) : `manage.py
+# runserver` n'est pas conçu pour être exposé (mono-processus, non audité niveau
+# sécurité/perf par Django lui-même) — nécessaire dès que le site est joignable
+# depuis l'extérieur de la machine de dev.
+gunicorn==27.0.1
+
+# Client HTTP utilisé par les connecteurs d'import open data (backend/integrations/)
+# pour télécharger les archives de data.assemblee-nationale.fr.
+requests==2.34.2
+
+# Parsing HTML pour le connecteur d'import Sénat (integrations/senat.py) :
+# contrairement à l'AN, data.senat.fr ne fournit aucun export structuré pour
+# le titre/la date/le résultat d'un scrutin ni pour un dossier législatif —
+# seules les pages HTML publiques de senat.fr les exposent. Plus robuste
+# qu'un parsing par regex sur ces pages de navigation chargées.
+beautifulsoup4==4.15.0
+
+# Parsing JSON incrémental (streaming), utilisé par le connecteur d'import
+# DILA (integrations/annuaire_administration.py) : le fichier source fait
+# plusieurs centaines de Mo décompressés, un seul tableau JSON couvrant tous
+# les guichets publics locaux (mairies, gendarmeries, préfectures...) dont
+# on ne retient qu'une fraction (mairies/EPCI/conseils départementaux et
+# régionaux) — json.load() matérialiserait la totalité en mémoire avant de
+# pouvoir filtrer quoi que ce soit.
+ijson==3.6.0

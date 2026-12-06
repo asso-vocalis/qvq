@@ -1,0 +1,38 @@
+{% load l10n %}{% comment %}
+Place d'un parti sur l'échiquier de sa chambre (fiche élu, fiche parti) :
+la barre de l'accueil (partis de gauche à droite, largeur proportionnelle
+à l'effectif), le parti en couleur pleine, les autres estompés. `position`
+vient de position_echiquier() ou position_parti().
+
+Chaque autre groupe mène à sa fiche, pour passer de parti en parti. La
+barre reste un raccourci à la souris, comme sur l'accueil : décorative
+pour les technologies d'assistance (aria-hidden) et hors du parcours
+clavier (tabindex="-1"). La phrase qui la suit porte la même information
+(rang en partant de la gauche, effectif), et la liste des partis mène aux
+mêmes fiches.
+{% endcomment %}
+{% with spectre=position.spectre parti=position.parti %}
+<div class="echiquier-elu">
+    <div class="spectre-ligne" aria-hidden="true">
+        {% if spectre.partis %}
+        <div class="spectre-axe" style="flex-grow: {{ spectre.effectif_positionne|unlocalize }};">
+            <div class="spectre">
+                {% for p in spectre.partis %}
+                {% include "site/_echiquier_segment.html" with segment=p classe="" largeur=p.effectif_actuel %}
+                {% endfor %}
+            </div>
+            <div class="spectre-legende"><span>Gauche</span><span>Centre</span><span>Droite</span></div>
+        </div>
+        {% endif %}
+        {% if spectre.sans_groupe %}
+        <div class="spectre-hors-axe" style="flex-grow: {{ spectre.sans_groupe.effectif_actuel|unlocalize }};">
+            <div class="spectre">
+                {% include "site/_echiquier_segment.html" with segment=spectre.sans_groupe classe=" spectre-segment-sans-groupe" largeur=1 %}
+            </div>
+            <div class="spectre-legende"><span>Sans groupe</span></div>
+        </div>
+        {% endif %}
+    </div>
+    <p class="echiquier-elu-detail">{% if position.rang %}{{ position.rang }}<sup>e</sup> groupe sur {{ spectre.partis|length }} en partant de la gauche{% else %}Sans groupe, hors de l'axe gauche-droite{% endif %} · {{ parti.effectif_actuel }} élu{{ parti.effectif_actuel|pluralize }} sur {{ spectre.effectif_total }} {% if spectre.chambre == "AN" %}à l'{% else %}au {% endif %}{{ spectre.label }}</p>
+</div>
+{% endwith %}

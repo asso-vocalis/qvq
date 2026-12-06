@@ -1,0 +1,175 @@
+{% extends "site/base.html" %}
+{% load l10n %}
+{% load static humanize %}
+
+{% block title %}Accueil{% endblock %}
+{% block meta_description %}Qui Vote Quoi : découvrez comment votent vos élus (députés, sénateurs) et leurs partis sur les scrutins du Parlement français.{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'site/css/maplibre-gl.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="hero-carte">
+    <div>
+        <p class="eyebrow">Trouvez vos élus</p>
+        <h1>Qui vous représente&nbsp;?</h1>
+        <p class="chapo">
+            Une adresse, une ville ou un code postal suffisent : retrouvez votre
+            député et vos sénateurs (et comment ils ont voté), ainsi
+            que votre maire et vos élus locaux.
+        </p>
+        {% include "site/_recherche_circonscription_formulaire.html" %}
+        <p class="hero-micro">
+            Ou cliquez directement sur la carte.
+            <a href="{% url 'site:recherche-circonscription' %}">Voir la carte complète →</a>
+        </p>
+    </div>
+    <div class="panneau-carte">
+        {% include "site/_recherche_circonscription_carte.html" %}
+    </div>
+</section>
+
+{% include "site/_recherche_circonscription_resultat.html" %}
+
+<div class="grille-deux-colonnes">
+    <div>
+        {% if lois_actualite_recente %}
+        <article class="une">
+            {% with loi=lois_actualite_recente.0 %}
+            {% include "site/_badge_chambre.html" with chambre=loi.chambre %}
+            <h2><a href="{% url 'site:loi-detail' loi.slug %}">{{ loi.titre }}</a></h2>
+            <p class="meta">
+                {% if loi.statut %}{{ loi.libelle_statut }} · {% endif %}
+                Dernière activité le {{ loi.date_derniere_activite }}
+                {% if loi.date_derniere_etape == loi.date_derniere_activite %}
+                ({{ loi.libelle_derniere_etape|lower }})
+                {% elif loi.nombre_scrutins %}
+                ({{ loi.nombre_scrutins }} scrutin{{ loi.nombre_scrutins|pluralize }})
+                {% endif %}
+            </p>
+            {% endwith %}
+        </article>
+
+        {% with autres_lois=lois_actualite_recente|slice:"1:" %}
+        {% if autres_lois %}
+        <div class="fil">
+            <h2>Aussi en ce moment</h2>
+            {% for loi in autres_lois %}
+            <a class="fil-item" href="{% url 'site:loi-detail' loi.slug %}">
+                <time>{{ loi.date_derniere_activite }}</time>
+                <span>
+                    {% include "site/_badge_chambre.html" with chambre=loi.chambre %}
+                    <span class="titre-loi">{{ loi.titre }}</span>
+                </span>
+                <span class="meta">
+                    {% if loi.date_derniere_etape == loi.date_derniere_activite %}{{ loi.libelle_derniere_etape }}
+                    {% elif loi.nombre_scrutins %}{{ loi.nombre_scrutins }} scrutin{{ loi.nombre_scrutins|pluralize }}{% endif %}
+                </span>
+            </a>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% endwith %}
+        {% else %}
+        <p><em>Aucune loi pour l'instant : les connecteurs d'import open data ne sont pas
+        encore branchés (voir docs/architecture.md).</em></p>
+        {% endif %}
+
+        <p><a href="{% url 'site:loi-liste' %}">→ Parcourir toutes les lois</a> : plus simple que
+        scrutin par scrutin pour voir qui a voté quoi sur un texte donné.</p>
+    </div>
+
+    <aside>
+        <div class="encart chiffres-encart">
+            <h2>En chiffres</h2>
+            <dl><dt>Élus nationaux</dt><dd>{{ nombre_elus_nationaux|intcomma }}</dd></dl>
+            <dl><dt>Élus européens</dt><dd>{{ nombre_elus_europeens|intcomma }}</dd></dl>
+            <dl><dt>Élus territoriaux</dt><dd>{{ nombre_elus_territoriaux|intcomma }}</dd></dl>
+            <dl><dt>Partis</dt><dd>{{ nombre_partis|intcomma }}</dd></dl>
+            <dl><dt>Lois suivies</dt><dd>{{ nombre_lois|intcomma }}</dd></dl>
+            <dl><dt>Positions de vote</dt><dd>{{ nombre_votes|intcomma }}</dd></dl>
+        </div>
+
+        <div class="encart">
+            <h2>L'échiquier actuel</h2>
+            {% if spectres_par_chambre %}
+            {% for spectre in spectres_par_chambre %}
+            <div class="spectre-chambre">
+                <p class="spectre-chambre-titre">
+                    {% include "site/_badge_chambre.html" with chambre=spectre.chambre %}
+                    {{ spectre.label }}
+                </p>
+                {% if spectre.renouvellement_en_cours %}
+                <p class="spectre-renouvellement">
+                    Renouvellement en cours : {{ spectre.sans_groupe.effectif_actuel }}
+                    élu{{ spectre.sans_groupe.effectif_actuel|pluralize }} sans groupe
+                    politique en attendant la publication des groupes{% if spectre.chambre == "SENAT" %}
+                    (<a href="{{ url_calendrier_renouvellement_senat }}" rel="noopener">calendrier du Sénat</a>){% endif %}.
+                </p>
+                {% endif %}
+                {% comment %}
+                Un petit parti n'a que quelques pixels dans la barre, trop peu
+                pour une cible (WCAG 2.5.8) : elle n'est qu'un raccourci à la
+                souris, la liste qui suit porte les liens pour tous.
+                {% endcomment %}
+                <div class="spectre-ligne" aria-hidden="true">
+                    {% if spectre.partis %}
+                    <div class="spectre-axe" style="flex-grow: {{ spectre.effectif_positionne|unlocalize }};">
+                        <div class="spectre">
+                            {% for parti in spectre.partis %}
+                            {% include "site/_spectre_segment.html" %}
+                            {% endfor %}
+                        </div>
+                        <div class="spectre-legende"><span>Gauche</span><span>Centre</span><span>Droite</span></div>
+                    </div>
+                    {% endif %}
+                    {% if spectre.sans_groupe %}
+                    <div class="spectre-hors-axe" style="flex-grow: {{ spectre.sans_groupe.effectif_actuel|unlocalize }};">
+                        <div class="spectre">
+                            {% include "site/_spectre_segment.html" with parti=spectre.sans_groupe classe="spectre-segment-sans-groupe" %}
+                        </div>
+                        <div class="spectre-legende"><span>Sans groupe</span></div>
+                    </div>
+                    {% endif %}
+                </div>
+                <details class="spectre-partis">
+                    <summary>Liste des partis<span class="visuellement-masque">, {{ spectre.label }}</span></summary>
+                    <ul>
+                        {% for parti in spectre.partis %}
+                        {% include "site/_spectre_parti.html" %}
+                        {% endfor %}
+                        {% if spectre.sans_groupe %}{% include "site/_spectre_parti.html" with parti=spectre.sans_groupe %}{% endif %}
+                    </ul>
+                </details>
+            </div>
+            {% endfor %}
+            <p class="note">
+                Répartition des partis actuels par position politique,
+                une barre par chambre (largeur proportionnelle à leur
+                effectif dans chacune).{% if echiquier_sans_groupe %} Les élus
+                sans groupe (hachures) sont comptés à part, hors de l'axe.{% endif %}
+                Cliquez sur une couleur pour identifier le parti, ou ouvrez la liste.
+            </p>
+            {% else %}
+            <p class="note">Pas encore assez de données pour afficher l'échiquier.</p>
+            {% endif %}
+        </div>
+    </aside>
+</div>
+
+{% if spectres_par_chambre %}
+<div id="spectre-popup" class="spectre-popup" hidden>
+    <p class="spectre-popup-titre"></p>
+    <p class="spectre-popup-effectif"></p>
+    <a class="spectre-popup-lien" href="#">Voir la fiche du parti →</a>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+{% include "site/_maplibre.html" %}
+<script src="{% static 'site/js/carte-circonscriptions.js' %}"></script>
+<script src="{% static 'site/js/recherche-territoire.js' %}"></script>
+<script src="{% static 'site/js/spectre-popup.js' %}"></script>
+{% endblock %}

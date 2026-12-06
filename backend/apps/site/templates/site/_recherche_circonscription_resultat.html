@@ -1,0 +1,37 @@
+{% comment %}
+Fiche de résultat, **dans le flux de la page**, juste sous la carte.
+
+C'est le point d'arrivée unique des quatre entrées de la page : clic sur un
+territoire de la carte, choix dans la recherche (commune, département, région,
+adresse), bouton « Où suis-je ? », et touche Entrée sur la carte. Avant, ces
+chemins aboutissaient à trois formes différentes : une bulle ancrée au
+marqueur, un panneau flottant dans le coin de l'écran, et une popup au-dessus de
+la carte. Un seul bloc, toujours au même endroit, lisible entièrement, sans
+être recouvert par la carte ni dépendre de la largeur de l'écran.
+
+`role="region"` (et non `dialog`) : ce n'est pas une fenêtre modale, c'est une
+section de page — le visiteur continue à lire et à faire défiler
+normalement. Le focus y est déplacé à l'ouverture pour qu'un visiteur au
+clavier ne reste pas en haut de la page sans comprendre ce qui vient de se
+passer.
+
+Deux contenus possibles : la fiche d'un **territoire** (clic sur la carte,
+commune/département/région choisi dans la recherche) ou le résultat d'un
+**point** (adresse, géolocalisation, touche Entrée). Les deux partagent la même
+section, donc le même titre et le même emplacement.
+{% endcomment %}
+<section id="fiche-territoire" class="fiche-territoire" role="region"
+         aria-label="Vos élus" tabindex="-1"{% if not resultat_point %} hidden{% endif %}>
+    <div class="fiche-territoire-barre">
+        <button type="button" id="fermer-fiche" aria-label="Fermer la fiche">✕</button>
+    </div>
+    <div id="resultat-circonscription">
+        {% if resultat_point %}
+            {% if est_fiche_territoire %}
+                {% include "site/_fiche_territoire_fragment.html" %}
+            {% else %}
+                {% include "site/_circonscription_resultat_fragment.html" %}
+            {% endif %}
+        {% endif %}
+    </div>
+</section>

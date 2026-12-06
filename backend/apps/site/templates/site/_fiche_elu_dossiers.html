@@ -1,0 +1,47 @@
+{% load l10n %}
+{% comment %}
+Votes d'un élu par loi : la loi d'abord, ses scrutins dans un accordéon
+natif, qui s'ouvre sans JavaScript. Un scrutin sans loi forme sa propre
+carte, sans accordéon. La recherche ouvre les accordéons : elle porte aussi
+sur les scrutins, qu'elle doit montrer.
+{% endcomment %}
+<ul class="dossiers-votes">
+    {% for dossier in page_obj.object_list %}
+    <li class="dossier-votes">
+        {% if dossier.loi %}
+        <p class="dossier-badges">
+            {% for chambre in dossier.loi.chambres %}{% include "site/_badge_chambre.html" with chambre=chambre %}{% endfor %}
+            {% if dossier.loi.statut %}<span class="dossier-statut">{{ dossier.loi.libelle_statut }}</span>{% endif %}
+            {% for thematique in dossier.loi.thematiques.all %}{% if thematique.code != "autre-non-classe" %}{% include "site/_badge_thematique.html" with thematique=thematique %}{% endif %}{% endfor %}
+        </p>
+        <h3><a hx-boost="false" href="{% url 'site:loi-detail' dossier.loi.slug %}">{{ dossier.loi.titre }}</a></h3>
+        <p class="dossier-meta">{{ dossier.date }} · {{ dossier.nombre }} vote{{ dossier.nombre|pluralize }}</p>
+        {% if dossier.vote_ensemble %}
+        <p class="dossier-ensemble">Vote sur l'ensemble : {% include "site/_badge_position.html" with vote=dossier.vote_ensemble %} <span class="dossier-meta">le {{ dossier.vote_ensemble.scrutin.date_scrutin }}</span></p>
+        {% endif %}
+        <div class="repartition-votes" aria-hidden="true">{% for part in dossier.positions %}<span class="repartition-{{ part.cle }}" style="flex-grow: {{ part.nombre|unlocalize }}"></span>{% endfor %}</div>
+        <ul class="dossier-positions">
+            {% for part in dossier.positions %}<li><span class="repere repartition-{{ part.cle }}" aria-hidden="true"></span>{{ part.libelle }} {{ part.nombre }}</li>{% endfor %}
+        </ul>
+        <details{% if recherche %} open{% endif %}>
+            <summary>{% if dossier.nombre > 1 %}Voir les {{ dossier.nombre }} scrutins{% else %}Voir le scrutin{% endif %}<span class="visuellement-masque"> : {{ dossier.loi.titre }}</span></summary>
+            <ul class="dossier-scrutins" hx-boost="false">
+                {% for vote in dossier.votes %}
+                <li>
+                    <a href="{% url 'site:scrutin-detail' vote.scrutin.slug %}">{{ vote.scrutin.titre_dans_loi }}</a>
+                    <span class="dossier-meta">{{ vote.scrutin.date_scrutin }}</span>
+                    {% include "site/_badge_position.html" with vote=vote %}
+                </li>
+                {% endfor %}
+            </ul>
+            {% if dossier.nombre > dossier.votes|length %}
+            <p><a href="{% querystring vue='liste' loi=dossier.loi.slug page=None %}">Voir les {{ dossier.nombre }} votes sur cette loi</a></p>
+            {% endif %}
+        </details>
+        {% else %}
+        <h3><a hx-boost="false" href="{% url 'site:scrutin-detail' dossier.vote_seul.scrutin.slug %}">{{ dossier.vote_seul.scrutin.titre }}</a></h3>
+        <p class="dossier-ensemble">{% include "site/_badge_position.html" with vote=dossier.vote_seul %} <span class="dossier-meta">{{ dossier.date }} · scrutin sans loi rattachée</span></p>
+        {% endif %}
+    </li>
+    {% endfor %}
+</ul>

@@ -1,0 +1,133 @@
+{% load l10n %}{% if htmx %}<title>{{ titre_page }} — Qui Vote Quoi</title>
+<p id="scrutin-votes-annonce" class="visuellement-masque" role="status" hx-swap-oob="true">{{ annonce }}</p>{% endif %}
+{% comment %}
+Répartition et votes d'un scrutin (voir scrutin_detail.html), remplacés
+ensemble pour que le filtre choisi reste marqué dans la répartition.
+Positions du résultat et partis du tableau sont de vrais liens qui filtrent
+la liste (un second clic retire le filtre), boostés par htmx ; sans id,
+ils envoient le focus au titre des votes (focus_resultats). La barre du
+résultat n'est qu'un raccourci à la souris : sa légende porte les liens.
+Le tableau par parti donne les chiffres en clair ; ses barres, décoratives,
+ne disent que les proportions.
+{% endcomment %}
+<div id="scrutin-repartition" hx-boost="true" hx-target="#scrutin-votes" hx-swap="innerHTML show:#scrutin-votes-titre:top" hx-push-url="true">
+<h2>Résultat</h2>
+<div class="repartition-votes" aria-hidden="true">
+    {% for part in repartition %}{% if part.nombre %}<a class="repartition-{{ part.cle }}" style="flex-grow: {{ part.nombre|unlocalize }}" href="{% if part.active %}{% querystring position=None page=None %}{% else %}{% querystring position=part.code page=None %}{% endif %}" tabindex="-1" title="{{ part.libelle }} : {{ part.nombre }}"></a>{% endif %}{% endfor %}
+</div>
+<ul class="chiffres-ligne">
+    {% for part in repartition %}
+    <li>{% if part.nombre %}<a href="{% if part.active %}{% querystring position=None page=None %}{% else %}{% querystring position=part.code page=None %}{% endif %}"{% if part.active %} aria-current="true"{% endif %}><span class="repere repartition-{{ part.cle }}" aria-hidden="true"></span>{{ part.libelle }} <span class="chiffres-nombre">{{ part.nombre }}</span><span class="visuellement-masque"> : {% if part.active %}retirer le filtre{% else %}filtrer les votes{% endif %}</span></a> <span class="chiffres-part">{% widthratio part.nombre total_votes 100 %} %</span>{% else %}<span class="repere repartition-{{ part.cle }}" aria-hidden="true"></span>{{ part.libelle }} <span class="chiffres-nombre">0</span>{% endif %}</li>
+    {% endfor %}
+    <li class="chiffres-total">Total <span class="chiffres-nombre">{{ total_votes }}</span></li>
+</ul>
+
+<h2>Répartition par parti</h2>
+<p><small>Parti de chaque élu au jour du scrutin, par ordre alphabétique des sigles ; triez par colonne. Choisissez un parti pour n'afficher que les votes de ses élus.</small></p>
+<div class="tableau-defilant">
+<table class="tableau-repartition">
+    <caption class="visuellement-masque">Votes par parti</caption>
+    {% comment %}
+    Même rendu que _entetes_triables.html, mais sur ses propres paramètres
+    (tri_partis, ordre_partis) pour ne pas toucher au tri des votes. Le tri
+    reste sur place (show:none) : le focus revient à l'en-tête de même id.
+    {% endcomment %}
+    <thead hx-swap="innerHTML show:none">
+        <tr>
+            {% for colonne in colonnes_partis %}
+            <th scope="col"{% if colonne.aria_sort %} aria-sort="{{ colonne.aria_sort }}"{% endif %}><a class="tri-colonne" id="tri-partis-{{ colonne.cle }}" href="{% querystring tri_partis=colonne.cle ordre_partis=colonne.ordre_suivant %}">{{ colonne.libelle }}{% if colonne.cle == "effectif" %}<span class="visuellement-masque"> du parti à la date du scrutin</span>{% endif %}<span class="tri-indicateur" aria-hidden="true">{% if colonne.aria_sort == "ascending" %}▲{% elif colonne.aria_sort == "descending" %}▼{% else %}↕{% endif %}</span><span class="visuellement-masque"> : trier par ordre {{ colonne.ordre_suivant_libelle }}</span></a></th>
+            {% endfor %}
+        </tr>
+    </thead>
+    <tbody>
+        {% for parti, compteur in votes_par_parti %}
+        <tr>
+            <th scope="row">
+                <span class="pastille-parti"{% if parti %} style="--parti-couleur: {{ parti.couleur }}"{% endif %} aria-hidden="true"></span>
+                {% if compteur.total %}<a href="{% if compteur.cle == parti_actif %}{% querystring parti=None page=None %}{% else %}{% querystring parti=compteur.cle page=None %}{% endif %}"{% if compteur.cle == parti_actif %} aria-current="true"{% endif %}>{% if parti %}{{ parti.sigle }}<span class="visuellement-masque"> ({{ parti.nom }})</span>{% else %}Non rattaché{% endif %}<span class="visuellement-masque"> : {% if compteur.cle == parti_actif %}retirer le filtre{% else %}filtrer les votes{% endif %}</span></a>
+                <div class="repartition-votes" aria-hidden="true">{% if compteur.pour %}<span class="repartition-pour" style="flex-grow: {{ compteur.pour|unlocalize }}"></span>{% endif %}{% if compteur.contre %}<span class="repartition-contre" style="flex-grow: {{ compteur.contre|unlocalize }}"></span>{% endif %}{% if compteur.abstention %}<span class="repartition-abstention" style="flex-grow: {{ compteur.abstention|unlocalize }}"></span>{% endif %}{% if compteur.absent %}<span class="repartition-absent" style="flex-grow: {{ compteur.absent|unlocalize }}"></span>{% endif %}</div>
+                {% elif parti %}{{ parti.sigle }}<span class="visuellement-masque"> ({{ parti.nom }})</span>{% else %}Non rattaché{% endif %}
+            </th>
+            <td>{{ compteur.pour }}</td>
+            <td>{{ compteur.contre }}</td>
+            <td>{{ compteur.abstention }}</td>
+            <td>{{ compteur.absent }}</td>
+            <td>{% if parti %}{{ compteur.effectif }}{% else %}<span aria-hidden="true">—</span><span class="visuellement-masque">sans objet</span>{% endif %}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+</div>
+</div>
+
+<h2 id="scrutin-votes-titre">Votes</h2>
+{% if delegations %}
+<p><small>Un député absent peut confier son vote à un collègue, qui vote en son nom : ce vote est dit « par délégation ». {{ delegations }} vote{{ delegations|pluralize }} de ce scrutin {{ delegations|pluralize:"l'est,le sont" }}.</small></p>
+{% endif %}
+{% if scrutin.chambre == "UE" %}
+<p><small>Le Parlement européen ne publie pas de liste officielle des absents :
+ici, « Absent » désigne un eurodéputé en mandat à la date du scrutin dont la
+source ne recense ni vote pour, ni contre, ni abstention.</small></p>
+{% endif %}
+<form id="scrutin-votes-filtres" class="filtres" action="{% url 'site:scrutin-detail' scrutin.slug %}" method="get"
+      hx-get="{% url 'site:scrutin-detail' scrutin.slug %}" hx-trigger="input delay:300ms" hx-target="#scrutin-votes" hx-push-url="true">
+    {% for cle, valeur in caches_filtres %}<input type="hidden" name="{{ cle }}" value="{{ valeur }}">{% endfor %}
+    <label for="vote-recherche">
+        Rechercher le vote d'un élu
+        <input type="search" id="vote-recherche" name="q" placeholder="ex : Dupont, Jean Dupont"
+               value="{{ request.GET.q }}" autocomplete="off">
+    </label>
+    <label for="position-filter">
+        Position
+        <select id="position-filter" name="position">
+            <option value="">Toutes</option>
+            {% for part in repartition %}<option value="{{ part.code }}"{% if part.active %} selected{% endif %}>{{ part.libelle }}</option>{% endfor %}
+        </select>
+    </label>
+    <label for="parti-filter">
+        Parti
+        <select id="parti-filter" name="parti">
+            <option value="">Tous</option>
+            {% for parti in parti_filtre_options %}<option value="{{ parti.slug }}"{% if parti_actif == parti.slug %} selected{% endif %}>{{ parti.sigle }}</option>{% endfor %}
+            {% if avec_non_rattaches %}<option value="{{ parti_aucun }}"{% if parti_actif == parti_aucun %} selected{% endif %}>Non rattaché</option>{% endif %}
+        </select>
+    </label>
+    {% if delegations or delegation_active %}
+    <label for="delegation-filter">
+        <input type="checkbox" id="delegation-filter" name="delegation" value="1"{% if delegation_active %} checked{% endif %}>
+        Votes par délégation seulement
+    </label>
+    {% endif %}
+    <noscript><button type="submit">Afficher</button></noscript>
+</form>
+
+<div id="scrutin-votes-liste" hx-boost="true" hx-target="#scrutin-votes" hx-swap="innerHTML show:#scrutin-votes-titre:top" hx-push-url="true">
+{% if votes_filtres %}
+<h3 id="scrutin-votes-resultats" class="visuellement-masque" tabindex="-1"{% if focus_resultats %} autofocus{% endif %}>Votes{% if is_paginated %}, page {{ page_obj.number }} sur {{ page_obj.paginator.num_pages }}{% endif %}</h3>
+<div class="tableau-defilant">
+<table class="tableau-votes">
+    <caption class="visuellement-masque">Votes des élus{% if is_paginated %}, page {{ page_obj.number }} sur {{ page_obj.paginator.num_pages }}{% endif %}</caption>
+    <thead>{% include "site/_entetes_triables.html" %}</thead>
+    <tbody hx-boost="false">
+        {% for vote in votes_filtres %}
+        <tr>
+            <th scope="row"><a href="{% url 'site:elu-detail' vote.elu.slug %}">{{ vote.elu.prenom }} {{ vote.elu.nom }}</a></th>
+            <td>
+                {% if vote.parti_au_vote %}
+                <a href="{% url 'site:parti-detail' vote.parti_au_vote.slug %}">{{ vote.parti_au_vote.sigle }}</a>
+                {% else %}
+                <span class="meta">Non rattaché</span>
+                {% endif %}
+            </td>
+            <td>{% include "site/_badge_position.html" with vote=vote %}{% if vote.par_delegation %} <span class="mention-delegation">par délégation</span>{% endif %}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+</div>
+{% include "site/_pied_liste.html" %}
+{% else %}
+<h3 id="scrutin-votes-resultats" class="visuellement-masque" tabindex="-1"{% if focus_resultats %} autofocus{% endif %}>Aucun vote</h3>
+<p class="etat-vide"><em>Aucun vote ne correspond à ces critères.</em> <a href="{% url 'site:scrutin-detail' scrutin.slug %}">Afficher tous les votes</a></p>
+{% endif %}
+</div>

@@ -1,0 +1,9 @@
+{% extends "site/base.html" %}
+
+{% block title %}Collaborateurs de {{ elu.prenom }} {{ elu.nom }}{% endblock %}
+
+{% block content %}
+<h1>Collaborateurs de {{ elu.prenom }} {{ elu.nom }}</h1>
+{% include "site/_collaborateurs_fragment.html" %}
+<p><a href="{% url 'site:elu-detail' elu.slug %}">Retour à la fiche</a></p>
+{% endblock %}

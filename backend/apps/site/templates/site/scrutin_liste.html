@@ -1,0 +1,23 @@
+{% extends "site/base.html" %}
+
+{% block title %}{{ titre_page }}{% endblock %}
+{% block meta_description %}Liste des scrutins parlementaires (Assemblée nationale, Sénat) référencés par Qui Vote Quoi.{% endblock %}
+
+{% block content %}
+<h1>Scrutins</h1>
+<p>
+    <a href="{% url 'site:loi-liste' %}">→ Voir les scrutins regroupés par loi</a>,
+    plus simple pour trouver un texte précis. Cette page-ci convient mieux pour
+    chercher un scrutin par mot-clé ou parcourir une période donnée.
+</p>
+
+{% comment %}
+Région live hors du bloc remplacé : elle annonce le nombre de scrutins
+après chaque recherche, filtre, tri ou changement de page (hx-swap-oob).
+{% endcomment %}
+<p id="scrutin-annonce" class="visuellement-masque" role="status"></p>
+
+<div id="scrutin-page">
+    {% include "site/_scrutin_liste_fragment.html" %}
+</div>
+{% endblock %}

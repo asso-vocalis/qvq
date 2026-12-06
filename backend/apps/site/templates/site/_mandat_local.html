@@ -1,0 +1,5 @@
+{% comment %}
+Un mandat local (`mandat`, EluTerritorial) : sa fonction telle que publiée
+par le RNE, ou « Membre du conseil… » sans deviner le genre.
+{% endcomment %}
+<a href="{% url 'site:elu-territorial-detail' mandat.slug %}">{% if mandat.fonction %}{{ mandat.fonction }}{% elif mandat.echelon == "COMMUNE" %}Membre du conseil municipal{% elif mandat.echelon == "EPCI" %}Membre du conseil communautaire{% elif mandat.echelon == "DEPARTEMENT" %}Membre du conseil départemental{% else %}Membre du conseil régional{% endif %}, {{ mandat.lieu }}</a>{% if mandat.date_debut_mandat %} <span class="fiche-identite-precision">depuis le {{ mandat.date_debut_mandat }}</span>{% endif %}

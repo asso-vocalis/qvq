@@ -1,0 +1,33 @@
+{% comment %}
+Pied de liste standard du site (élus, partis ; vue : ListePagineeMixin) :
+total, pagination numérotée (page courante en aria-current, sans lien) et
+nombre d'éléments par page, ce dernier dans son propre petit formulaire GET
+qui reporte les autres paramètres en champs cachés. Les liens gardent
+filtres et tri ({% querystring %}). Attend `unites` (singulier, pluriel) et
+`cible`, le bloc que htmx remplace.
+{% endcomment %}
+<div class="pied-liste">
+    <p class="pied-liste-total">{{ page_obj.paginator.count }} {% if page_obj.paginator.count > 1 %}{{ unites.1 }}{% else %}{{ unites.0 }}{% endif %}{% if is_paginated %} · page {{ page_obj.number }} sur {{ page_obj.paginator.num_pages }}{% endif %}</p>
+    {% if is_paginated %}
+    <nav class="pagination-liste pagination-numerotee" aria-label="Pagination">
+        <ul>
+            {% if page_obj.has_previous %}<li><a href="{% querystring page=page_obj.previous_page_number %}"><span aria-hidden="true">← </span>Précédent<span class="visuellement-masque"> : page {{ page_obj.previous_page_number }}</span></a></li>{% endif %}
+            {% for numero in pages %}
+            {% if numero == page_obj.paginator.ELLIPSIS %}<li aria-hidden="true">…</li>
+            {% elif numero == page_obj.number %}<li><span aria-current="page"><span class="visuellement-masque">Page </span>{{ numero }}</span></li>
+            {% else %}<li><a href="{% querystring page=numero %}"><span class="visuellement-masque">Page </span>{{ numero }}</a></li>{% endif %}
+            {% endfor %}
+            {% if page_obj.has_next %}<li><a href="{% querystring page=page_obj.next_page_number %}">Suivant<span class="visuellement-masque"> : page {{ page_obj.next_page_number }}</span><span aria-hidden="true"> →</span></a></li>{% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+    <form id="par-page-form" class="pied-liste-par-page" action="{{ request.path }}" method="get"
+          hx-get="{{ request.path }}" hx-trigger="input" hx-target="{{ cible }}" hx-push-url="true">
+        {% for cle, valeur in caches_par_page %}<input type="hidden" name="{{ cle }}" value="{{ valeur }}">{% endfor %}
+        <label for="par-page">{{ unites.1|capfirst }} par page</label>
+        <select id="par-page" name="par_page">
+            {% for nombre in par_page_choix %}<option value="{{ nombre }}"{% if nombre == par_page %} selected{% endif %}>{{ nombre }}</option>{% endfor %}
+        </select>
+        <noscript><button type="submit">Afficher</button></noscript>
+    </form>
+</div>

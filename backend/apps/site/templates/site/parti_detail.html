@@ -1,0 +1,76 @@
+{% extends "site/base.html" %}
+
+{% block title %}{{ titre_page }}{% endblock %}
+{% block meta_description %}Élus membres de {{ parti.nom }} ({{ parti.sigle }}), sa place dans l'hémicycle et leurs positions de vote.{% endblock %}
+
+{% block content %}
+<hgroup class="fiche-entete">
+    <h1>{{ parti.nom }}</h1>
+    {% if chambres %}<p>{% for chambre in chambres %}{% include "site/_badge_chambre.html" with chambre=chambre %} {% endfor %}</p>{% endif %}
+</hgroup>
+
+{% comment %}
+Carte d'identité sur le modèle de la fiche élu : le logo à la place de la
+photo (déposé dans l'admin, servi par le site ; à défaut, le sigle dans un
+cadre de même taille), puis la ligne du parti et sa place sur l'échiquier
+de chaque chambre où il a des élus en mandat (_echiquier_elu.html). Le logo
+est décoratif (alt vide) : le nom du parti le suit.
+{% endcomment %}
+<section class="fiche-identite encart" aria-labelledby="parti-identite-titre">
+    <h2 id="parti-identite-titre" class="visuellement-masque">Identité</h2>
+    <div class="fiche-identite-photo">
+        {% if a_logo %}<img class="parti-logo" src="{% url 'site:parti-logo' parti.slug %}" alt="" width="132" height="132" decoding="async">{% else %}<div class="parti-logo-reserve" aria-hidden="true">{{ parti.sigle }}</div>{% endif %}
+    </div>
+    <div class="fiche-identite-corps">
+        <p class="fiche-identite-parti">
+            <span class="pastille-parti" style="--parti-couleur: {{ parti.couleur }}" aria-hidden="true"></span>
+            {{ parti.sigle }} — {{ parti.nom }}
+        </p>
+        {% for position in positions %}
+        {% include "site/_echiquier_elu.html" with position=position %}
+        {% endfor %}
+        {% comment %}
+        Sièges et membres en chiffres, lisibles d'un coup d'œil (style des
+        « Votes en chiffres » de la fiche élu) : à l'Assemblée, un apparenté
+        occupe un siège du groupe sans en être membre.
+        {% endcomment %}
+        <dl class="chiffres-focus parti-chiffres">
+            {% for position in positions %}
+            <div><dt>Sièges {% if position.spectre.chambre == "AN" %}à l'{% else %}au {% endif %}{{ position.spectre.label }}</dt><dd>{{ position.parti.effectif_actuel }}</dd><dd class="chiffres-moyenne">sur {{ position.spectre.effectif_total }}</dd></div>
+            {% endfor %}
+            <div><dt>Membres actuels</dt><dd>{{ membres }}</dd>{% if apparentes %}<dd class="chiffres-moyenne">et {{ apparentes }} apparenté{{ apparentes|pluralize }}</dd>{% endif %}</div>
+        </dl>
+        {% if url_officielle %}
+        <ul class="fiche-identite-liens">
+            <li><a href="{{ url_officielle }}" rel="noopener">Page officielle du groupe<span aria-hidden="true"> ↗</span><span class="visuellement-masque"> (site de l'Assemblée nationale)</span></a></li>
+        </ul>
+        {% endif %}
+    </div>
+</section>
+
+{% comment %}
+Déclaration politique du groupe, recopiée dans l'admin depuis sa page
+officielle (lien « Page officielle du groupe » ci-dessus, et `cite`) :
+texte brut, mis en paragraphes et échappé (linebreaks). Repliée : elle
+peut être longue et précède la liste des membres.
+{% endcomment %}
+{% if parti.declaration %}
+<section class="parti-declaration" aria-labelledby="parti-declaration-titre">
+    <h2 id="parti-declaration-titre">Déclaration politique</h2>
+    <details>
+        <summary>Lire la déclaration du groupe</summary>
+        <blockquote{% if url_officielle %} cite="{{ url_officielle }}"{% endif %}>{{ parti.declaration|linebreaks }}</blockquote>
+    </details>
+</section>
+{% endif %}
+
+{% comment %}
+Région live hors du bloc remplacé : elle annonce le nombre de membres après
+chaque changement d'onglet, de tri ou de page (hx-swap-oob).
+{% endcomment %}
+<p id="parti-annonce" class="visuellement-masque" role="status"></p>
+
+<div id="parti-membres">
+    {% include "site/_parti_membres_fragment.html" %}
+</div>
+{% endblock %}

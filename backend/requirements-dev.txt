@@ -1,0 +1,7 @@
+# Outillage de développement uniquement (lint) : volontairement séparé de
+# requirements.txt pour ne pas alourdir l'image Docker de production avec des
+# dépendances qui n'ont rien à faire en exécution. Pas de formateur (black
+# retiré le 2026-10-07, jamais appliqué au code) : voir CLAUDE.md, "Vérification avant merge request".
+-r requirements.txt
+
+flake8==7.5.0

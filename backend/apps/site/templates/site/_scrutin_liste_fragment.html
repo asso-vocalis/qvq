@@ -1,0 +1,70 @@
+{% if htmx %}<title>{{ titre_page }} — Qui Vote Quoi</title>
+<p id="scrutin-annonce" class="visuellement-masque" role="status" hx-swap-oob="true">{{ annonce }}</p>{% endif %}
+{% comment %}
+Fragment de /scrutins/ (voir scrutin_liste.html), même modèle que la liste
+des élus : formulaire de filtres (vrai GET, `input` écouté sur le
+formulaire, tri et taille de page reportés en champs cachés), tableau
+triable par en-têtes (_entetes_triables.html) et pied de liste standard
+(_pied_liste.html).
+{% endcomment %}
+<form id="scrutin-filtres" class="filtres" action="{% url 'site:scrutin-liste' %}" method="get"
+      hx-get="{% url 'site:scrutin-liste' %}" hx-trigger="input delay:300ms" hx-target="#scrutin-page" hx-push-url="true">
+    {% for cle, valeur in caches_filtres %}<input type="hidden" name="{{ cle }}" value="{{ valeur }}">{% endfor %}
+    <label for="scrutin-recherche">
+        Rechercher par titre
+        <input type="search" id="scrutin-recherche" name="q" placeholder="ex : immigration, retraites"
+               value="{{ request.GET.q }}" autocomplete="off">
+    </label>
+    <label for="chambre-filter">
+        Chambre
+        <select id="chambre-filter" name="chambre">
+            <option value="" {% if not request.GET.chambre %}selected{% endif %}>Toutes</option>
+            <option value="AN" {% if request.GET.chambre == "AN" %}selected{% endif %}>Assemblée nationale</option>
+            <option value="SENAT" {% if request.GET.chambre == "SENAT" %}selected{% endif %}>Sénat</option>
+            <option value="UE" {% if request.GET.chambre == "UE" %}selected{% endif %}>Parlement européen</option>
+        </select>
+    </label>
+    <label for="periode-filter">
+        Période
+        <select id="periode-filter" name="periode">
+            <option value="" {% if not request.GET.periode %}selected{% endif %}>Toutes</option>
+            {% for legislature in periodes_an %}
+            <option value="AN-{{ legislature }}" {% if request.GET.periode == "AN-"|add:legislature %}selected{% endif %}>AN — {{ legislature }}e législature</option>
+            {% endfor %}
+            {% for session in periodes_senat %}
+            <option value="SENAT-{{ session }}" {% if request.GET.periode == "SENAT-"|add:session %}selected{% endif %}>Sénat — session {{ session }}</option>
+            {% endfor %}
+        </select>
+    </label>
+    <noscript><button type="submit">Afficher</button></noscript>
+</form>
+
+<div id="scrutin-liste" hx-boost="true" hx-target="#scrutin-page" hx-push-url="true">
+{% if scrutins %}
+<h2 id="scrutin-resultats-titre" class="visuellement-masque" tabindex="-1"{% if focus_resultats %} autofocus{% endif %}>Résultats{% if is_paginated %}, page {{ page_obj.number }} sur {{ page_obj.paginator.num_pages }}{% endif %}</h2>
+<div class="tableau-defilant">
+<table class="tableau-scrutins">
+    <caption class="visuellement-masque">Scrutins{% if is_paginated %}, page {{ page_obj.number }} sur {{ page_obj.paginator.num_pages }}{% endif %}</caption>
+    <thead>{% include "site/_entetes_triables.html" %}</thead>
+    <tbody hx-boost="false">
+        {% for scrutin in scrutins %}
+        <tr>
+            <th scope="row">
+                {% include "site/_badge_chambre.html" with chambre=scrutin.chambre %}
+                <a href="{% url 'site:scrutin-detail' scrutin.slug %}">{{ scrutin.titre }}</a>
+                {% if scrutin.loi %}<span class="tableau-scrutins-loi">Loi : <a href="{% url 'site:loi-detail' scrutin.loi.slug %}">{{ scrutin.loi.titre|truncatechars:60 }}</a></span>{% endif %}
+            </th>
+            <td class="tableau-scrutins-date">{{ scrutin.date_scrutin }}</td>
+            <td>{{ scrutin.get_resultat_display|default:"—" }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+</div>
+{% include "site/_pied_liste.html" %}
+{% elif request.GET.q %}
+<p class="etat-vide"><em>Aucun scrutin ne correspond à « {{ request.GET.q }} ».</em></p>
+{% else %}
+<p class="etat-vide"><em>Aucun scrutin ne correspond à ces filtres.</em></p>
+{% endif %}
+</div>

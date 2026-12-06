@@ -1,0 +1,29 @@
+{% load static %}
+{% comment %}
+Chargement de MapLibre GL JS, partagé par les pages qui affichent la carte
+(accueil, recherche de circonscription).
+
+Depuis la version 6, MapLibre n'est plus publié qu'en module ES
+(`maplibre-gl.mjs`, plus son worker `maplibre-gl-worker.mjs`) : le bundle
+UMD `maplibre-gl.js`, chargé par un simple `<script src>`, n'existe plus. Un
+`<script type="module">` le charge tel quel, sans npm ni bundler (CLAUDE.md).
+
+Pourquoi ce petit module plutôt que de convertir `carte-circonscriptions.js` :
+
+- il expose l'espace de noms sous `window.maplibregl`, le même nom global que
+  l'ancien bundle. Le script de la carte reste un script classique, inchangé,
+  et son repli « carte indisponible » (`typeof maplibregl === "undefined"`)
+  couvre aussi les navigateurs sans modules ES et l'échec du chargement ;
+- un module est différé : il s'exécute avant `DOMContentLoaded`, que le script
+  de la carte attend déjà, donc l'ordre d'exécution ne change pas ;
+- `setWorkerUrl` donne au worker son URL `{% static %}` : en production, le
+  stockage à manifeste de WhiteNoise renomme les fichiers avec un hachage, et
+  la détection automatique (relative à `import.meta.url`) viserait le nom non
+  haché, sans le cache long. Worker servi depuis notre domaine, donc pas de
+  `blob:` à autoriser.
+{% endcomment %}
+<script type="module">
+    import * as maplibregl from "{% static 'site/js/maplibre-gl.mjs' %}";
+    maplibregl.setWorkerUrl("{% static 'site/js/maplibre-gl-worker.mjs' %}");
+    window.maplibregl = maplibregl;
+</script>

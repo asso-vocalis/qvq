@@ -1,0 +1,8 @@
+# Hors de l'image : artefacts locaux régénérés (collectstatic, bytecode) et
+# fichiers d'environnement. Sans ceci, `COPY . .` embarquait tous les anciens
+# fichiers statiques hashés d'un checkout de travail, et un collectstatic lancé
+# dans l'image ne partait pas d'une copie propre.
+staticfiles/
+**/__pycache__/
+*.py[cod]
+.env
