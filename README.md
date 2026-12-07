@@ -824,10 +824,10 @@ Mise en place, une fois :
    l'infrastructure) : récupérée, puis son empreinte comparée à celle déjà
    connue du compte qui pousse sur ce GitLab avant de l'accepter.
    ```bash
-   hote=$(git -C . remote get-url origin | sed -E 's#^ssh://[^@]+@([^:/]+):?([0-9]*)/.*#\1 \2#')
-   set -- $hote
-   ssh-keyscan -t ed25519 -p "${2:-22}" "$1" > ./secrets/known_hosts_gitlab
-   ssh-keygen -lf ./secrets/known_hosts_gitlab    # empreinte à comparer
+   cle=$(curl -fsS https://api.github.com/meta | grep -o 'ssh-ed25519 [A-Za-z0-9+/=]*' | head -n1)
+   [ -n "$cle" ] || { echo "Clé ed25519 introuvable" >&2; false; }
+   printf 'github.com %s\n' "$cle" > ./secrets/known_hosts_github
+   ssh-keygen -lf ./secrets/known_hosts_github   # empreinte à comparer
    ```
 4. **Essai, puis activation** (crontab du compte `gitlab`) :
    ```bash
