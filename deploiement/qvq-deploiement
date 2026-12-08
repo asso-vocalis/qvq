@@ -2,7 +2,7 @@
 # Déploiement automatique de Qui Vote Quoi sur ce serveur, à chaque avance de
 # origin/staging, après la même vérification que la CI.
 #
-# Lancé toutes les 5 minutes par la crontab du compte dédié `gitlab`
+# Lancé toutes les 5 minutes par la crontab du compte dédié `gitty`
 # (deploiement/installer.sh), depuis le dépôt lui-même : rien hors du dépôt,
 # pas de root. Le compte n'a pas de shell de connexion ; il est membre de
 # `docker` (pour Compose) et du groupe du dépôt (pour avancer le checkout).
@@ -26,7 +26,7 @@
 set -euo pipefail
 
 DEPOT=$(cd "$(dirname "$0")/.." && pwd)
-BRANCH='feature-deploy'
+BRANCH='staging'
 ECHEC="$DEPOT/deploiement/.dernier-echec"
 REVISION='{{index .Config.Labels "org.opencontainers.image.revision"}}'
 

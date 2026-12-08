@@ -1,11 +1,11 @@
 #!/bin/bash
 # Active (ou retire) le déploiement automatique : une ligne dans la crontab du compte
-# dédié `gitlab`, qui lance deploiement/qvq-deploiement toutes les 5 minutes.
+# dédié `gitty`, qui lance deploiement/qvq-deploiement toutes les 5 minutes.
 # Rien hors du dépôt (la crontab exceptée), pas de root. Depuis un compte
 # administrateur :
 #
-#   sudo -u gitlab qvq/deploiement/installer.sh            active
-#   sudo -u gitlab qvq/deploiement/installer.sh --retirer  retire
+#   sudo -u gitty ./deploiement/installer.sh            active
+#   sudo -u gitty ./deploiement/installer.sh --retirer  retire
 set -euo pipefail
 
 depot=$(cd "$(dirname "$0")/.." && pwd)
