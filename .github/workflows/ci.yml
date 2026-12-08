@@ -1,0 +1,97 @@
+# Intégration continue GitHub Actions
+# La vérification tourne en local : scripts/verifier.sh (même script# interne backend/scripts/verifications.sh).
+
+name: CI
+
+on:
+  push:
+  pull_request:
+
+# Annule les exécutions obsolètes d'une même branche / PR.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  construire:
+    runs-on: ubuntu-latest
+    env:
+      GIT_DEFAULT_HASH: sha256
+    outputs:
+      image: ${{ steps.nom.outputs.image }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Calculer le nom de l'image
+        id: nom
+        run: |
+          depot="${GITHUB_REPOSITORY,,}"
+          echo "image=ghcr.io/${depot}:${GITHUB_SHA}" >> "$GITHUB_OUTPUT"
+          echo "cache=ghcr.io/${depot}/cache:buildcache" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/setup-buildx-action@v4
+
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # Cache de couches dans le registre : le `pip install` n'est rejoué
+      # que si requirements.txt change.
+      - name: Construire et pousser l'image
+        uses: docker/build-push-action@v7
+        with:
+          context: backend
+          file: backend/Dockerfile
+          push: true
+          tags: ${{ steps.nom.outputs.image }}
+          labels: org.opencontainers.image.revision=${{ github.sha }}
+          cache-from: type=registry,ref=${{ steps.nom.outputs.cache }}
+          cache-to: type=registry,ref=${{ steps.nom.outputs.cache }},mode=max
+
+  verifier:
+    needs: construire
+    runs-on: ubuntu-latest
+    container:
+      image: ${{ needs.construire.outputs.image }}
+      credentials:
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
+      env:
+        # Base et clé jetables, propres à ce job : aucun secret réel en CI.
+        POSTGRES_HOST: db
+        # Superuser du service : ne sert qu'à préparer la base de test, voir
+        # backend/scripts/preparer_base_test.py.
+        POSTGRES_SUPERUSER: postgres
+        POSTGRES_SUPERUSER_PASSWORD: verification-jetable
+        # Rôle applicatif aux droits de la production, sous lequel tournent
+        # migrations et tests.
+        POSTGRES_USER: qvq
+        POSTGRES_DB: postgres
+        POSTGRES_PASSWORD: verification-jetable-qvq
+        DJANGO_SECRET_KEY: verification-jetable
+        HOME: /tmp
+    services:
+      # Même image que le service `db` de docker-compose.yml : les tests
+      # tournent sur la version de PostgreSQL/PostGIS de la production.
+      # Les variables du service sont distinctes de celles du job (pas de
+      # fuite de POSTGRES_USER=qvq vers l'image postgis).
+      db:
+        image: postgis/postgis:18-3.7
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: verification-jetable
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - name: Vérifications
+        working-directory: /app
+        run: sh scripts/verifications.sh

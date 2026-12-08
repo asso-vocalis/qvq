@@ -1,15 +1,11 @@
 #!/bin/bash
 # Déploiement automatique de Qui Vote Quoi sur ce serveur, à chaque avance de
-# origin/main, après la même vérification que la CI.
+# origin/staging, après la même vérification que la CI.
 #
-# Lancé toutes les 5 minutes par la crontab du compte dédié `gitlab`
+# Lancé toutes les 5 minutes par la crontab du compte dédié `gitty`
 # (deploiement/installer.sh), depuis le dépôt lui-même : rien hors du dépôt,
 # pas de root. Le compte n'a pas de shell de connexion ; il est membre de
 # `docker` (pour Compose) et du groupe du dépôt (pour avancer le checkout).
-#
-# Le serveur construit l'image lui-même, à partir du dépôt : le registre
-# GitLab n'est pas joignable d'ici (son authentification passe par une page
-# anti-robots que Docker ne sait pas franchir), seul le SSH du dépôt l'est.
 #
 # Quand origin/main désigne un autre commit que celui en service :
 #   0. si une tâche Celery est en cours : rien ne change, nouvel essai au
@@ -25,11 +21,12 @@
 #
 # Hors de git, propre à l'hôte :
 #   secrets/deploiement_ssh_ed25519   deploy key SSH en lecture seule (git fetch)
-#   secrets/known_hosts_gitlab        clé d'hôte du serveur GitLab (README)
+#   secrets/known_hosts_github        clé d'hôte du serveur Github (README)
 #   deploiement/.dernier-echec        dernier commit refusé par la vérification
 set -euo pipefail
 
 DEPOT=$(cd "$(dirname "$0")/.." && pwd)
+BRANCH='staging'
 ECHEC="$DEPOT/deploiement/.dernier-echec"
 REVISION='{{index .Config.Labels "org.opencontainers.image.revision"}}'
 
@@ -43,15 +40,15 @@ flock -n 9 || { echo "Déploiement déjà en cours"; exit 0; }
 
 # git sur un dépôt appartenant à un autre compte : déclaré sûr pour ces seules
 # commandes (aucune configuration écrite dans le compte), et accès au dépôt
-# GitLab par la deploy key, hôte vérifié contre secrets/known_hosts_gitlab.
+# Github par la deploy key, hôte vérifié contre secrets/known_hosts_github.
 git_depot() {
     GIT_SSH_COMMAND="ssh -i $DEPOT/secrets/deploiement_ssh_ed25519 -o IdentitiesOnly=yes \
--o StrictHostKeyChecking=yes -o UserKnownHostsFile=$DEPOT/secrets/known_hosts_gitlab" \
+-o StrictHostKeyChecking=yes -o UserKnownHostsFile=$DEPOT/secrets/known_hosts_github" \
         git -c safe.directory="$DEPOT" -C "$DEPOT" "$@"
 }
 
-git_depot fetch --quiet origin main
-cible=$(git_depot rev-parse origin/main)
+git_depot fetch --quiet origin "$BRANCH"
+cible=$(git_depot rev-parse origin/"$BRANCH")
 en_service=$(docker inspect --format "$REVISION" qvq-web 2>/dev/null || true)
 [ "$cible" != "$en_service" ] || exit 0
 # Commit déjà refusé : on attend le suivant, sans relancer la vérification.
