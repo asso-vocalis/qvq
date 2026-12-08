@@ -26,6 +26,7 @@
 set -euo pipefail
 
 DEPOT=$(cd "$(dirname "$0")/.." && pwd)
+BRANCH='feature-deploy'
 ECHEC="$DEPOT/deploiement/.dernier-echec"
 REVISION='{{index .Config.Labels "org.opencontainers.image.revision"}}'
 
@@ -46,8 +47,8 @@ git_depot() {
         git -c safe.directory="$DEPOT" -C "$DEPOT" "$@"
 }
 
-git_depot fetch --quiet origin staging
-cible=$(git_depot rev-parse origin/staging)
+git_depot fetch --quiet origin "$BRANCH"
+cible=$(git_depot rev-parse origin/"$BRANCH")
 en_service=$(docker inspect --format "$REVISION" qvq-web 2>/dev/null || true)
 [ "$cible" != "$en_service" ] || exit 0
 # Commit déjà refusé : on attend le suivant, sans relancer la vérification.
