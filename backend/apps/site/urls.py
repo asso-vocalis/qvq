@@ -30,6 +30,11 @@ urlpatterns = [
         ),
         name="accessibilite",
     ),
+    path(
+        "plan-du-site/",
+        TemplateView.as_view(template_name="site/plan_du_site.html"),
+        name="plan-du-site",
+    ),
     path("elus/", views.EluListView.as_view(), name="elu-liste"),
     path("elus/<slug:slug>/", views.EluDetailView.as_view(), name="elu-detail"),
     path("elus/<slug:slug>/collaborateurs/", views.collaborateurs_elu, name="elu-collaborateurs"),

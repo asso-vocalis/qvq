@@ -69,6 +69,8 @@ class EtatDonneesVueTests(TestCase):
         reponse = self.client.get("/etat-des-donnees/")
         self.assertContains(reponse, "<html")
         self.assertNotContains(reponse, 'hx-get="/etat-des-donnees/"')
+        self.assertContains(reponse, "<h1>État des données</h1>")
+        self.assertNotContains(reponse, 'class="etat-donnees-titre"')
 
     def test_chaque_page_charge_le_bloc(self):
         reponse = self.client.get("/mentions-legales/")

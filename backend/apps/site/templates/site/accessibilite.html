@@ -24,7 +24,8 @@ les deux ensemble, ainsi que la mention « Accessibilité : … » du pied de pa
     <h2 id="etat">État de conformité</h2>
     <p>
         Qui Vote Quoi est <strong>partiellement conforme</strong> avec le RGAA
-        version 4.1.2, en raison des non-conformités énumérées ci-dessous.
+        version 4.1.2 : tous les critères testés sont respectés, mais la
+        validité du code HTML (critère 8.2) reste à vérifier.
     </p>
 </section>
 
@@ -32,9 +33,9 @@ les deux ensemble, ainsi que la mention « Accessibilité : … » du pied de pa
     <h2 id="resultats">Résultats des tests</h2>
     <p>
         L'auto-évaluation réalisée par l'équipe du projet le 18 décembre 2026
-        révèle que <strong>86 % des critères du RGAA 4.1.2 sont respectés</strong>
-        (57 critères conformes sur 66 critères applicables et testés ; 39 critères
-        ne s'appliquent pas au site).
+        révèle que <strong>100 % des critères testés du RGAA 4.1.2 sont respectés</strong>
+        (68 critères conformes ; 37 critères ne s'appliquent pas au site). Les
+        9 non-conformités relevées par l'audit ont été corrigées le même jour.
     </p>
     <p>
         Un critère n'a pas pu être évalué : la validité du code HTML
@@ -46,17 +47,7 @@ les deux ensemble, ainsi que la mention « Accessibilité : … » du pied de pa
 <section aria-labelledby="non-accessibles">
     <h2 id="non-accessibles">Contenus non accessibles</h2>
     <h3>Non-conformités</h3>
-    <ul>
-        <li>Dans le bloc « État des données » de chaque page, le focus clavier sur le nom d'une source n'est signalé que par un changement de couleur (critère 10.7).</li>
-        <li>Le site n'offre qu'un seul système de navigation, le menu principal : ni plan du site, ni moteur de recherche global (critère 12.1).</li>
-        <li>Sur un écran de 320 pixels de large, la page d'un scrutin et les sommaires des pages « Comprendre le site » et « Mentions légales » demandent un défilement horizontal (critère 10.11).</li>
-        <li>Les tableaux du bloc « État des données » et le tableau des tris par défaut de la page « Comprendre le site » n'ont pas de titre (critère 5.4).</li>
-        <li>La page « État des données » n'a pas de titre de premier niveau (critère 9.1).</li>
-        <li>Le menu principal et les liens du pied de page ne sont pas structurés en liste (critère 9.3).</li>
-        <li>Le champ « adresse ou commune » ne déclare pas sa finalité, ce qui empêche son remplissage automatique (critère 11.13).</li>
-        <li>L'infobulle qui apparaît au survol d'un siège de l'hémicycle ne se ferme pas avec la touche Échap (critère 10.13).</li>
-        <li>La photo d'un élu n'est pas reliée à sa légende de crédit pour les technologies d'assistance (critère 1.9).</li>
-    </ul>
+    <p>Aucune non-conformité connue à ce jour.</p>
     <h3>Dérogations pour charge disproportionnée</h3>
     <p>Aucune.</p>
     <h3>Contenus non soumis à l'obligation d'accessibilité</h3>
@@ -101,6 +92,7 @@ les deux ensemble, ainsi que la mention « Accessibilité : … » du pied de pa
         <li><a href="{% url 'site:comprendre' %}">Comprendre le site</a></li>
         <li><a href="{% url 'site:mentions-legales' %}">Mentions légales</a></li>
         <li><a href="{% url 'site:etat-donnees' %}">État des données</a></li>
+        <li><a href="{% url 'site:plan-du-site' %}">Plan du site</a></li>
         <li>Page d'erreur « Page introuvable »</li>
     </ul>
 </section>

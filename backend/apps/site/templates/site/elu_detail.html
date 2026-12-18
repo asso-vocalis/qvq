@@ -27,7 +27,7 @@ avant le détail des votes. Chaque fait n'apparaît que si la source le publie.
     charge aucune image tierce. Le crédit dit d'où vient l'original.
     {% endcomment %}
     {% if a_photo %}
-    <figure class="fiche-identite-photo">
+    <figure class="fiche-identite-photo"{% if credit_photo %} role="figure" aria-label="Photo : {{ credit_photo }}"{% endif %}>
         <img src="{% url 'site:elu-photo' elu.slug %}" alt="Photo officielle de {{ elu.prenom }} {{ elu.nom }}" width="132" height="132" decoding="async">
         {% if credit_photo %}<figcaption>Photo : <a href="{{ elu.url_photo_source }}" rel="noopener">{{ credit_photo }}</a></figcaption>{% endif %}
     </figure>

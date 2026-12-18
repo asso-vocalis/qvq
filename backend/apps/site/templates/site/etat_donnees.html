@@ -4,9 +4,8 @@
 {% block meta_description %}Date de la dernière mise à jour des données de Qui Vote Quoi et résultat de chaque import, source par source.{% endblock %}
 
 {% block content %}
-<section>
-    {% include "site/_etat_donnees_fragment.html" %}
-</section>
+<h1>État des données</h1>
+{% include "site/_etat_donnees_fragment.html" with page_complete=True %}
 {% endblock %}
 
 {# Le bloc du bas de page répéterait ce que la page affiche déjà. #}

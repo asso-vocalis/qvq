@@ -4,7 +4,7 @@ dépliable par source, son état le plus grave et sa dernière mise à jour
 réussie ; dépliée, le détail de chaque traitement. Les sources en échec sont
 ouvertes d'office, pour que l'erreur se voie sans cliquer.
 {% endcomment %}
-<h2 class="etat-donnees-titre">État des données</h2>
+{% if not page_complete %}<h2 class="etat-donnees-titre">État des données</h2>{% endif %}
 {% if sources %}
 <p class="etat-donnees-resume">
     {% if derniere_maj %}Dernière mise à jour le <time datetime="{{ derniere_maj|date:'c' }}">{{ derniere_maj|date:"j F Y à H:i" }}</time>.{% endif %}
@@ -22,7 +22,9 @@ ouvertes d'office, pour que l'erreur se voie sans cliquer.
             {% if source.etat == "ok" %}{% include "site/_badge_etat_import.html" with etat="ok" libelle="À jour" %}{% elif source.etat == "echec" %}{% include "site/_badge_etat_import.html" with etat="echec" libelle="Erreur" %}{% elif source.etat == "en_cours" %}{% include "site/_badge_etat_import.html" with etat="en_cours" libelle="En cours" %}{% else %}{% include "site/_badge_etat_import.html" with etat="jamais" libelle="Incomplet" %}{% endif %}
             <span class="etat-source-date">{% if source.derniere_maj %}mise à jour le <time datetime="{{ source.derniere_maj|date:'c' }}">{{ source.derniere_maj|date:"j b Y à H:i" }}</time>{% else %}jamais mise à jour{% endif %}</span>
         </summary>
+        <div class="tableau-defilant">
         <table>
+            <caption class="visuellement-masque">Traitements : {{ source.nom }}</caption>
             <thead>
                 <tr><th scope="col">Traitement</th><th scope="col">Résultat</th><th scope="col">Dernière exécution</th></tr>
             </thead>
@@ -36,6 +38,7 @@ ouvertes d'office, pour que l'erreur se voie sans cliquer.
                 {% endfor %}
             </tbody>
         </table>
+        </div>
     </details>
     {% endfor %}
 </div>

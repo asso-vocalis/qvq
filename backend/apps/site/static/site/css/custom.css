@@ -187,6 +187,19 @@
     font-size: 0.92rem;
 }
 
+/* Liens de navigation en liste (RGAA 9.3) : la liste reprend la disposition
+ * de son `nav` (retour à la ligne, espacement) et annule la barre de Pico
+ * (marges négatives, liens non soulignés). */
+nav:is(.rubriques, .liens-pied, .page-suite) ul {
+    flex-wrap: wrap;
+    gap: inherit;
+    margin: 0;
+}
+nav.rubriques ul { justify-content: center; }
+nav:is(.rubriques, .liens-pied, .page-suite) li { padding: 0; }
+nav:is(.rubriques, .liens-pied, .page-suite) li a { margin: 0; padding: 0; }
+nav:is(.liens-pied, .page-suite) li a:not(:hover) { text-decoration: underline; }
+
 .rubriques a { text-decoration: none; }
 .rubriques a:hover { color: var(--qvq-marine); }
 
@@ -231,9 +244,9 @@ footer.pied-de-page small {
     margin-bottom: 0.75rem;
 }
 
-/* `overflow-x` : sur mobile, le tableau défile plutôt que d'être rogné. */
+/* Le tableau défile dans son `.tableau-defilant` : un `overflow` sur le
+ * `<details>` couperait le contour de focus de son `<summary>` (RGAA 10.7). */
 .etat-sources details {
-    overflow-x: auto;
     margin-bottom: 0.25rem;
     padding-bottom: 0.25rem;
     border-bottom: 1px solid var(--qvq-ligne);
@@ -2029,10 +2042,16 @@ main[tabindex]:focus-visible { outline: none; }
 /* Un tableau trop large pour l'écran défile dans son conteneur, pas la page
  * entière (WCAG 1.4.10, RGAA 10.11) : à 320 px, l'historique débordait. Les
  * navigateurs actuels rendent ce conteneur atteignable au clavier quand il
- * défile. */
+ * défile. `position` : sans elle, le texte masqué en position absolue des
+ * en-têtes triables s'échappe du conteneur et élargit toute la page. */
 .tableau-defilant {
     overflow-x: auto;
+    position: relative;
 }
+
+/* Sommaire en tête de page : la barre de Pico (`nav ul`) ne passe pas à la
+ * ligne et débordait à 320 px (RGAA 10.11). */
+nav.sommaire-page ul { flex-wrap: wrap; }
 
 @media (max-width: 480px) {
     #fiche-elu-sections table th,

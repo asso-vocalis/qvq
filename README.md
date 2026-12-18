@@ -258,6 +258,7 @@ done
 | GET     | `/mentions-legales/`             | Front-end : mentions légales, sources et licences, données personnelles |
 | GET     | `/etat-des-donnees/`             | Front-end : état des imports par source (dernier résultat, date de mise à jour), aussi chargé en bas de chaque page |
 | GET     | `/accessibilite/`                | Front-end : déclaration d'accessibilité (RGAA 4.1.2), grille dans `docs/audit-rgaa.md` |
+| GET     | `/plan-du-site/`                 | Front-end : plan du site (second système de navigation, RGAA 12.1) |
 | GET     | `/comprendre/`                   | Front-end : comment lire le site (schéma), transparence, neutralité, règles de tri et de calcul |
 | GET     | `/sitemap.xml`                  | Plan du site pour les moteurs de recherche (index des sections `/sitemap-<section>.xml`) |
 | GET     | `/robots.txt`                   | Règles d'exploration des robots (admin, API et fragments htmx exclus) |

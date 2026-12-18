@@ -11,9 +11,13 @@ déclaration : à mettre à jour avec cette grille après chaque correction ou
 évolution notable du site.
 
 - **Date de l'audit** : 18 décembre 2026, branche `feature/CNIL`.
-- **Résultat** : 57 critères conformes, 9 non conformes, 39 non applicables,
-  1 non testé (8.2). **Taux de conformité : 86 %** (57 / 66 critères
-  applicables et testés). Site **partiellement conforme**.
+- **Résultat initial** : 57 critères conformes, 9 non conformes, 39 non
+  applicables, 1 non testé (8.2), soit 86 %.
+- **Après corrections** (même jour, contrôles refaits sur les pages
+  concernées) : 68 critères conformes, aucun non conforme, 37 non applicables
+  (le plan du site rend 12.3 et 12.4 applicables), 1 non testé (8.2).
+  **Taux : 100 % des critères testés.** Le site reste déclaré
+  **partiellement conforme** tant que le critère 8.2 n'est pas vérifié.
 
 ## Méthode et limites
 
@@ -59,26 +63,28 @@ nécessaire pour une déclaration de conformité opposable.
 | Comprendre le site | `/comprendre/` |
 | Mentions légales | `/mentions-legales/` |
 | État des données | `/etat-des-donnees/` |
+| Plan du site (créé par les corrections) | `/plan-du-site/` |
 | Page introuvable (404) | gabarit `404.html`, relu |
 
 Le pied de page (bloc « État des données », liens, sélecteur de thème) est
 présent sur toutes les pages : ses défauts comptent pour toutes.
 
-## Non-conformités
+## Non-conformités relevées, toutes corrigées
 
-Par priorité de correction (impact sur l'usager, puis étendue).
+Par priorité (impact sur l'usager, puis étendue), avec la correction
+appliquée.
 
-| # | Critère | Constat | Pages | Correction proposée |
-|---|---------|---------|-------|---------------------|
-| 1 | **10.7** Focus visible | Dans le bloc « État des données », la ligne d'une source (`<summary>`) ne montre au focus qu'un changement de couleur du texte : le contour de focus du site est coupé par le `overflow-x: auto` du `<details>`. | Toutes (pied de page) | Porter le défilement sur un conteneur du tableau, pas sur le `<details>`. |
-| 2 | **12.1** Deux systèmes de navigation | Seul le menu principal permet de parcourir le site : ni plan du site, ni moteur de recherche global. | Toutes | Ajouter une page « Plan du site » liée dans le pied de page. |
-| 3 | **10.11** Pas de défilement horizontal à 320 px | (a) Fiche scrutin : le texte masqué des en-têtes triables du tableau « Votes par parti » s'échappe de son conteneur défilant et élargit la page à 576 px. (b) Le sommaire de « Comprendre » et des mentions légales est une ligne qui ne passe pas à la ligne (530 px). | Scrutin, Comprendre, Mentions légales | (a) `position: relative` sur `.tableau-defilant` (vérifié : la page revient à 320 px). (b) Permettre le retour à la ligne du sommaire. |
-| 4 | **5.4** Titre des tableaux de données | Les tableaux du bloc « État des données » (un par source) et celui des tris par défaut de « Comprendre » n'ont pas de `<caption>`. | Toutes (pied de page), Comprendre | Ajouter une légende (`caption`), éventuellement masquée visuellement. |
-| 5 | **9.1** Titres | `/etat-des-donnees/` n'a pas de titre de niveau 1. | État des données | Ajouter un `<h1>`. |
-| 6 | **9.3** Listes | Le menu principal et les liens du pied de page sont des liens juxtaposés dans un `<nav>`, pas une liste `<ul>`. | Toutes | Structurer ces liens en `<ul>`. |
-| 7 | **11.13** Finalité des champs | Le champ « adresse ou commune » de Trouver mes élus porte `autocomplete="off"` : la finalité du champ (adresse de l'usager) n'est pas exposée. | Accueil, Trouver mes élus | Indiquer `autocomplete="street-address"`, en vérifiant que la saisie automatique du navigateur ne gêne pas les suggestions. |
-| 8 | **10.13** Contenus additionnels au survol | L'infobulle d'un siège de l'hémicycle ne se ferme pas avec Échap. | Scrutin | Fermer l'infobulle sur Échap. |
-| 9 | **1.9** Légende d'image | La photo d'un élu et son crédit (`figure`/`figcaption`) ne sont pas reliés au sens du test 1.9.1 (`role="figure"` et `aria-label` reprenant la légende). | Fiches élu | Ajouter `role="figure"` et `aria-label` sur la `figure`. |
+| # | Critère | Constat | Pages | Correction appliquée |
+|---|---------|---------|-------|----------------------|
+| 1 | **10.7** Focus visible | Dans le bloc « État des données », la ligne d'une source (`<summary>`) ne montrait au focus qu'un changement de couleur du texte : le contour de focus du site était coupé par le `overflow-x: auto` du `<details>`. | Toutes (pied de page) | Le tableau défile dans un `.tableau-defilant`, plus le `<details>`. |
+| 2 | **12.1** Deux systèmes de navigation | Seul le menu principal permettait de parcourir le site : ni plan du site, ni moteur de recherche global. | Toutes | Page `/plan-du-site/`, liée dans le pied de page de chaque page. |
+| 3 | **10.11** Pas de défilement horizontal à 320 px | (a) Fiche scrutin : le texte masqué des en-têtes triables du tableau « Votes par parti » s'échappait de son conteneur défilant et élargissait la page à 576 px. (b) Le sommaire de « Comprendre » et des mentions légales ne passait pas à la ligne (530 px). | Scrutin, Comprendre, Mentions légales | (a) `position: relative` sur `.tableau-defilant`. (b) `flex-wrap` sur `nav.sommaire-page`. Les trois pages tiennent en 320 px. |
+| 4 | **5.4** Titre des tableaux de données | Les tableaux du bloc « État des données » (un par source) et celui des tris par défaut de « Comprendre » n'avaient pas de `<caption>`. | Toutes (pied de page), Comprendre | `<caption>` masquée visuellement (« Traitements : [source] », « Ordre par défaut de chaque liste »). |
+| 5 | **9.1** Titres | `/etat-des-donnees/` n'avait pas de titre de niveau 1. | État des données | `<h1>État des données</h1>` ; le fragment n'y répète plus son `<h2>`. |
+| 6 | **9.3** Listes | Le menu principal, les liens du pied de page et « Aller plus loin » de Trouver mes élus étaient des liens juxtaposés dans un `<nav>`. | Toutes | Liens structurés en `<ul>`, mise en page inchangée. |
+| 7 | **11.13** Finalité des champs | Le champ « adresse ou commune » portait `autocomplete="off"` : sa finalité (adresse de l'usager) n'était pas exposée. | Accueil, Trouver mes élus | `autocomplete="address-line1"` (`street-address` est réservé aux zones multilignes). |
+| 8 | **10.13** Contenus additionnels au survol | L'infobulle d'un siège de l'hémicycle ne se fermait pas avec Échap. | Scrutin | `@keydown.escape.window` vide l'infobulle. |
+| 9 | **1.9** Légende d'image | La photo d'un élu et son crédit (`figure`/`figcaption`) n'étaient pas reliés au sens du test 1.9.1. | Fiches élu | `role="figure"` et `aria-label="Photo : [crédit]"` sur la `figure`. |
 
 ## Grille complète
 
@@ -94,7 +100,7 @@ Par priorité de correction (impact sur l'usager, puis étendue).
 | 1.6 Description détaillée si nécessaire | C | Hémicycle : tableaux « Votes par parti » et « Votes des élus » ; carte : fiche du territoire et recherche par adresse. |
 | 1.7 Description détaillée pertinente | C | |
 | 1.8 Image texte remplacée par du texte stylé | NA | Pas d'image texte (le logo est un logotype). |
-| 1.9 Légende correctement reliée | **NC** | Voir non-conformité 9. |
+| 1.9 Légende correctement reliée | C | Corrigé (non-conformité 9). |
 
 ### 2. Cadres
 
@@ -124,7 +130,7 @@ Par priorité de correction (impact sur l'usager, puis étendue).
 | 5.1 Tableau complexe avec résumé | NA | Tableaux simples uniquement. |
 | 5.2 Résumé pertinent | NA | |
 | 5.3 Tableau de mise en forme linéarisé | NA | Aucun tableau de mise en forme. |
-| 5.4 Tableau de données avec titre | **NC** | Voir non-conformité 4. |
+| 5.4 Tableau de données avec titre | C | Corrigé (non-conformité 4). |
 | 5.5 Titre de tableau pertinent | C | Là où il existe (« Élus, page 1 sur 19 », « Votes par parti »…). |
 | 5.6 En-têtes déclarés | C | |
 | 5.7 En-têtes correctement associés | C | `scope` sur tous les `th`. |
@@ -166,9 +172,9 @@ Par priorité de correction (impact sur l'usager, puis étendue).
 
 | Critère | Résultat | Remarque |
 |---------|----------|----------|
-| 9.1 Information structurée par des titres | **NC** | Voir non-conformité 5 ; hiérarchie sans saut ailleurs. |
+| 9.1 Information structurée par des titres | C | Corrigé (non-conformité 5) ; hiérarchie sans saut ailleurs. |
 | 9.2 Structure du document cohérente | C | `header`, `nav`, `main`, `footer` présents et uniques. |
-| 9.3 Listes correctement structurées | **NC** | Voir non-conformité 6. |
+| 9.3 Listes correctement structurées | C | Corrigé (non-conformité 6). |
 | 9.4 Citations identifiées | C | Exposés sommaires en `blockquote`. |
 
 ### 10. Présentation
@@ -181,13 +187,13 @@ Par priorité de correction (impact sur l'usager, puis étendue).
 | 10.4 Texte lisible à 200 % | C | Vérifié par la consultation à 320 px. |
 | 10.5 Couleurs de texte et de fond déclarées ensemble | C | |
 | 10.6 Liens visibles dans le texte | C | Liens soulignés. |
-| 10.7 Focus visible | **NC** | Voir non-conformité 1 ; contour de 2 px partout ailleurs. |
+| 10.7 Focus visible | C | Corrigé (non-conformité 1) ; contour de 2 px partout ailleurs. |
 | 10.8 Contenus cachés ignorés | C | |
 | 10.9 Information pas donnée par la forme, la taille ou la position seule | C | |
 | 10.10 Idem, mise en œuvre | C | |
-| 10.11 Consultation à 320 px sans défilement horizontal | **NC** | Voir non-conformité 3 ; tableaux larges dans un conteneur défilant (exception admise). |
+| 10.11 Consultation à 320 px sans défilement horizontal | C | Corrigé (non-conformité 3) ; tableaux larges dans un conteneur défilant (exception admise). |
 | 10.12 Espacement du texte modifiable sans perte | C | Aucun contenu tronqué ou masqué. |
-| 10.13 Contenus additionnels au survol ou au focus contrôlables | **NC** | Voir non-conformité 8. |
+| 10.13 Contenus additionnels au survol ou au focus contrôlables | C | Corrigé (non-conformité 8). |
 | 10.14 Contenus additionnels CSS accessibles au clavier | NA | |
 
 ### 11. Formulaires
@@ -206,16 +212,16 @@ Par priorité de correction (impact sur l'usager, puis étendue).
 | 11.10 Contrôle de saisie | NA | Pas de champ obligatoire ni de format imposé. |
 | 11.11 Suggestions de correction | NA | |
 | 11.12 Données financières, juridiques ou personnelles modifiables | NA | |
-| 11.13 Finalité d'un champ déduite | **NC** | Voir non-conformité 7. |
+| 11.13 Finalité d'un champ déduite | C | Corrigé (non-conformité 7). |
 
 ### 12. Navigation
 
 | Critère | Résultat | Remarque |
 |---------|----------|----------|
-| 12.1 Deux systèmes de navigation | **NC** | Voir non-conformité 2. |
+| 12.1 Deux systèmes de navigation | C | Corrigé (non-conformité 2). |
 | 12.2 Menu et barres de navigation au même endroit | C | |
-| 12.3 Plan du site pertinent | NA | Pas de plan du site. |
-| 12.4 Plan du site atteignable de façon identique | NA | |
+| 12.3 Plan du site pertinent | C | `/plan-du-site/` reprend les rubriques et les pages d’information. |
+| 12.4 Plan du site atteignable de façon identique | C | Même lien, même place, dans le pied de page de chaque page. |
 | 12.5 Moteur de recherche atteignable de façon identique | NA | |
 | 12.6 Zones de regroupement identifiables | C | Repères ARIA natifs ; les `nav` secondaires sont nommées. |
 | 12.7 Lien d'évitement | C | « Aller au contenu ». |

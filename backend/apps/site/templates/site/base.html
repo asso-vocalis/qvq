@@ -48,13 +48,15 @@ Note : commentaire en `{% comment %}` et non `{# ... #}` parce que Django ne
         <p class="dateline">Transparence de la vie politique · Assemblée nationale, Sénat, Parlement européen &amp; élus locaux</p>
     </header>
     <nav class="rubriques">
-        <a href="{% url 'site:recherche-circonscription' %}">Trouver mes élus</a>
-        <a href="{% url 'site:loi-liste' %}">Lois</a>
-        <a href="{% url 'site:scrutin-liste' %}">Scrutins</a>
-        <a href="{% url 'site:elu-liste' %}">Élus</a>
-        <a href="{% url 'site:parti-liste' %}">Partis</a>
-        <a href="{% url 'site:comprendre' %}">Comprendre</a>
-        <a href="/api/docs/">API</a>
+        <ul>
+            <li><a href="{% url 'site:recherche-circonscription' %}">Trouver mes élus</a></li>
+            <li><a href="{% url 'site:loi-liste' %}">Lois</a></li>
+            <li><a href="{% url 'site:scrutin-liste' %}">Scrutins</a></li>
+            <li><a href="{% url 'site:elu-liste' %}">Élus</a></li>
+            <li><a href="{% url 'site:parti-liste' %}">Partis</a></li>
+            <li><a href="{% url 'site:comprendre' %}">Comprendre</a></li>
+            <li><a href="/api/docs/">API</a></li>
+        </ul>
     </nav>
 
     <main id="contenu" tabindex="-1">
@@ -82,11 +84,14 @@ Note : commentaire en `{% comment %}` et non `{# ... #}` parce que Django ne
             l'INSEE et de l'IGN.
         </small>
         <nav class="liens-pied" aria-label="Informations sur le site">
-            <a href="{% url 'site:comprendre' %}">Comprendre le site</a>
-            <a href="{% url 'site:mentions-legales' %}">Mentions légales</a>
-            <a href="{% url 'site:mentions-legales' %}#sources">Sources et licences</a>
-            <a href="{% url 'site:mentions-legales' %}#donnees-personnelles">Données personnelles</a>
-            <a href="{% url 'site:accessibilite' %}">Accessibilité : partiellement conforme</a>
+            <ul>
+                <li><a href="{% url 'site:comprendre' %}">Comprendre le site</a></li>
+                <li><a href="{% url 'site:plan-du-site' %}">Plan du site</a></li>
+                <li><a href="{% url 'site:mentions-legales' %}">Mentions légales</a></li>
+                <li><a href="{% url 'site:mentions-legales' %}#sources">Sources et licences</a></li>
+                <li><a href="{% url 'site:mentions-legales' %}#donnees-personnelles">Données personnelles</a></li>
+                <li><a href="{% url 'site:accessibilite' %}">Accessibilité : partiellement conforme</a></li>
+            </ul>
         </nav>
         {% comment %}
         Sélecteur de thème dans le pied de page (et pas dans le bandeau) : la
