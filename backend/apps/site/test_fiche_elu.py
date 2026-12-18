@@ -766,7 +766,10 @@ class AgeEtCreditTests(SimpleTestCase):
             credit_photo("https://www.assemblee-nationale.fr/dyn/static/tribun/17/photos/carre/1.jpg"),
             "Assemblée nationale",
         )
-        self.assertEqual(credit_photo("https://www.europarl.europa.eu/mepphoto/1.jpg"), "Parlement européen")
+        self.assertEqual(
+            credit_photo("https://www.europarl.europa.eu/mepphoto/1.jpg"),
+            "© Union européenne – Source : Parlement européen",
+        )
         self.assertEqual(credit_photo(""), "")
 
 
@@ -829,7 +832,10 @@ class BiographieEtPhotoFicheEluTests(TestCase):
         )
         reponse = self.client.get(self.url)
         self.assertContains(reponse, f'<img src="{self.url_photo}"')
-        self.assertContains(reponse, "Photo : Assemblée nationale")
+        # Crédit lié au fichier d'origine (exigence de la source).
+        self.assertContains(
+            reponse, f'Photo : <a href="{self.elu.url_photo_source}" rel="noopener">Assemblée nationale</a>'
+        )
 
     def test_photo_servie_avec_etag(self):
         PhotoElu.objects.create(

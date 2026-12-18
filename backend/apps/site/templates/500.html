@@ -1,0 +1,33 @@
+{% load static %}<!DOCTYPE html>
+{% comment %}
+Page d'erreur serveur de Django (DEBUG=False). Volontairement autonome,
+sans base.html : rendue sans contexte ni requête, elle doit s'afficher même
+quand l'erreur vient de ce dont base.html dépend (base de données, gabarit).
+Seuls les fichiers statiques sont chargés.
+{% endcomment %}
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Erreur du serveur — Qui Vote Quoi</title>
+    <link rel="stylesheet" href="{% static 'site/css/pico.classless.min.css' %}">
+    <link rel="stylesheet" href="{% static 'site/css/custom.css' %}">
+    <link rel="icon" type="image/svg+xml" href="{% static 'site/img/logo.svg' %}">
+</head>
+<body>
+    <header class="masthead">
+        <a class="marque" href="/">
+            <img src="{% static 'site/img/logo.svg' %}" alt="" width="26" height="26">
+            <span class="nom">Qui Vote Quoi</span>
+        </a>
+    </header>
+    <main id="contenu">
+        <h1>Erreur du serveur</h1>
+        <p>
+            Le site a rencontré une erreur et n'a pas pu afficher cette page.
+            Elle est sans doute passagère : réessayez dans quelques instants.
+        </p>
+        <p><a href="/">Revenir à l'accueil</a></p>
+    </main>
+</body>
+</html>

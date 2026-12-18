@@ -1,0 +1,21 @@
+{% extends "site/base.html" %}
+{% comment %}
+Page « introuvable » de Django (DEBUG=False), avec le menu du site : un lien
+cassé ou une fiche disparue d'une source ramène vers les listes plutôt que
+vers une page vide.
+{% endcomment %}
+
+{% block title %}Page introuvable{% endblock %}
+
+{% block content %}
+<h1>Page introuvable</h1>
+<p>
+    Cette page n'existe pas ou plus. Une fiche peut disparaître quand la
+    source officielle retire ou renomme une donnée.
+</p>
+<ul>
+    <li><a href="{% url 'site:recherche-circonscription' %}">Trouver mes élus</a> à partir d'une adresse</li>
+    <li>Parcourir les <a href="{% url 'site:loi-liste' %}">lois</a>, les <a href="{% url 'site:scrutin-liste' %}">scrutins</a>, les <a href="{% url 'site:elu-liste' %}">élus</a> ou les <a href="{% url 'site:parti-liste' %}">partis</a></li>
+    <li>Revenir à l'<a href="{% url 'site:accueil' %}">accueil</a></li>
+</ul>
+{% endblock %}

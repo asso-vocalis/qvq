@@ -107,6 +107,26 @@ et nécessaires au rapprochement avec le RNE ; conservés. Collaborateurs :
 déjà traités avec la prudence voulue (`collaborateurs_elu` : chargement à la
 demande, `X-Robots-Tag: noindex`, aucun sérialiseur d'API).
 
+## Photos officielles des élus : droits de réutilisation
+
+Vérifié le 2026-12-18 sur les mentions légales de chaque institution. Ces
+photos ne relèvent pas de la Licence Ouverte des données.
+
+- **Parlement européen** (avis juridique, `europarl.europa.eu/legal-notice/fr/`) :
+  réutilisation autorisée, même commerciale, sous trois conditions : intégrité
+  de l'élément, mention « © Union européenne, [année] - Source : Parlement
+  européen », et lien vers la page ou le fichier source. **Conforme** : la
+  légende de la fiche élu porte cette mention (sans année, la source n'en
+  donnant pas) et renvoie au fichier d'origine ; la copie n'est ni recadrée
+  ni retouchée.
+- **Assemblée nationale** (`assemblee-nationale.fr/dyn/info-site`, section
+  « Multimédia ») : les photographies « ne peuvent être reproduits sans accord
+  préalable », et jamais à des fins commerciales ou publicitaires. La page
+  « Photos libres de droit » (`/presse/photos.asp`) ne couvre que les vues des
+  bâtiments qu'elle liste, pas les portraits des députés. **Non conforme en
+  l'état** : demander l'accord à `communication@assemblee-nationale.fr` avant
+  l'ouverture, ou ne pas afficher ces portraits d'ici là.
+
 ## Recommandations restantes
 
 - **R1 — Renseigner les `MENTIONS_*`** avant l'ouverture publique (bloquant
