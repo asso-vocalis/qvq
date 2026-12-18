@@ -296,6 +296,11 @@ accord avec le groupe, mesures phares, couleur de la carte) et règles de
 neutralité. Ce texte décrit le code : changer un tri par défaut ou un calcul
 impose de le mettre à jour dans la même merge request.
 
+La déclaration d'accessibilité est publiée sur `/accessibilite/`
+(`site/accessibilite.html`) et annoncée par la mention « Accessibilité : … »
+du pied de page. Elle résume la grille RGAA 4.1.2 de `docs/audit-rgaa.md` :
+corriger une non-conformité met à jour les trois ensemble.
+
 ### Image immuable : le site sert l'image, pas le code de l'hôte
 
 `web`, `worker` et `beat` servent l'image construite depuis `backend/` (même

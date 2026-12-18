@@ -22,6 +22,14 @@ urlpatterns = [
         TemplateView.as_view(template_name="site/comprendre.html"),
         name="comprendre",
     ),
+    path(
+        "accessibilite/",
+        TemplateView.as_view(
+            template_name="site/accessibilite.html",
+            extra_context={"editeur": settings.MENTIONS_LEGALES},
+        ),
+        name="accessibilite",
+    ),
     path("elus/", views.EluListView.as_view(), name="elu-liste"),
     path("elus/<slug:slug>/", views.EluDetailView.as_view(), name="elu-detail"),
     path("elus/<slug:slug>/collaborateurs/", views.collaborateurs_elu, name="elu-collaborateurs"),

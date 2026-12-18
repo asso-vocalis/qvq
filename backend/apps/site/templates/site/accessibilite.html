@@ -1,0 +1,134 @@
+{% extends "site/base.html" %}
+
+{% block title %}Accessibilité{% endblock %}
+{% block meta_description %}Déclaration d'accessibilité de Qui Vote Quoi : état de conformité au RGAA 4.1.2, contenus non accessibles, contact et voies de recours.{% endblock %}
+
+{% block content %}
+{% comment %}
+Déclaration d'accessibilité au format du modèle officiel du RGAA. Elle résume
+la grille de docs/audit-rgaa.md : toute correction ou nouvel audit met à jour
+les deux ensemble, ainsi que la mention « Accessibilité : … » du pied de page
+(base.html).
+{% endcomment %}
+<h1>Déclaration d'accessibilité</h1>
+<p>
+    L'association {{ editeur.association }} s'engage à rendre Qui Vote Quoi
+    accessible à toutes et à tous. Elle n'est pas soumise à l'obligation
+    d'accessibilité de l'article 47 de la loi n° 2005-102 du 11 février 2005,
+    mais applique volontairement le référentiel général d'amélioration de
+    l'accessibilité (RGAA) qui en découle.
+</p>
+<p>Cette déclaration d'accessibilité s'applique au site Qui Vote Quoi, hors interface d'administration.</p>
+
+<section aria-labelledby="etat">
+    <h2 id="etat">État de conformité</h2>
+    <p>
+        Qui Vote Quoi est <strong>partiellement conforme</strong> avec le RGAA
+        version 4.1.2, en raison des non-conformités énumérées ci-dessous.
+    </p>
+</section>
+
+<section aria-labelledby="resultats">
+    <h2 id="resultats">Résultats des tests</h2>
+    <p>
+        L'auto-évaluation réalisée par l'équipe du projet le 18 décembre 2026
+        révèle que <strong>86 % des critères du RGAA 4.1.2 sont respectés</strong>
+        (57 critères conformes sur 66 critères applicables et testés ; 39 critères
+        ne s'appliquent pas au site).
+    </p>
+    <p>
+        Un critère n'a pas pu être évalué : la validité du code HTML
+        (critère 8.2). La restitution par les lecteurs d'écran a été déduite du
+        code, sans test avec un lecteur d'écran.
+    </p>
+</section>
+
+<section aria-labelledby="non-accessibles">
+    <h2 id="non-accessibles">Contenus non accessibles</h2>
+    <h3>Non-conformités</h3>
+    <ul>
+        <li>Dans le bloc « État des données » de chaque page, le focus clavier sur le nom d'une source n'est signalé que par un changement de couleur (critère 10.7).</li>
+        <li>Le site n'offre qu'un seul système de navigation, le menu principal : ni plan du site, ni moteur de recherche global (critère 12.1).</li>
+        <li>Sur un écran de 320 pixels de large, la page d'un scrutin et les sommaires des pages « Comprendre le site » et « Mentions légales » demandent un défilement horizontal (critère 10.11).</li>
+        <li>Les tableaux du bloc « État des données » et le tableau des tris par défaut de la page « Comprendre le site » n'ont pas de titre (critère 5.4).</li>
+        <li>La page « État des données » n'a pas de titre de premier niveau (critère 9.1).</li>
+        <li>Le menu principal et les liens du pied de page ne sont pas structurés en liste (critère 9.3).</li>
+        <li>Le champ « adresse ou commune » ne déclare pas sa finalité, ce qui empêche son remplissage automatique (critère 11.13).</li>
+        <li>L'infobulle qui apparaît au survol d'un siège de l'hémicycle ne se ferme pas avec la touche Échap (critère 10.13).</li>
+        <li>La photo d'un élu n'est pas reliée à sa légende de crédit pour les technologies d'assistance (critère 1.9).</li>
+    </ul>
+    <h3>Dérogations pour charge disproportionnée</h3>
+    <p>Aucune.</p>
+    <h3>Contenus non soumis à l'obligation d'accessibilité</h3>
+    <p>
+        La documentation interactive de l'API (<a href="{% url 'swagger-ui' %}">Swagger</a>
+        et <a href="{% url 'redoc' %}">Redoc</a>) est produite par des outils
+        tiers et n'a pas été évaluée. Les données qu'elle décrit restent
+        consultables sur les pages du site.
+    </p>
+</section>
+
+<section aria-labelledby="etablissement">
+    <h2 id="etablissement">Établissement de cette déclaration</h2>
+    <p>Cette déclaration a été établie le 18 décembre 2026.</p>
+    <h3>Technologies utilisées pour la réalisation du site</h3>
+    <ul>
+        <li>HTML5</li>
+        <li>CSS</li>
+        <li>JavaScript</li>
+        <li>WAI-ARIA</li>
+        <li>SVG</li>
+    </ul>
+    <h3>Environnement de test</h3>
+    <ul>
+        <li>Navigateur Chromium sous Windows 11, en thème clair et en thème sombre</li>
+        <li>Navigation au clavier</li>
+        <li>Aucun lecteur d'écran</li>
+    </ul>
+    <h3>Outils pour évaluer l'accessibilité</h3>
+    <ul>
+        <li>Inspecteur du navigateur</li>
+        <li>Scripts de contrôle exécutés dans les pages : titres, étiquettes, intitulés de liens et de boutons, tableaux, contrastes du texte, consultation à 320 pixels et espacement du texte</li>
+    </ul>
+    <h3>Pages du site ayant fait l'objet de la vérification de conformité</h3>
+    <ul>
+        <li><a href="{% url 'site:accueil' %}">Accueil</a></li>
+        <li><a href="{% url 'site:recherche-circonscription' %}">Trouver mes élus</a></li>
+        <li><a href="{% url 'site:elu-liste' %}">Liste des élus</a>, une fiche de député et une fiche d'élu local</li>
+        <li><a href="{% url 'site:loi-liste' %}">Liste des lois</a> et deux fiches de loi</li>
+        <li><a href="{% url 'site:scrutin-liste' %}">Liste des scrutins</a> et une fiche de scrutin</li>
+        <li><a href="{% url 'site:parti-liste' %}">Liste des partis</a> et une fiche de parti</li>
+        <li><a href="{% url 'site:comprendre' %}">Comprendre le site</a></li>
+        <li><a href="{% url 'site:mentions-legales' %}">Mentions légales</a></li>
+        <li><a href="{% url 'site:etat-donnees' %}">État des données</a></li>
+        <li>Page d'erreur « Page introuvable »</li>
+    </ul>
+</section>
+
+<section aria-labelledby="contact">
+    <h2 id="contact">Retour d'information et contact</h2>
+    <p>
+        Si vous n'arrivez pas à accéder à un contenu ou à un service, vous pouvez
+        contacter l'association pour être orienté vers une alternative accessible
+        ou obtenir le contenu sous une autre forme :
+        {% if editeur.contact %}<a href="mailto:{{ editeur.contact }}">{{ editeur.contact }}</a>{% else %}adresse à compléter{% endif %}.
+    </p>
+</section>
+
+<section aria-labelledby="recours">
+    <h2 id="recours">Voies de recours</h2>
+    <p>
+        Si vous constatez un défaut d'accessibilité vous empêchant d'accéder à un
+        contenu ou à une fonctionnalité du site, que vous nous le signalez et que
+        vous ne parvenez pas à obtenir une réponse de notre part, vous êtes en
+        droit de faire parvenir vos doléances ou une demande de saisine au
+        Défenseur des droits. Plusieurs moyens sont à votre disposition :
+    </p>
+    <ul>
+        <li>écrire un message au Défenseur des droits par son <a href="https://formulaire.defenseurdesdroits.fr/" rel="noopener">formulaire en ligne<span aria-hidden="true"> ↗</span><span class="visuellement-masque"> (site du Défenseur des droits)</span></a> ;</li>
+        <li>contacter le <a href="https://www.defenseurdesdroits.fr/carte-des-delegues" rel="noopener">délégué du Défenseur des droits dans votre région<span aria-hidden="true"> ↗</span><span class="visuellement-masque"> (site du Défenseur des droits)</span></a> ;</li>
+        <li>appeler le 09 69 39 00 00 ;</li>
+        <li>envoyer un courrier par la poste (gratuit, ne pas mettre de timbre) : Défenseur des droits, Libre réponse 71120, 75342 Paris CEDEX 07.</li>
+    </ul>
+</section>
+{% endblock %}
