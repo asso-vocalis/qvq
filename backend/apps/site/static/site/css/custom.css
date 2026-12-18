@@ -833,6 +833,18 @@ button:is(:hover, :active, :focus),
     margin: 0;
 }
 
+/* Le champ d'adresse est un `type="text"` (une `combobox` n'est pas permise
+ * sur `type="search"`, RGAA 8.2) : il reprend l'aspect des champs de
+ * recherche de Pico. */
+#adresse-recherche {
+    --pico-border-radius: 5rem;
+    padding-inline-start: calc(var(--pico-form-element-spacing-horizontal) + 1.75rem);
+    background-image: var(--pico-icon-search);
+    background-position: center left calc(var(--pico-form-element-spacing-horizontal) + 0.125rem);
+    background-size: 1rem auto;
+    background-repeat: no-repeat;
+}
+
 .recherche-ligne button {
     flex: 0 0 auto;
     width: auto;

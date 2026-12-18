@@ -24,8 +24,7 @@ les deux ensemble, ainsi que la mention « Accessibilité : … » du pied de pa
     <h2 id="etat">État de conformité</h2>
     <p>
         Qui Vote Quoi est <strong>partiellement conforme</strong> avec le RGAA
-        version 4.1.2 : tous les critères testés sont respectés, mais la
-        validité du code HTML (critère 8.2) reste à vérifier.
+        version 4.1.2, en raison de la non-conformité énumérée ci-dessous.
     </p>
 </section>
 
@@ -33,21 +32,27 @@ les deux ensemble, ainsi que la mention « Accessibilité : … » du pied de pa
     <h2 id="resultats">Résultats des tests</h2>
     <p>
         L'auto-évaluation réalisée par l'équipe du projet le 18 décembre 2026
-        révèle que <strong>100 % des critères testés du RGAA 4.1.2 sont respectés</strong>
-        (68 critères conformes ; 37 critères ne s'appliquent pas au site). Les
-        9 non-conformités relevées par l'audit ont été corrigées le même jour.
+        révèle que <strong>98,5 % des critères du RGAA 4.1.2 sont respectés</strong>
+        (67 critères conformes sur 68 critères applicables ; 38 critères ne
+        s'appliquent pas au site).
     </p>
     <p>
-        Un critère n'a pas pu être évalué : la validité du code HTML
-        (critère 8.2). La restitution par les lecteurs d'écran a été déduite du
-        code, sans test avec un lecteur d'écran.
+        La restitution par les lecteurs d'écran a été déduite du code, sans test
+        avec un lecteur d'écran.
     </p>
 </section>
 
 <section aria-labelledby="non-accessibles">
     <h2 id="non-accessibles">Contenus non accessibles</h2>
     <h3>Non-conformités</h3>
-    <p>Aucune non-conformité connue à ce jour.</p>
+    <ul>
+        <li>
+            Le code HTML des pages contient des attributs non standard, propres
+            aux bibliothèques htmx et Alpine.js qui animent les filtres, la
+            pagination et les éléments dépliables (critère 8.2). Ils ne gênent
+            pas la restitution par les technologies d'assistance.
+        </li>
+    </ul>
     <h3>Dérogations pour charge disproportionnée</h3>
     <p>Aucune.</p>
     <h3>Contenus non soumis à l'obligation d'accessibilité</h3>
@@ -79,6 +84,7 @@ les deux ensemble, ainsi que la mention « Accessibilité : … » du pied de pa
     <h3>Outils pour évaluer l'accessibilité</h3>
     <ul>
         <li>Inspecteur du navigateur</li>
+        <li>Validateur HTML du W3C (Nu Html Checker)</li>
         <li>Scripts de contrôle exécutés dans les pages : titres, étiquettes, intitulés de liens et de boutons, tableaux, contrastes du texte, consultation à 320 pixels et espacement du texte</li>
     </ul>
     <h3>Pages du site ayant fait l'objet de la vérification de conformité</h3>

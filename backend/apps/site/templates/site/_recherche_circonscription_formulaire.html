@@ -56,13 +56,13 @@ annoncée aux lecteurs d'écran, elle était muette.
     (« Où suis-je ? ») reste sur la ligne suivante.
     {% endcomment %}
     <div class="recherche-ligne">
-        <input type="search" id="adresse-recherche" name="q"
+        <input type="text" id="adresse-recherche" name="q"
                role="combobox"
                aria-expanded="false"
                aria-controls="suggestions"
                aria-autocomplete="list"
                placeholder="ex : Montpellier, 34000, Hérault, Grand Est…"
-               autocomplete="address-line1" enterkeyhint="search"
+               autocomplete="off" enterkeyhint="search"
                spellcheck="false">
         <button type="submit">Rechercher</button>
     </div>

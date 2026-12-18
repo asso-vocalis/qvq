@@ -3,6 +3,9 @@
 {% block title %}{{ loi.titre }}{% endblock %}
 {% block meta_description %}{{ loi.titre }} — parcours du texte (commissions, séances, navette), mesures phares et détail de tous les scrutins qui s'y rapportent, vote par vote.{% endblock %}
 
+{# Sans JavaScript, tous les panneaux de la frise (_frise_loi.html) restent lisibles ; un <style> n'est valide que dans le <head>. #}
+{% block extra_css %}<noscript><style>.frise-panneau[hidden] { display: block; }</style></noscript>{% endblock %}
+
 {% block content %}
 <hgroup class="fiche-entete">
     <h1>{{ loi.titre }}</h1>

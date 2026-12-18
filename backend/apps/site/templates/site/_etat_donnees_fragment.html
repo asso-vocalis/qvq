@@ -7,7 +7,7 @@ ouvertes d'office, pour que l'erreur se voie sans cliquer.
 {% if not page_complete %}<h2 class="etat-donnees-titre">État des données</h2>{% endif %}
 {% if sources %}
 <p class="etat-donnees-resume">
-    {% if derniere_maj %}Dernière mise à jour le <time datetime="{{ derniere_maj|date:'c' }}">{{ derniere_maj|date:"j F Y à H:i" }}</time>.{% endif %}
+    {% if derniere_maj %}Dernière mise à jour le <time datetime="{{ derniere_maj|date:'Y-m-d\TH:i:sO' }}">{{ derniere_maj|date:"j F Y à H:i" }}</time>.{% endif %}
     {% if nb_echecs %}
     <strong>{{ nb_echecs }} traitement{{ nb_echecs|pluralize }} en échec</strong> à {{ nb_echecs|pluralize:"son,leur" }} dernière exécution : les données concernées peuvent être en retard sur leur source.
     {% else %}
@@ -20,7 +20,7 @@ ouvertes d'office, pour que l'erreur se voie sans cliquer.
         <summary>
             <span class="etat-source-nom">{{ source.nom }}</span>
             {% if source.etat == "ok" %}{% include "site/_badge_etat_import.html" with etat="ok" libelle="À jour" %}{% elif source.etat == "echec" %}{% include "site/_badge_etat_import.html" with etat="echec" libelle="Erreur" %}{% elif source.etat == "en_cours" %}{% include "site/_badge_etat_import.html" with etat="en_cours" libelle="En cours" %}{% else %}{% include "site/_badge_etat_import.html" with etat="jamais" libelle="Incomplet" %}{% endif %}
-            <span class="etat-source-date">{% if source.derniere_maj %}mise à jour le <time datetime="{{ source.derniere_maj|date:'c' }}">{{ source.derniere_maj|date:"j b Y à H:i" }}</time>{% else %}jamais mise à jour{% endif %}</span>
+            <span class="etat-source-date">{% if source.derniere_maj %}mise à jour le <time datetime="{{ source.derniere_maj|date:'Y-m-d\TH:i:sO' }}">{{ source.derniere_maj|date:"j b Y à H:i" }}</time>{% else %}jamais mise à jour{% endif %}</span>
         </summary>
         <div class="tableau-defilant">
         <table>
@@ -33,7 +33,7 @@ ouvertes d'office, pour que l'erreur se voie sans cliquer.
                 <tr>
                     <td>{{ tache.nom }}</td>
                     <td>{% include "site/_badge_etat_import.html" with etat=tache.etat libelle=tache.libelle %}</td>
-                    <td>{% if tache.date %}<time datetime="{{ tache.date|date:'c' }}">{{ tache.date|date:"j b Y à H:i" }}</time>{% else %}—{% endif %}</td>
+                    <td>{% if tache.date %}<time datetime="{{ tache.date|date:'Y-m-d\TH:i:sO' }}">{{ tache.date|date:"j b Y à H:i" }}</time>{% else %}—{% endif %}</td>
                 </tr>
                 {% endfor %}
             </tbody>

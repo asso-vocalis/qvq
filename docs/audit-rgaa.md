@@ -13,11 +13,11 @@ déclaration : à mettre à jour avec cette grille après chaque correction ou
 - **Date de l'audit** : 18 décembre 2026, branche `feature/CNIL`.
 - **Résultat initial** : 57 critères conformes, 9 non conformes, 39 non
   applicables, 1 non testé (8.2), soit 86 %.
-- **Après corrections** (même jour, contrôles refaits sur les pages
-  concernées) : 68 critères conformes, aucun non conforme, 37 non applicables
-  (le plan du site rend 12.3 et 12.4 applicables), 1 non testé (8.2).
-  **Taux : 100 % des critères testés.** Le site reste déclaré
-  **partiellement conforme** tant que le critère 8.2 n'est pas vérifié.
+- **Après corrections et validation W3C** (même jour, contrôles refaits sur
+  les pages concernées) : 67 critères conformes, 1 non conforme (8.2,
+  attributs htmx et Alpine.js), 38 non applicables (le plan du site rend
+  12.3 et 12.4 applicables ; 11.13 reclassé non applicable).
+  **Taux de conformité : 98,5 %** (67 / 68). Site **partiellement conforme**.
 
 ## Méthode et limites
 
@@ -34,11 +34,12 @@ déclaration : à mettre à jour avec cette grille après chaque correction ou
 - **Contrôles manuels** : parcours au clavier (ordre, visibilité du focus),
   relecture des gabarits et du JavaScript (carte, échiquier, hémicycle,
   fragments htmx, messages de statut).
+- **Validation du code** : validateur Nu Html Checker du W3C (`vnu.jar`,
+  version 26.12.17), sur le HTML servi des pages de l'échantillon, y compris
+  les pages d'erreur 404 et 500 rendues avec `DEBUG` désactivé.
 - **Non réalisé** :
   - pas de passage au **lecteur d'écran** (NVDA, VoiceOver) : la restitution
     vocale est déduite du code, pas écoutée ;
-  - pas de **validation W3C** du code (critère 8.2 non testé : le validateur
-    n'est pas installé) ;
   - aucun outil automatique tiers (axe, Wave…).
 
 Un audit par un organisme indépendant, avec lecteurs d'écran, reste
@@ -69,7 +70,7 @@ nécessaire pour une déclaration de conformité opposable.
 Le pied de page (bloc « État des données », liens, sélecteur de thème) est
 présent sur toutes les pages : ses défauts comptent pour toutes.
 
-## Non-conformités relevées, toutes corrigées
+## Non-conformités de l’audit initial : 8 corrigées, 1 retirée
 
 Par priorité (impact sur l'usager, puis étendue), avec la correction
 appliquée.
@@ -82,9 +83,30 @@ appliquée.
 | 4 | **5.4** Titre des tableaux de données | Les tableaux du bloc « État des données » (un par source) et celui des tris par défaut de « Comprendre » n'avaient pas de `<caption>`. | Toutes (pied de page), Comprendre | `<caption>` masquée visuellement (« Traitements : [source] », « Ordre par défaut de chaque liste »). |
 | 5 | **9.1** Titres | `/etat-des-donnees/` n'avait pas de titre de niveau 1. | État des données | `<h1>État des données</h1>` ; le fragment n'y répète plus son `<h2>`. |
 | 6 | **9.3** Listes | Le menu principal, les liens du pied de page et « Aller plus loin » de Trouver mes élus étaient des liens juxtaposés dans un `<nav>`. | Toutes | Liens structurés en `<ul>`, mise en page inchangée. |
-| 7 | **11.13** Finalité des champs | Le champ « adresse ou commune » portait `autocomplete="off"` : sa finalité (adresse de l'usager) n'était pas exposée. | Accueil, Trouver mes élus | `autocomplete="address-line1"` (`street-address` est réservé aux zones multilignes). |
+| 7 | ~~**11.13** Finalité des champs~~ | Constat retiré : le champ cherche n'importe quel territoire (« Commune, département, région, code postal ou adresse »), il ne recueille pas une donnée de l'usager. Le critère ne s'applique pas. | Accueil, Trouver mes élus | Aucune (`autocomplete="off"` conservé : la saisie automatique du navigateur masquerait les suggestions). |
 | 8 | **10.13** Contenus additionnels au survol | L'infobulle d'un siège de l'hémicycle ne se fermait pas avec Échap. | Scrutin | `@keydown.escape.window` vide l'infobulle. |
 | 9 | **1.9** Légende d'image | La photo d'un élu et son crédit (`figure`/`figcaption`) n'étaient pas reliés au sens du test 1.9.1. | Fiches élu | `role="figure"` et `aria-label="Photo : [crédit]"` sur la `figure`. |
+
+## Validation W3C (critère 8.2)
+
+Erreurs du validateur corrigées :
+
+- champ d'adresse : `role="combobox"` n'est pas permis sur un
+  `type="search"`, passé en `type="text"` (aspect de champ de recherche
+  conservé en CSS) ;
+- `<time>` sans attribut `datetime` (dernières lois de l'accueil) ;
+- `datetime` avec microsecondes dans le bloc « État des données » ;
+- `<style>` dans le `<body>` (repli sans JavaScript de la frise d'une loi),
+  déplacé dans le `<head>`.
+
+**Reste non conforme** : les attributs de htmx (`hx-get`, `hx-target`,
+`hx-swap`, `hx-boost`…) et d'Alpine.js (`x-data`, `x-show`, `@click`,
+`:aria-expanded`…) ne sont pas des attributs HTML : le validateur en relève
+plusieurs centaines sur l'échantillon, et aucune autre erreur. Ils n'altèrent
+pas la restitution par les technologies d'assistance, mais le critère est
+strict. Correction possible, vérifiée au validateur : préfixer ces attributs
+en `data-` (`data-hx-get`, que htmx lit nativement ; `data-x-on:click` avec
+`Alpine.prefix('data-x-')`).
 
 ## Grille complète
 
@@ -158,7 +180,7 @@ appliquée.
 | Critère | Résultat | Remarque |
 |---------|----------|----------|
 | 8.1 Type de document | C | |
-| 8.2 Code valide | **Non testé** | Pas de validateur W3C. Contrôles partiels sans défaut : identifiants uniques, pas d'élément interactif imbriqué, références ARIA valides. |
+| 8.2 Code valide | **NC** | Voir « Validation W3C » ci-dessous : seuls restent les attributs non standard de htmx et d'Alpine.js. |
 | 8.3 Langue par défaut | C | `lang="fr"`. |
 | 8.4 Langue pertinente | C | |
 | 8.5 Titre de page | C | |
@@ -212,7 +234,7 @@ appliquée.
 | 11.10 Contrôle de saisie | NA | Pas de champ obligatoire ni de format imposé. |
 | 11.11 Suggestions de correction | NA | |
 | 11.12 Données financières, juridiques ou personnelles modifiables | NA | |
-| 11.13 Finalité d'un champ déduite | C | Corrigé (non-conformité 7). |
+| 11.13 Finalité d'un champ déduite | NA | Aucun champ ne recueille une donnée de l'usager : le champ d'adresse cherche un territoire quelconque (voir non-conformité 7, retirée). |
 
 ### 12. Navigation
 

@@ -57,7 +57,7 @@
             <h2>Aussi en ce moment</h2>
             {% for loi in autres_lois %}
             <a class="fil-item" href="{% url 'site:loi-detail' loi.slug %}">
-                <time>{{ loi.date_derniere_activite }}</time>
+                <time datetime="{{ loi.date_derniere_activite|date:'Y-m-d' }}">{{ loi.date_derniere_activite }}</time>
                 <span>
                     {% include "site/_badge_chambre.html" with chambre=loi.chambre %}
                     <span class="titre-loi">{{ loi.titre }}</span>
