@@ -34,7 +34,7 @@ complètes générées côté serveur (templates Django classiques), plutôt qu'
   `EluListView`/`LoiListView.get_template_names` et les fragments
   `_elu_liste_fragment.html`/`_loi_liste_fragment.html`), vendored en un seul
   fichier JS, sans build ni dépendance npm. La pagination est un simple
-  `hx-boost` sur le `<nav class="pagination-liste">` : les liens gardent leur
+  `data-hx-boost` sur le `<nav class="pagination-liste">` : les liens gardent leur
   `href` complet (donc utilisables sans JavaScript) et la vue renvoie le même
   fragment que pour un filtre, grâce à la détection de `HX-Request`.
 - **Alpine.js vendored** (`static/site/js/alpine.min.js`) pour ce que htmx ne

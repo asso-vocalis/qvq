@@ -212,7 +212,7 @@ class ListeElusTests(TestCase):
     def test_requete_htmx_met_a_jour_titre_et_annonce(self):
         reponse = self.client.get("/elus/", {"q": "zola"}, HTTP_HX_REQUEST="true", HTTP_HX_TRIGGER="elu-filtres")
         self.assertContains(reponse, "<title>Élus — recherche « zola » — Qui Vote Quoi</title>")
-        self.assertContains(reponse, 'role="status" hx-swap-oob="true">1 élu</p>')
+        self.assertContains(reponse, 'role="status" data-hx-swap-oob="true">1 élu</p>')
         self.assertNotContains(reponse, "autofocus")
 
     def test_en_tetes_triables_et_taille_de_page_en_pied(self):

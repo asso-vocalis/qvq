@@ -8,7 +8,7 @@ de l'étape en cours est ouvert au chargement, rendu ainsi côté serveur pour
 ne pas faire sauter la page à l'initialisation d'Alpine.
 {% endcomment %}
 <section class="frise-loi" aria-labelledby="frise-loi-titre"
-         x-data="{ ouvert: {{ frise_ouvert }}, tout: false }">
+         data-x-data="{ ouvert: {{ frise_ouvert }}, tout: false }">
     <h2 id="frise-loi-titre">Parcours du texte</h2>
     <p class="meta frise-consigne">Chaque étape se déroule : dépôts, commissions, séances, votes et passages d'une chambre à l'autre.</p>
     {% if "de finances" in loi.nature %}
@@ -21,8 +21,8 @@ ne pas faire sauter la page à l'initialisation d'Alpine.
             <li class="frise-etape frise-{{ noeud.etat }}">
                 <button type="button" id="frise-bouton-{{ noeud.numero }}" aria-controls="frise-panneau-{{ noeud.numero }}"
                         aria-expanded="{% if noeud.ouvert %}true{% else %}false{% endif %}"
-                        :aria-expanded="(tout || ouvert === {{ noeud.numero }}).toString()"
-                        @click="tout = false; ouvert = ouvert === {{ noeud.numero }} ? 0 : {{ noeud.numero }}">
+                        data-x-bind:aria-expanded="(tout || ouvert === {{ noeud.numero }}).toString()"
+                        data-x-on:click="tout = false; ouvert = ouvert === {{ noeud.numero }} ? 0 : {{ noeud.numero }}">
                     <span class="frise-point" aria-hidden="true">{{ noeud.numero }}</span>
                     <span class="frise-titre">{{ noeud.titre|capfirst }}{% if noeud.chambre_courte %} <br>{{ noeud.chambre_courte }}{% endif %}</span>
                     <span class="frise-issue">
@@ -49,13 +49,13 @@ ne pas faire sauter la page à l'initialisation d'Alpine.
                 <span class="frise-legende-en_cours">en cours</span>
                 <span class="frise-legende-a_venir">à venir</span>
             </span>
-            <button type="button" class="frise-tout" @click="tout = !tout; ouvert = 0" x-text="tout ? 'Tout replier' : 'Tout dérouler ({{ nombre_etapes }} étape{{ nombre_etapes|pluralize }})'" x-cloak>Tout dérouler</button>
+            <button type="button" class="frise-tout" data-x-on:click="tout = !tout; ouvert = 0" data-x-text="tout ? 'Tout replier' : 'Tout dérouler ({{ nombre_etapes }} étape{{ nombre_etapes|pluralize }})'" data-x-cloak>Tout dérouler</button>
         </p>
     </div>
 
     {% for noeud in frise %}
     <section class="frise-panneau frise-{{ noeud.etat }}" id="frise-panneau-{{ noeud.numero }}" aria-labelledby="frise-panneau-titre-{{ noeud.numero }}"
-             {% if not noeud.ouvert %}hidden{% endif %} :hidden="!(tout || ouvert === {{ noeud.numero }})">
+             {% if not noeud.ouvert %}hidden{% endif %} data-x-bind:hidden="!(tout || ouvert === {{ noeud.numero }})">
         <header class="frise-panneau-entete">
             <div>
                 <h3 id="frise-panneau-titre-{{ noeud.numero }}">{{ noeud.numero }} · {{ noeud.titre|capfirst }}{% if noeud.chambre_courte %} — {% if noeud.code_chambre == "AN" %}Assemblée nationale{% else %}Sénat{% endif %}{% endif %}</h3>

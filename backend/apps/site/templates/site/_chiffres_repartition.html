@@ -3,10 +3,10 @@ Barre et légende de tous les votes filtrent les votes de l'onglet : la légende
 porte les vrais liens, la barre n'est qu'un raccourci à la souris (hors
 du parcours clavier et des lecteurs d'écran). Pas d'id sur ces liens :
 après le filtrage, le focus va au titre des votes (voir focus_section).
-Le bloc est remplacé avec les onglets (hx-select-oob), pour que la
+Le bloc est remplacé avec les onglets (data-hx-select-oob), pour que la
 position choisie y reste marquée.
 {% endcomment %}
-<div id="chiffres-repartition" hx-boost="true" hx-target="#fiche-elu-sections" hx-select="#fiche-elu-sections" hx-select-oob="#fiche-elu-annonce,#chiffres-repartition" hx-swap="outerHTML show:#fiche-elu-sections:top">
+<div id="chiffres-repartition" data-hx-boost="true" data-hx-target="#fiche-elu-sections" data-hx-select="#fiche-elu-sections" data-hx-select-oob="#fiche-elu-annonce,#chiffres-repartition" data-hx-swap="outerHTML show:#fiche-elu-sections:top">
     <div class="repartition-votes" aria-hidden="true">
         {% for part in repartition %}{% if part.nombre %}<a class="repartition-{{ part.cle }}" style="flex-grow: {{ part.nombre|unlocalize }}" href="{{ part.url }}" tabindex="-1" title="{{ part.libelle }} : {{ part.nombre }}"></a>{% endif %}{% endfor %}
     </div>

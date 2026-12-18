@@ -122,7 +122,7 @@ avant le détail des votes. Chaque fait n'apparaît que si la source le publie.
         Noms chargés à la demande, hors de la fiche indexée. Sans JavaScript,
         le lien ouvre leur page.
         {% endcomment %}
-        <p class="fiche-identite-collaborateurs"><a href="{% url 'site:elu-collaborateurs' elu.slug %}" rel="nofollow" hx-get="{% url 'site:elu-collaborateurs' elu.slug %}" hx-target="closest p" hx-swap="outerHTML">Voir {{ nombre_collaborateurs|pluralize:"le collaborateur,les collaborateurs" }} ({{ nombre_collaborateurs }})</a></p>
+        <p class="fiche-identite-collaborateurs"><a href="{% url 'site:elu-collaborateurs' elu.slug %}" rel="nofollow" data-hx-get="{% url 'site:elu-collaborateurs' elu.slug %}" data-hx-target="closest p" data-hx-swap="outerHTML">Voir {{ nombre_collaborateurs|pluralize:"le collaborateur,les collaborateurs" }} ({{ nombre_collaborateurs }})</a></p>
         {% endif %}
     </div>
 </section>
@@ -263,7 +263,7 @@ sans peser sur la lecture.
 {% comment %}
 Région d'annonce hors du bloc remplacé par htmx : une région live insérée
 avec le nouveau contenu n'est pas lue, il faut qu'elle existe déjà. Son texte
-(nombre de résultats, tri) arrive par `hx-select-oob` à chaque recherche ou
+(nombre de résultats, tri) arrive par `data-hx-select-oob` à chaque recherche ou
 tri.
 {% endcomment %}
 <p id="fiche-elu-annonce" class="visuellement-masque" role="status">{{ annonce }}</p>
@@ -272,10 +272,10 @@ tri.
 Onglets en liens : chaque section a sa propre URL (partageable, indexable,
 utilisable sans JavaScript). htmx ne fait que remplacer ce bloc au lieu de
 recharger la page ; pagination, tri et recherche en profitent aussi. Les liens
-vers une autre page (loi, scrutin, parti) sortent du boost (`hx-boost="false"`) :
+vers une autre page (loi, scrutin, parti) sortent du boost (`data-hx-boost="false"`) :
 boostés, ils chercheraient #fiche-elu-sections dans une page qui n'en a pas.
 {% endcomment %}
-<div id="fiche-elu-sections" hx-boost="true" hx-target="#fiche-elu-sections" hx-select="#fiche-elu-sections" hx-select-oob="#fiche-elu-annonce,#chiffres-repartition" hx-swap="outerHTML show:#fiche-elu-sections:top">
+<div id="fiche-elu-sections" data-hx-boost="true" data-hx-target="#fiche-elu-sections" data-hx-select="#fiche-elu-sections" data-hx-select-oob="#fiche-elu-annonce,#chiffres-repartition" data-hx-swap="outerHTML show:#fiche-elu-sections:top">
 <nav class="onglets" aria-label="Sections de la fiche">
     <ul>
         {% for onglet in onglets %}
@@ -316,7 +316,7 @@ boostés, ils chercheraient #fiche-elu-sections dans une page qui n'en a pas.
     {% if onglet_actif == "historique" %}
     <caption class="visuellement-masque">Partis et groupes de {{ elu.prenom }} {{ elu.nom }}</caption>
     <thead>{% include "site/_entetes_triables.html" %}</thead>
-    <tbody hx-boost="false">
+    <tbody data-hx-boost="false">
         {% for appartenance in lignes %}
         <tr>
             <th scope="row"><span class="pastille-parti" style="--parti-couleur: {{ appartenance.parti.couleur }}" aria-hidden="true"></span> <a href="{% url 'site:parti-detail' appartenance.parti.slug %}">{{ appartenance.parti.nom }}</a></th>
@@ -329,7 +329,7 @@ boostés, ils chercheraient #fiche-elu-sections dans une page qui n'en a pas.
     {% elif onglet_actif == "lois" %}
     <caption class="visuellement-masque">Lois dont {{ elu.prenom }} {{ elu.nom }} est auteur ou rapporteur</caption>
     <thead>{% include "site/_entetes_triables.html" %}</thead>
-    <tbody hx-boost="false">
+    <tbody data-hx-boost="false">
         {% for role in lignes %}
         <tr>
             <th scope="row"><a href="{% url 'site:loi-detail' role.loi.slug %}">{{ role.loi.titre }}</a></th>
@@ -340,7 +340,7 @@ boostés, ils chercheraient #fiche-elu-sections dans une page qui n'en a pas.
     {% else %}
     <caption class="visuellement-masque">Votes de {{ elu.prenom }} {{ elu.nom }}{% if is_paginated %} (page {{ page_obj.number }} sur {{ page_obj.paginator.num_pages }}){% endif %}</caption>
     <thead>{% include "site/_entetes_triables.html" %}</thead>
-    <tbody hx-boost="false">
+    <tbody data-hx-boost="false">
         {% for vote in lignes %}
         <tr>
             <th scope="row"><a href="{% url 'site:scrutin-detail' vote.scrutin.slug %}">{{ vote.scrutin.titre }}</a></th>

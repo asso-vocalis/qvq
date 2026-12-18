@@ -94,9 +94,9 @@ popup va plus large.
     {% if lat and lon %}
     <footer class="fiche-territoire-pied">
         <button type="button" data-territoire-resolution
-                hx-get="{% url 'site:recherche-circonscription-point' %}?lat={{ lat|unlocalize }}&amp;lon={{ lon|unlocalize }}"
-                hx-target="#resultat-circonscription"
-                hx-swap="innerHTML">
+                data-hx-get="{% url 'site:recherche-circonscription-point' %}?lat={{ lat|unlocalize }}&amp;lon={{ lon|unlocalize }}"
+                data-hx-target="#resultat-circonscription"
+                data-hx-swap="innerHTML">
             Qui me représente à cet endroit précis&nbsp;?
         </button>
     </footer>

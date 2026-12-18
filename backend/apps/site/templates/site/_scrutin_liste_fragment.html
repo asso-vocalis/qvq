@@ -1,5 +1,5 @@
 {% if htmx %}<title>{{ titre_page }} — Qui Vote Quoi</title>
-<p id="scrutin-annonce" class="visuellement-masque" role="status" hx-swap-oob="true">{{ annonce }}</p>{% endif %}
+<p id="scrutin-annonce" class="visuellement-masque" role="status" data-hx-swap-oob="true">{{ annonce }}</p>{% endif %}
 {% comment %}
 Fragment de /scrutins/ (voir scrutin_liste.html), même modèle que la liste
 des élus : formulaire de filtres (vrai GET, `input` écouté sur le
@@ -8,7 +8,7 @@ triable par en-têtes (_entetes_triables.html) et pied de liste standard
 (_pied_liste.html).
 {% endcomment %}
 <form id="scrutin-filtres" class="filtres" action="{% url 'site:scrutin-liste' %}" method="get"
-      hx-get="{% url 'site:scrutin-liste' %}" hx-trigger="input delay:300ms" hx-target="#scrutin-page" hx-push-url="true">
+      data-hx-get="{% url 'site:scrutin-liste' %}" data-hx-trigger="input delay:300ms" data-hx-target="#scrutin-page" data-hx-push-url="true">
     {% for cle, valeur in caches_filtres %}<input type="hidden" name="{{ cle }}" value="{{ valeur }}">{% endfor %}
     <label for="scrutin-recherche">
         Rechercher par titre
@@ -39,14 +39,14 @@ triable par en-têtes (_entetes_triables.html) et pied de liste standard
     <noscript><button type="submit">Afficher</button></noscript>
 </form>
 
-<div id="scrutin-liste" hx-boost="true" hx-target="#scrutin-page" hx-push-url="true">
+<div id="scrutin-liste" data-hx-boost="true" data-hx-target="#scrutin-page" data-hx-push-url="true">
 {% if scrutins %}
 <h2 id="scrutin-resultats-titre" class="visuellement-masque" tabindex="-1"{% if focus_resultats %} autofocus{% endif %}>Résultats{% if is_paginated %}, page {{ page_obj.number }} sur {{ page_obj.paginator.num_pages }}{% endif %}</h2>
 <div class="tableau-defilant">
 <table class="tableau-scrutins">
     <caption class="visuellement-masque">Scrutins{% if is_paginated %}, page {{ page_obj.number }} sur {{ page_obj.paginator.num_pages }}{% endif %}</caption>
     <thead>{% include "site/_entetes_triables.html" %}</thead>
-    <tbody hx-boost="false">
+    <tbody data-hx-boost="false">
         {% for scrutin in scrutins %}
         <tr>
             <th scope="row">

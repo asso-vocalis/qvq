@@ -68,11 +68,11 @@ class EtatDonneesVueTests(TestCase):
     def test_page_entiere_sans_bloc_repete_en_bas(self):
         reponse = self.client.get("/etat-des-donnees/")
         self.assertContains(reponse, "<html")
-        self.assertNotContains(reponse, 'hx-get="/etat-des-donnees/"')
+        self.assertNotContains(reponse, 'data-hx-get="/etat-des-donnees/"')
         self.assertContains(reponse, "<h1>État des données</h1>")
         self.assertNotContains(reponse, 'class="etat-donnees-titre"')
 
     def test_chaque_page_charge_le_bloc(self):
         reponse = self.client.get("/mentions-legales/")
-        self.assertContains(reponse, 'hx-get="/etat-des-donnees/"')
+        self.assertContains(reponse, 'data-hx-get="/etat-des-donnees/"')
         self.assertContains(reponse, 'href="/etat-des-donnees/"')

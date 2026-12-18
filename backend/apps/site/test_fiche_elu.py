@@ -82,7 +82,7 @@ class FicheEluTests(TestCase):
 
     def test_liens_vers_une_autre_page_hors_boost(self):
         # Boosté, le lien chercherait #fiche-elu-sections dans la page de la loi.
-        self.assertContains(self._page(), '<a hx-boost="false" href="/lois/')
+        self.assertContains(self._page(), '<a data-hx-boost="false" href="/lois/')
 
     def test_periode_en_cours_face_au_bilan(self):
         ancien = Scrutin.objects.create(

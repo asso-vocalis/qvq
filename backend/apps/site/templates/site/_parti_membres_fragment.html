@@ -1,12 +1,12 @@
 {% load affichage %}{% if htmx %}<title>{{ titre_page }} — Qui Vote Quoi</title>
-<p id="parti-annonce" class="visuellement-masque" role="status" hx-swap-oob="true">{{ annonce }}</p>{% endif %}
+<p id="parti-annonce" class="visuellement-masque" role="status" data-hx-swap-oob="true">{{ annonce }}</p>{% endif %}
 {% comment %}
 Membres d'un parti (voir parti_detail.html), même modèle que les listes :
 onglets, en-têtes de tri et pagination en vrais liens, boostés par htmx ;
 pied de liste standard. La présidence du groupe arrive en tête (tri de
 la vue), signalée par une étoile et sa fonction en toutes lettres.
 {% endcomment %}
-<div id="parti-membres-liste" hx-boost="true" hx-target="#parti-membres" hx-push-url="true">
+<div id="parti-membres-liste" data-hx-boost="true" data-hx-target="#parti-membres" data-hx-push-url="true">
 <h2 id="parti-membres-titre">Membres</h2>
 <nav class="onglets" aria-label="Membres actuels et anciens">
     <ul>
@@ -22,7 +22,7 @@ la vue), signalée par une étoile et sa fonction en toutes lettres.
 <table class="tableau-membres">
     <caption class="visuellement-masque">{{ onglet_actif_libelle }} de {{ parti.nom }}</caption>
     <thead>{% include "site/_entetes_triables.html" %}</thead>
-    <tbody hx-boost="false">
+    <tbody data-hx-boost="false">
         {% for appartenance in appartenances %}{% with elu=appartenance.elu %}
         <tr>
             <th scope="row">

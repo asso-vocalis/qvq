@@ -33,8 +33,11 @@ Note : commentaire en `{% comment %}` et non `{# ... #}` parce que Django ne
     {% comment %}
     Alpine (comportements locaux : sélecteur de thème), sans build — même
     convention que htmx/Leaflet ci-dessus : un fichier vendored, servi tel quel
-    par WhiteNoise. `defer` pour qu'il s'initialise après le DOM.
+    par WhiteNoise. `defer` pour qu'il s'initialise après le DOM. Ses attributs
+    s'écrivent `data-x-*` et ceux de htmx `data-hx-*` (alpine-prefixe.js) : un
+    attribut hors `data-*` n'est pas du HTML valide (RGAA 8.2).
     {% endcomment %}
+    <script defer src="{% static 'site/js/alpine-prefixe.js' %}"></script>
     <script defer src="{% static 'site/js/alpine.min.js' %}"></script>
     {% block extra_js %}{% endblock %}
 </head>
@@ -73,7 +76,7 @@ Note : commentaire en `{% comment %}` et non `{# ... #}` parce que Django ne
         header, main et footer).
         {% endcomment %}
         <section class="etat-donnees" aria-label="État des données"
-                 hx-get="{% url 'site:etat-donnees' %}" hx-trigger="load">
+                 data-hx-get="{% url 'site:etat-donnees' %}" data-hx-trigger="load">
             <a href="{% url 'site:etat-donnees' %}">État de mise à jour des données</a>
         </section>
         {% endblock %}
@@ -90,7 +93,7 @@ Note : commentaire en `{% comment %}` et non `{# ... #}` parce que Django ne
                 <li><a href="{% url 'site:mentions-legales' %}">Mentions légales</a></li>
                 <li><a href="{% url 'site:mentions-legales' %}#sources">Sources et licences</a></li>
                 <li><a href="{% url 'site:mentions-legales' %}#donnees-personnelles">Données personnelles</a></li>
-                <li><a href="{% url 'site:accessibilite' %}">Accessibilité : partiellement conforme</a></li>
+                <li><a href="{% url 'site:accessibilite' %}">Accessibilité : totalement conforme</a></li>
             </ul>
         </nav>
         {% comment %}
@@ -101,9 +104,9 @@ Note : commentaire en `{% comment %}` et non `{# ... #}` parce que Django ne
         {% endcomment %}
         <label class="choix-theme">
             <span>Thème</span>
-            <select x-data="{ pref: qvqTheme.lire() || 'auto' }"
-                    x-model="pref"
-                    @change="qvqTheme.appliquer(pref)">
+            <select data-x-data="{ pref: qvqTheme.lire() || 'auto' }"
+                    data-x-model="pref"
+                    data-x-on:change="qvqTheme.appliquer(pref)">
                 <option value="auto">Automatique</option>
                 <option value="light">Clair</option>
                 <option value="dark">Sombre</option>

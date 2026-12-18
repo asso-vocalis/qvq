@@ -208,11 +208,16 @@ Choix structurants :
   les comportements purement locaux que htmx ne sait pas faire (aujourd'hui : le
   sélecteur de thème du pied de page). Un nouveau besoin local passe par là plutôt
   que par du JS maison dispersé dans les templates.
+- **Attributs htmx et Alpine préfixés `data-`** : `data-hx-get`,
+  `data-x-data`, `data-x-on:click`, `data-x-bind:hidden`… (jamais `hx-get`,
+  `x-data`, `@click`, `:hidden`). Seuls les `data-*` sont du HTML valide
+  (RGAA 8.2, `docs/audit-rgaa.md`) ; htmx les lit nativement, Alpine via
+  `site/js/alpine-prefixe.js`.
 - **Pagination via htmx**, pas rechargement de page : les liens
-  « Précédent/Suivant » sont boostés par l'attribut `hx-boost` posé sur le
+  « Précédent/Suivant » sont boostés par l'attribut `data-hx-boost` posé sur le
   `<nav class="pagination-liste">` (voir `_elu_liste_fragment.html`). Le `href`
   reste une URL complète et fonctionnelle sans JavaScript : le remplacer par un
-  `hx-get` supprimerait ce filet.
+  `data-hx-get` supprimerait ce filet.
 - **Thème clair/sombre** : ne jamais figer `data-theme` dans `base.html` — sans
   cet attribut, Pico suit la préférence du système ; `site/js/theme.js` ne le pose
   que pour un choix explicite du visiteur. Toute couleur/token de `custom.css`

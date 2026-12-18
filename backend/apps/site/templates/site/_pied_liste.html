@@ -22,7 +22,7 @@ filtres et tri ({% querystring %}). Attend `unites` (singulier, pluriel) et
     </nav>
     {% endif %}
     <form id="par-page-form" class="pied-liste-par-page" action="{{ request.path }}" method="get"
-          hx-get="{{ request.path }}" hx-trigger="input" hx-target="{{ cible }}" hx-push-url="true">
+          data-hx-get="{{ request.path }}" data-hx-trigger="input" data-hx-target="{{ cible }}" data-hx-push-url="true">
         {% for cle, valeur in caches_par_page %}<input type="hidden" name="{{ cle }}" value="{{ valeur }}">{% endfor %}
         <label for="par-page">{{ unites.1|capfirst }} par page</label>
         <select id="par-page" name="par_page">

@@ -18,6 +18,10 @@ déclaration : à mettre à jour avec cette grille après chaque correction ou
   attributs htmx et Alpine.js), 38 non applicables (le plan du site rend
   12.3 et 12.4 applicables ; 11.13 reclassé non applicable).
   **Taux de conformité : 98,5 %** (67 / 68). Site **partiellement conforme**.
+- **Après préfixe `data-` des attributs htmx et Alpine.js** (même jour,
+  validateur relancé sur tout l'échantillon et les pages 404 et 500 : aucune
+  erreur) : 68 critères conformes, 0 non conforme, 38 non applicables.
+  **Taux de conformité : 100 %** (68 / 68). Site **totalement conforme**.
 
 ## Méthode et limites
 
@@ -99,14 +103,13 @@ Erreurs du validateur corrigées :
 - `<style>` dans le `<body>` (repli sans JavaScript de la frise d'une loi),
   déplacé dans le `<head>`.
 
-**Reste non conforme** : les attributs de htmx (`hx-get`, `hx-target`,
-`hx-swap`, `hx-boost`…) et d'Alpine.js (`x-data`, `x-show`, `@click`,
-`:aria-expanded`…) ne sont pas des attributs HTML : le validateur en relève
-plusieurs centaines sur l'échantillon, et aucune autre erreur. Ils n'altèrent
-pas la restitution par les technologies d'assistance, mais le critère est
-strict. Correction possible, vérifiée au validateur : préfixer ces attributs
-en `data-` (`data-hx-get`, que htmx lit nativement ; `data-x-on:click` avec
-`Alpine.prefix('data-x-')`).
+Les attributs de htmx (`hx-get`, `hx-target`…) et d'Alpine.js (`x-data`,
+`@click`, `:aria-expanded`…) n'étaient pas des attributs HTML : plusieurs
+centaines d'erreurs sur l'échantillon. Ils sont désormais préfixés en `data-`
+(`data-hx-get`, que htmx lit nativement ; `data-x-on:click`, via
+`Alpine.prefix('data-x-')` dans `site/js/alpine-prefixe.js`). Le
+validateur ne relève plus aucune erreur ; restent deux avertissements sur des
+rôles ARIA redondants (`figure`, `region`), sans effet sur le critère.
 
 ## Grille complète
 
@@ -180,7 +183,7 @@ en `data-` (`data-hx-get`, que htmx lit nativement ; `data-x-on:click` avec
 | Critère | Résultat | Remarque |
 |---------|----------|----------|
 | 8.1 Type de document | C | |
-| 8.2 Code valide | **NC** | Voir « Validation W3C » ci-dessous : seuls restent les attributs non standard de htmx et d'Alpine.js. |
+| 8.2 Code valide | C | Aucune erreur au validateur W3C après préfixe `data-` des attributs htmx et Alpine.js (voir « Validation W3C »). |
 | 8.3 Langue par défaut | C | `lang="fr"`. |
 | 8.4 Langue pertinente | C | |
 | 8.5 Titre de page | C | |

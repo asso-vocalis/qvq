@@ -2896,7 +2896,7 @@ nav.pagination-numerotee [aria-current] { font-weight: 700; text-decoration: und
 
 .hemicycle-bulle-parti { color: var(--qvq-encre-douce); }
 
-[x-cloak] { display: none !important; }
+[data-x-cloak] { display: none !important; }
 
 /* Vote par délégation : cercle évidé de la couleur du vote, lisible sans
  * dépendre de la couleur (forme différente) ; repère de légende assorti. */
