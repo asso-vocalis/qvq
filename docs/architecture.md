@@ -1966,6 +1966,15 @@ vue ni de modèle à écrire côté projet.
   apparaît dans `/admin/django_celery_beat/periodictask/` sans qu'aucune
   migration de ce projet ne l'ait créée — normal, pas un bug.
 
+Ce même historique alimente l'« État des données » affiché en bas de chaque
+page (`apps/site/views/etat_donnees.py`) : dernier résultat de chaque
+`PeriodicTask` active, regroupé par source d'après le nom de la
+planification. Chargé par htmx après la page plutôt que calculé à chaque
+rendu, et mis en cache jusqu'à la fin de la tâche suivante (le cache est vidé
+après chaque tâche, voir « Cache applicatif »). Un import mensuel perd son
+résultat avant le suivant (`result_expires`) : la date vient alors de
+`last_run_at` de Beat, avec un résultat affiché « non conservé ».
+
 ## Pourquoi les secrets Docker plutôt que des variables d'environnement en clair
 
 Les mots de passe PostgreSQL et `SECRET_KEY` (Django) sont montés en fichiers dans

@@ -5,6 +5,7 @@ config/urls.py) : les routes écrivent toujours `views.AccueilView`.
 """
 from .accueil import AccueilView
 from .carte import ContoursTerritoiresView, TerritoireElusView, TerritoiresLegendeView
+from .etat_donnees import etat_donnees
 from .elus import EluDetailView, EluListView, EluTerritorialDetailView, collaborateurs_elu, photo_elu
 from .lois import LoiDetailView, LoiListView
 from .partis import PartiDetailView, PartiListView, logo_parti
@@ -36,6 +37,7 @@ __all__ = [
     "TerritoireElusView",
     "TerritoiresLegendeView",
     "collaborateurs_elu",
+    "etat_donnees",
     "logo_parti",
     "photo_elu",
     "robots_txt",

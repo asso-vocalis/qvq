@@ -1,0 +1,8 @@
+{% comment %}
+État d'un import en badge, avec les couleurs et icônes des positions de vote
+(contrastes déjà vérifiés dans les deux thèmes) : réussi = pour, échec =
+contre, en cours = abstention, jamais exécuté = absent. Attend `etat` et
+`libelle` :
+{% include "site/_badge_etat_import.html" with etat=t.etat libelle=t.libelle %}
+{% endcomment %}
+<span class="badge-position badge-position-{% if etat == 'ok' %}pour{% elif etat == 'echec' %}contre{% elif etat == 'en_cours' %}abstention{% else %}absent{% endif %}"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false">{% if etat == "ok" %}<path d="M2 6.5 5 9.5 10 3"/>{% elif etat == "echec" %}<path d="M2.5 2.5l7 7M9.5 2.5l-7 7"/>{% elif etat == "en_cours" %}<path d="M2 6h8"/>{% else %}<circle cx="6" cy="6" r="4"/>{% endif %}</svg>{{ libelle }}</span>

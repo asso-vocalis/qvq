@@ -61,6 +61,19 @@ Note : commentaire en `{% comment %}` et non `{# ... #}` parce que Django ne
     </main>
 
     <footer class="pied-de-page">
+        {% block etat_donnees %}
+        {% comment %}
+        État des imports, chargé après la page par htmx plutôt que calculé à
+        chaque rendu : la page n'attend pas l'historique des tâches, et sans
+        JavaScript le lien mène à la même information. Dans le pied de page,
+        en première ligne, pour en prendre la largeur (Pico ne centre que
+        header, main et footer).
+        {% endcomment %}
+        <section class="etat-donnees" aria-label="État des données"
+                 hx-get="{% url 'site:etat-donnees' %}" hx-trigger="load">
+            <a href="{% url 'site:etat-donnees' %}">État de mise à jour des données</a>
+        </section>
+        {% endblock %}
         <small>
             Qui Vote Quoi — site citoyen de transparence de la vie politique, sans
             cookie ni traceur. Données open data de l'Assemblée nationale, du Sénat,

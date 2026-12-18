@@ -16,6 +16,7 @@ urlpatterns = [
         ),
         name="mentions-legales",
     ),
+    path("etat-des-donnees/", views.etat_donnees, name="etat-donnees"),
     path("elus/", views.EluListView.as_view(), name="elu-liste"),
     path("elus/<slug:slug>/", views.EluDetailView.as_view(), name="elu-detail"),
     path("elus/<slug:slug>/collaborateurs/", views.collaborateurs_elu, name="elu-collaborateurs"),

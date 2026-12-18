@@ -211,6 +211,51 @@ footer.pied-de-page small {
     flex: 1 1 22rem;
 }
 
+/* État des données (_etat_donnees_fragment.html), en première ligne du pied
+ * de page : discret comme lui (même filet, même texte secondaire), une ligne par
+ * source ; seuls les badges portent la couleur. */
+.etat-donnees {
+    flex: 1 1 100%;
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid var(--qvq-ligne);
+    font-size: 0.85rem;
+    color: var(--qvq-encre-douce);
+}
+
+.etat-donnees-titre {
+    margin-bottom: 0.4rem;
+    font-size: 1rem;
+}
+
+.etat-donnees-resume {
+    margin-bottom: 0.75rem;
+}
+
+/* `overflow-x` : sur mobile, le tableau défile plutôt que d'être rogné. */
+.etat-sources details {
+    overflow-x: auto;
+    margin-bottom: 0.25rem;
+    padding-bottom: 0.25rem;
+    border-bottom: 1px solid var(--qvq-ligne);
+}
+
+.etat-sources summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.75rem;
+}
+
+.etat-source-nom {
+    flex: 1 1 14rem;
+    font-weight: 600;
+}
+
+.etat-sources table {
+    margin: 0.5rem 0;
+    font-size: 0.8rem;
+}
+
 /* Liens des mentions légales : Pico met un <nav> en flex sans espacement
  * quand il n'a pas de <ul>. */
 .liens-pied {
