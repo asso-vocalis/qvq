@@ -164,6 +164,11 @@ reverse proxy public, DDNS OVH". Le domaine n'est codé en dur nulle part dans
 ce dépôt : `docker/caddy/Caddyfile` le lit depuis la variable d'environnement
 `CADDY_DOMAIN` (`.env`, jamais commitée).
 
+Avant l'ouverture publique, renseigner aussi les variables `MENTIONS_*` de
+`.env` (siège et numéro RNA de l'association, responsable de la publication,
+contact, hébergeur) : la page `/mentions-legales/` affiche « à compléter » à
+la place de chaque valeur manquante. Voir `docs/audit-cnil.md`.
+
 **Préalables manuels, en dehors de ce dépôt :**
 
 1. Chez votre registrar DNS (OVH) : créer un DynHost pour votre sous-domaine

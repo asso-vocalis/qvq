@@ -285,6 +285,11 @@ Pas de service nginx dédié : pour le volume de trafic attendu d'un site de cet
 taille, Django+WhiteNoise sert les statiques efficacement sans brique
 d'infrastructure supplémentaire à opérer.
 
+Aucune ressource tierce (CDN, police, script) n'est chargée par les pages, y
+compris la doc d'API : Swagger UI et Redoc viennent de
+`drf-spectacular-sidecar`, servis comme les autres statiques. Seule exception,
+les tuiles du fond de carte IGN. Raison et inventaire : `docs/audit-cnil.md`.
+
 ### Image immuable : le site sert l'image, pas le code de l'hôte
 
 `web`, `worker` et `beat` servent l'image construite depuis `backend/` (même

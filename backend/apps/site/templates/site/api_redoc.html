@@ -1,0 +1,12 @@
+{% extends "drf_spectacular/redoc.html" %}
+{% comment %}
+Le gabarit d'origine fait charger Google Fonts (Montserrat, Roboto), donc
+l'adresse IP du visiteur par Google, sans consentement : Redoc se rabat sur
+les polices du système.
+{% endcomment %}
+{% block head %}
+<title>{{ title|default:"Redoc" }}</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>body { margin: 0; padding: 0; }</style>
+{% endblock head %}

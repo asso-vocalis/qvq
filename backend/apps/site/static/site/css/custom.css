@@ -211,6 +211,20 @@ footer.pied-de-page small {
     flex: 1 1 22rem;
 }
 
+/* Liens des mentions légales : Pico met un <nav> en flex sans espacement
+ * quand il n'a pas de <ul>. */
+.liens-pied {
+    gap: 0.25rem 1rem;
+    flex-wrap: wrap;
+}
+
+/* Page des mentions légales : chaque source est un <dt> suivi de ses <dd>
+ * (usage, licence), qu'il faut séparer de la précédente. */
+.liste-sources dt {
+    margin-top: 1rem;
+    font-weight: 600;
+}
+
 /* Sélecteur de thème : au fil du texte des mentions, pas dans le bandeau —
  * voir le commentaire de base.html. Pico dessine un <select> assez lourd
  * (fond, bordure basse, flèche) : on le ramène à la taille du texte

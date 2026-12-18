@@ -34,6 +34,7 @@ class PagesPrincipalesSitemap(Sitemap):
             "site:loi-liste",
             "site:scrutin-liste",
             "site:recherche-circonscription",
+            "site:mentions-legales",
         ]
 
     def location(self, nom):
