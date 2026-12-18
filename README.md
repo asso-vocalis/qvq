@@ -257,6 +257,7 @@ done
 | GET     | `/circonscriptions/`             | Front-end : "Trouver mes élus" — député/sénateurs, maire et élus locaux, à partir d'une adresse ou d'un point sur la carte |
 | GET     | `/mentions-legales/`             | Front-end : mentions légales, sources et licences, données personnelles |
 | GET     | `/etat-des-donnees/`             | Front-end : état des imports par source (dernier résultat, date de mise à jour), aussi chargé en bas de chaque page |
+| GET     | `/comprendre/`                   | Front-end : comment lire le site (schéma), transparence, neutralité, règles de tri et de calcul |
 | GET     | `/sitemap.xml`                  | Plan du site pour les moteurs de recherche (index des sections `/sitemap-<section>.xml`) |
 | GET     | `/robots.txt`                   | Règles d'exploration des robots (admin, API et fragments htmx exclus) |
 | GET     | `/admin/`                       | Admin Django (authentification requise)                    |

@@ -53,6 +53,7 @@ Note : commentaire en `{% comment %}` et non `{# ... #}` parce que Django ne
         <a href="{% url 'site:scrutin-liste' %}">Scrutins</a>
         <a href="{% url 'site:elu-liste' %}">Élus</a>
         <a href="{% url 'site:parti-liste' %}">Partis</a>
+        <a href="{% url 'site:comprendre' %}">Comprendre</a>
         <a href="/api/docs/">API</a>
     </nav>
 
@@ -81,6 +82,7 @@ Note : commentaire en `{% comment %}` et non `{# ... #}` parce que Django ne
             l'INSEE et de l'IGN.
         </small>
         <nav class="liens-pied" aria-label="Informations sur le site">
+            <a href="{% url 'site:comprendre' %}">Comprendre le site</a>
             <a href="{% url 'site:mentions-legales' %}">Mentions légales</a>
             <a href="{% url 'site:mentions-legales' %}#sources">Sources et licences</a>
             <a href="{% url 'site:mentions-legales' %}#donnees-personnelles">Données personnelles</a>

@@ -290,6 +290,12 @@ compris la doc d'API : Swagger UI et Redoc viennent de
 `drf-spectacular-sidecar`, servis comme les autres statiques. Seule exception,
 les tuiles du fond de carte IGN. Raison et inventaire : `docs/audit-cnil.md`.
 
+La méthode est publiée sur `/comprendre/` (`site/comprendre.html`) : tri par
+défaut de chaque liste, règles de calcul (absences déduites, présence,
+accord avec le groupe, mesures phares, couleur de la carte) et règles de
+neutralité. Ce texte décrit le code : changer un tri par défaut ou un calcul
+impose de le mettre à jour dans la même merge request.
+
 ### Image immuable : le site sert l'image, pas le code de l'hôte
 
 `web`, `worker` et `beat` servent l'image construite depuis `backend/` (même

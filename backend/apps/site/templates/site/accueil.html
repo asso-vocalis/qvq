@@ -158,6 +158,16 @@
     </aside>
 </div>
 
+<section class="encart lecture-accueil" aria-labelledby="titre-lecture">
+    <h2 id="titre-lecture">Comment lire Qui Vote Quoi</h2>
+    {% include "site/_schema_lecture.html" %}
+    <p class="note">
+        Données officielles uniquement, sans commentaire ni classement des élus ;
+        partis par ordre alphabétique.
+        <a href="{% url 'site:comprendre' %}">Nos règles de neutralité, de tri et de calcul →</a>
+    </p>
+</section>
+
 {% if spectres_par_chambre %}
 <div id="spectre-popup" class="spectre-popup" hidden>
     <p class="spectre-popup-titre"></p>

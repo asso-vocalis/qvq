@@ -1,0 +1,56 @@
+{% comment %}
+Schéma de lecture du site, partagé par l'accueil et la page « Comprendre le
+site ». En listes ordonnées HTML plutôt qu'en image ou en SVG : il se
+replie en colonne sur mobile, chaque case est un lien, et un lecteur
+d'écran le lit comme une suite d'étapes. Les flèches sont décoratives
+(CSS). Deux chaînes :
+- d'où viennent les données (des sources officielles jusqu'au visiteur) ;
+- comment elles s'emboîtent (une loi, ses scrutins, les votes, l'élu, son parti).
+{% endcomment %}
+<figure class="schema-lecture">
+    <figcaption>D'où viennent les données</figcaption>
+    <ol class="schema-chaine">
+        <li>
+            <a href="{% url 'site:mentions-legales' %}#sources"><strong>Sources officielles</strong></a>
+            <span>Assemblée nationale, Sénat, Parlement européen, ministère de l'Intérieur, INSEE, IGN…</span>
+        </li>
+        <li>
+            <a href="{% url 'site:etat-donnees' %}"><strong>Import automatique</strong></a>
+            <span>Chaque jour ou chaque mois, sans retouche ; l'état de chaque import est affiché en bas de page.</span>
+        </li>
+        <li>
+            <a href="{% url 'site:comprendre' %}#calculs"><strong>Mise en forme</strong></a>
+            <span>Tris neutres et calculs publiés, sans commentaire ni classement.</span>
+        </li>
+        <li>
+            <a href="{% url 'site:recherche-circonscription' %}"><strong>Vous</strong></a>
+            <span>Les fiches, la carte, et l'<a href="/api/docs/">API</a> pour réutiliser les données brutes.</span>
+        </li>
+    </ol>
+</figure>
+
+<figure class="schema-lecture">
+    <figcaption>Comment les données s'emboîtent</figcaption>
+    <ol class="schema-chaine">
+        <li>
+            <a href="{% url 'site:loi-liste' %}"><strong>Une loi</strong></a>
+            <span>Un texte examiné par le Parlement, de son dépôt à son adoption.</span>
+        </li>
+        <li>
+            <a href="{% url 'site:scrutin-liste' %}"><strong>Des scrutins</strong></a>
+            <span>Chaque vote public sur ce texte : l'ensemble, un article, un amendement.</span>
+        </li>
+        <li>
+            <strong>Des votes</strong>
+            <span>La position de chaque élu à ce scrutin : pour, contre, abstention ou absent.</span>
+        </li>
+        <li>
+            <a href="{% url 'site:elu-liste' %}"><strong>Un élu</strong></a>
+            <span>Député, sénateur ou eurodéputé, avec tous ses votes.</span>
+        </li>
+        <li>
+            <a href="{% url 'site:parti-liste' %}"><strong>Son parti</strong></a>
+            <span>Celui auquel il appartenait le jour du scrutin.</span>
+        </li>
+    </ol>
+</figure>
