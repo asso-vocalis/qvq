@@ -2,7 +2,7 @@
 # outils de compilation ne servent qu'au `pip install` et restent dans
 # l'étape `construction`, l'image finale n'embarque que l'exécution.
 #
-FROM python:3.15.2-slim AS construction
+FROM python:3.15.3-slim AS construction
 
 ENV PIP_NO_CACHE_DIR=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1
@@ -21,7 +21,7 @@ ENV PATH="/opt/venv/bin:$PATH"
 COPY requirements.txt .
 RUN pip install -r requirements.txt
 
-FROM python:3.15.2-slim AS execution
+FROM python:3.15.3-slim AS execution
 
 # Logs affichés immédiatement dans `docker compose logs` (pas de buffering stdout/stderr).
 ENV PYTHONUNBUFFERED=1 \
