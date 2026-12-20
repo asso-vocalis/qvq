@@ -47,8 +47,10 @@ reste le point d'entrée le plus complet, mais elle ne doit pas être un cul-de-
 « celui de ma commune ».
 {% endcomment %}
 <nav class="page-suite" aria-label="Aller plus loin">
-    <a href="{% url 'site:elu-liste' %}">Tous les élus par département</a>
-    <a href="{% url 'site:parti-liste' %}">Les partis et leurs groupes</a>
+    <ul>
+        <li><a href="{% url 'site:elu-liste' %}">Tous les élus par département</a></li>
+        <li><a href="{% url 'site:parti-liste' %}">Les partis et leurs groupes</a></li>
+    </ul>
 </nav>
 {% endblock %}
 

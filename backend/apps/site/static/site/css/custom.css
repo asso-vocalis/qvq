@@ -187,6 +187,19 @@
     font-size: 0.92rem;
 }
 
+/* Liens de navigation en liste (RGAA 9.3) : la liste reprend la disposition
+ * de son `nav` (retour à la ligne, espacement) et annule la barre de Pico
+ * (marges négatives, liens non soulignés). */
+nav:is(.rubriques, .liens-pied, .page-suite) ul {
+    flex-wrap: wrap;
+    gap: inherit;
+    margin: 0;
+}
+nav.rubriques ul { justify-content: center; }
+nav:is(.rubriques, .liens-pied, .page-suite) li { padding: 0; }
+nav:is(.rubriques, .liens-pied, .page-suite) li a { margin: 0; padding: 0; }
+nav:is(.liens-pied, .page-suite) li a:not(:hover) { text-decoration: underline; }
+
 .rubriques a { text-decoration: none; }
 .rubriques a:hover { color: var(--qvq-marine); }
 
@@ -209,6 +222,141 @@ footer.pied-de-page {
 
 footer.pied-de-page small {
     flex: 1 1 22rem;
+}
+
+/* État des données (_etat_donnees_fragment.html), en première ligne du pied
+ * de page : discret comme lui (même filet, même texte secondaire), une ligne de
+ * résumé ; sur sa page, une ligne par source, seuls les badges en couleur. */
+.etat-donnees {
+    flex: 1 1 100%;
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid var(--qvq-ligne);
+    font-size: 0.85rem;
+    color: var(--qvq-encre-douce);
+}
+
+.etat-donnees-resume {
+    margin-bottom: 0.75rem;
+}
+
+/* Le tableau défile dans son `.tableau-defilant` : un `overflow` sur le
+ * `<details>` couperait le contour de focus de son `<summary>` (RGAA 10.7). */
+.etat-sources details {
+    margin-bottom: 0.25rem;
+    padding-bottom: 0.25rem;
+    border-bottom: 1px solid var(--qvq-ligne);
+}
+
+.etat-sources summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.75rem;
+}
+
+.etat-source-nom {
+    flex: 1 1 14rem;
+    font-weight: 600;
+}
+
+.etat-sources table {
+    margin: 0.5rem 0;
+    font-size: 0.8rem;
+}
+
+/* Schéma de lecture (_schema_lecture.html) : une chaîne de cases reliées
+ * par des flèches, en ligne puis en colonne sous 700px. `flex: 1 1 0` : les
+ * cases se partagent la ligne sans jamais passer à la ligne, une flèche en
+ * bout de rangée ne pointerait vers rien. Couleurs : jetons existants. */
+.schema-lecture {
+    margin: 0 0 1.5rem;
+}
+
+.lecture-accueil {
+    margin-top: 2rem;
+}
+
+/* Dans un encart, déjà teinté : les cases reprennent le fond de la page. */
+.encart .schema-chaine li {
+    background: var(--pico-background-color);
+}
+
+.schema-lecture figcaption {
+    margin-bottom: 0.6rem;
+    font-family: var(--qvq-police-donnees);
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--qvq-encre-douce);
+}
+
+.schema-chaine {
+    display: flex;
+    gap: 1.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.schema-chaine li {
+    position: relative;
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    margin: 0;
+    padding: 0.8rem 0.9rem;
+    border: 1px solid var(--qvq-ligne);
+    border-top: 3px solid var(--pico-primary);
+    border-radius: var(--pico-border-radius);
+    background: var(--qvq-carte-tint);
+    list-style: none;
+}
+
+.schema-chaine li span {
+    font-size: 0.82rem;
+    color: var(--qvq-encre-douce);
+}
+
+.schema-chaine li:not(:last-child)::after {
+    content: "→";
+    position: absolute;
+    top: 50%;
+    right: -1.45rem;
+    transform: translateY(-50%);
+    font-size: 1.2rem;
+    color: var(--qvq-encre-douce);
+}
+
+@media (max-width: 700px) {
+    .schema-chaine {
+        flex-direction: column;
+        gap: 1.6rem;
+    }
+
+    .schema-chaine li:not(:last-child)::after {
+        content: "↓";
+        top: auto;
+        right: auto;
+        bottom: -1.55rem;
+        left: 50%;
+        transform: translateX(-50%);
+    }
+}
+
+/* Liens des mentions légales : Pico met un <nav> en flex sans espacement
+ * quand il n'a pas de <ul>. */
+.liens-pied {
+    gap: 0.25rem 1rem;
+    flex-wrap: wrap;
+}
+
+/* Page des mentions légales : chaque source est un <dt> suivi de ses <dd>
+ * (usage, licence), qu'il faut séparer de la précédente. */
+.liste-sources dt {
+    margin-top: 1rem;
+    font-weight: 600;
 }
 
 /* Sélecteur de thème : au fil du texte des mentions, pas dans le bandeau —
@@ -678,6 +826,18 @@ button:is(:hover, :active, :focus),
     flex: 1 1 auto;
     min-width: 0;
     margin: 0;
+}
+
+/* Le champ d'adresse est un `type="text"` (une `combobox` n'est pas permise
+ * sur `type="search"`, RGAA 8.2) : il reprend l'aspect des champs de
+ * recherche de Pico. */
+#adresse-recherche {
+    --pico-border-radius: 5rem;
+    padding-inline-start: calc(var(--pico-form-element-spacing-horizontal) + 1.75rem);
+    background-image: var(--pico-icon-search);
+    background-position: center left calc(var(--pico-form-element-spacing-horizontal) + 0.125rem);
+    background-size: 1rem auto;
+    background-repeat: no-repeat;
 }
 
 .recherche-ligne button {
@@ -1889,10 +2049,16 @@ main[tabindex]:focus-visible { outline: none; }
 /* Un tableau trop large pour l'écran défile dans son conteneur, pas la page
  * entière (WCAG 1.4.10, RGAA 10.11) : à 320 px, l'historique débordait. Les
  * navigateurs actuels rendent ce conteneur atteignable au clavier quand il
- * défile. */
+ * défile. `position` : sans elle, le texte masqué en position absolue des
+ * en-têtes triables s'échappe du conteneur et élargit toute la page. */
 .tableau-defilant {
     overflow-x: auto;
+    position: relative;
 }
+
+/* Sommaire en tête de page : la barre de Pico (`nav ul`) ne passe pas à la
+ * ligne et débordait à 320 px (RGAA 10.11). */
+nav.sommaire-page ul { flex-wrap: wrap; }
 
 @media (max-width: 480px) {
     #fiche-elu-sections table th,
@@ -2725,7 +2891,7 @@ nav.pagination-numerotee [aria-current] { font-weight: 700; text-decoration: und
 
 .hemicycle-bulle-parti { color: var(--qvq-encre-douce); }
 
-[x-cloak] { display: none !important; }
+[data-x-cloak] { display: none !important; }
 
 /* Vote par délégation : cercle évidé de la couleur du vote, lisible sans
  * dépendre de la couleur (forme différente) ; repère de légende assorti. */

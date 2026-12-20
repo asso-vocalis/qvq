@@ -81,6 +81,7 @@ INSTALLED_APPS = [
     # Tiers
     "rest_framework",
     "drf_spectacular",
+    "drf_spectacular_sidecar",
     "django_celery_beat",
     "django_celery_results",
     # Apps métier du projet
@@ -214,6 +215,22 @@ SPECTACULAR_SETTINGS = {
     "VERSION": "0.1.0",
     # Le schéma est déjà servi par /api/schema/.
     "SERVE_INCLUDE_SCHEMA": False,
+    # Depuis nos statiques plutôt que cdn.jsdelivr.net (voir requirements.txt).
+    "SWAGGER_UI_DIST": "SIDECAR",
+    "SWAGGER_UI_FAVICON_HREF": "SIDECAR",
+    "REDOC_DIST": "SIDECAR",
+}
+
+# Éditeur du site, pour la page « Mentions légales » (obligations de la LCEN,
+# art. 6 III). Lu dans .env : comme le domaine, l'adresse de l'hébergement
+# (auto-hébergé) ne doit pas être versionnée. Vide : la page l'indique.
+MENTIONS_LEGALES = {
+    "association": env("MENTIONS_ASSOCIATION", default="VOCALIS"),
+    "siege": env("MENTIONS_SIEGE", default=""),
+    "rna": env("MENTIONS_RNA", default=""),
+    "directeur_publication": env("MENTIONS_DIRECTEUR_PUBLICATION", default=""),
+    "contact": env("MENTIONS_CONTACT", default=""),
+    "hebergeur": env("MENTIONS_HEBERGEUR", default=""),
 }
 
 # --- Celery ---

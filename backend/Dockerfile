@@ -73,5 +73,9 @@ ENTRYPOINT ["/app/entrypoint.sh"]
 # 3 workers : dimensionné pour un site à faible trafic (bêta), pas une formule
 # CPU-count — à revoir si le trafic réel augmente. Logs d'accès/erreurs sur
 # stdout/stderr (`-`) pour rester visibles via `docker compose logs web`.
+# Format d'accès réduit (date, méthode, chemin, statut, taille, durée) : la
+# chaîne de requête et le Referer portent l'adresse tapée ou la position d'un
+# visiteur (« Trouver mes élus ») ; le chemin suffit à diagnostiquer.
 CMD ["gunicorn", "config.wsgi:application", "--bind", "0.0.0.0:8000", \
-     "--workers", "3", "--access-logfile", "-", "--error-logfile", "-"]
+     "--workers", "3", "--access-logfile", "-", "--error-logfile", "-", \
+     "--access-logformat", "%(t)s \"%(m)s %(U)s\" %(s)s %(B)s %(M)sms"]

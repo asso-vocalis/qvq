@@ -1,0 +1,125 @@
+{% extends "site/base.html" %}
+
+{% block title %}Accessibilité{% endblock %}
+{% block meta_description %}Déclaration d'accessibilité de Qui Vote Quoi : état de conformité au RGAA 4.1.2, contenus non accessibles, contact et voies de recours.{% endblock %}
+
+{% block content %}
+{% comment %}
+Déclaration d'accessibilité au format du modèle officiel du RGAA. Elle résume
+la grille de docs/audit-rgaa.md : toute correction ou nouvel audit met à jour
+les deux ensemble, ainsi que la mention « Accessibilité : … » du pied de page
+(base.html).
+{% endcomment %}
+<h1>Déclaration d'accessibilité</h1>
+<p>
+    L'association {{ editeur.association }} s'engage à rendre Qui Vote Quoi
+    accessible à toutes et à tous. Elle n'est pas soumise à l'obligation
+    d'accessibilité de l'article 47 de la loi n° 2005-102 du 11 février 2005,
+    mais applique volontairement le référentiel général d'amélioration de
+    l'accessibilité (RGAA) qui en découle.
+</p>
+<p>Cette déclaration d'accessibilité s'applique au site Qui Vote Quoi, hors interface d'administration.</p>
+
+<section aria-labelledby="etat">
+    <h2 id="etat">État de conformité</h2>
+    <p>
+        Qui Vote Quoi est <strong>totalement conforme</strong> avec le RGAA
+        version 4.1.2.
+    </p>
+</section>
+
+<section aria-labelledby="resultats">
+    <h2 id="resultats">Résultats des tests</h2>
+    <p>
+        L'auto-évaluation réalisée par l'équipe du projet le 18 décembre 2026
+        révèle que <strong>100 % des critères du RGAA 4.1.2 sont respectés</strong>
+        (68 critères conformes sur 68 critères applicables ; 38 critères ne
+        s'appliquent pas au site).
+    </p>
+    <p>
+        La restitution par les lecteurs d'écran a été déduite du code, sans test
+        avec un lecteur d'écran.
+    </p>
+</section>
+
+<section aria-labelledby="non-accessibles">
+    <h2 id="non-accessibles">Contenus non accessibles</h2>
+    <h3>Non-conformités</h3>
+    <p>Aucune non-conformité connue à ce jour.</p>
+    <h3>Dérogations pour charge disproportionnée</h3>
+    <p>Aucune.</p>
+    <h3>Contenus non soumis à l'obligation d'accessibilité</h3>
+    <p>
+        La documentation interactive de l'API (<a href="{% url 'swagger-ui' %}">Swagger</a>
+        et <a href="{% url 'redoc' %}">Redoc</a>) est produite par des outils
+        tiers et n'a pas été évaluée. Les données qu'elle décrit restent
+        consultables sur les pages du site.
+    </p>
+</section>
+
+<section aria-labelledby="etablissement">
+    <h2 id="etablissement">Établissement de cette déclaration</h2>
+    <p>Cette déclaration a été établie le 18 décembre 2026.</p>
+    <h3>Technologies utilisées pour la réalisation du site</h3>
+    <ul>
+        <li>HTML5</li>
+        <li>CSS</li>
+        <li>JavaScript</li>
+        <li>WAI-ARIA</li>
+        <li>SVG</li>
+    </ul>
+    <h3>Environnement de test</h3>
+    <ul>
+        <li>Navigateur Chromium sous Windows 11, en thème clair et en thème sombre</li>
+        <li>Navigation au clavier</li>
+        <li>Aucun lecteur d'écran</li>
+    </ul>
+    <h3>Outils pour évaluer l'accessibilité</h3>
+    <ul>
+        <li>Inspecteur du navigateur</li>
+        <li>Validateur HTML du W3C (Nu Html Checker)</li>
+        <li>Scripts de contrôle exécutés dans les pages : titres, étiquettes, intitulés de liens et de boutons, tableaux, contrastes du texte, consultation à 320 pixels et espacement du texte</li>
+    </ul>
+    <h3>Pages du site ayant fait l'objet de la vérification de conformité</h3>
+    <ul>
+        <li><a href="{% url 'site:accueil' %}">Accueil</a></li>
+        <li><a href="{% url 'site:recherche-circonscription' %}">Trouver mes élus</a></li>
+        <li><a href="{% url 'site:elu-liste' %}">Liste des élus</a>, une fiche de député et une fiche d'élu local</li>
+        <li><a href="{% url 'site:loi-liste' %}">Liste des lois</a> et deux fiches de loi</li>
+        <li><a href="{% url 'site:scrutin-liste' %}">Liste des scrutins</a> et une fiche de scrutin</li>
+        <li><a href="{% url 'site:parti-liste' %}">Liste des partis</a> et une fiche de parti</li>
+        <li><a href="{% url 'site:comprendre' %}">Comprendre le site</a></li>
+        <li><a href="{% url 'site:mentions-legales' %}">Mentions légales</a></li>
+        <li><a href="{% url 'site:etat-donnees' %}">État des données</a></li>
+        <li><a href="{% url 'site:plan-du-site' %}">Plan du site</a></li>
+        <li>Page d'erreur « Page introuvable »</li>
+    </ul>
+</section>
+
+<section aria-labelledby="contact">
+    <h2 id="contact">Retour d'information et contact</h2>
+    <p>
+        Si vous n'arrivez pas à accéder à un contenu ou à un service, vous pouvez
+        contacter l'association pour être orienté vers une alternative accessible
+        ou obtenir le contenu sous une autre forme :
+        {% if editeur.contact %}<a href="mailto:{{ editeur.contact }}">{{ editeur.contact }}</a>{% else %}adresse à compléter{% endif %}.
+    </p>
+</section>
+
+<section aria-labelledby="recours">
+    <h2 id="recours">Voies de recours</h2>
+    <p>
+        Si vous constatez un défaut d'accessibilité vous empêchant d'accéder à un
+        contenu ou à une fonctionnalité du site, que vous nous le signalez et que
+        vous ne parvenez pas à obtenir une réponse de notre part, vous êtes en
+        droit de faire parvenir vos doléances ou une demande de saisine au
+        Défenseur des droits. Plusieurs moyens sont à votre disposition :
+    </p>
+    <ul>
+        <li>écrire un message au Défenseur des droits par son <a href="https://formulaire.defenseurdesdroits.fr/" rel="noopener">formulaire en ligne<span aria-hidden="true"> ↗</span><span class="visuellement-masque"> (site du Défenseur des droits)</span></a> ;</li>
+        <li>contacter le <a href="https://www.defenseurdesdroits.fr/carte-des-delegues" rel="noopener">délégué du Défenseur des droits dans votre région<span aria-hidden="true"> ↗</span><span class="visuellement-masque"> (site du Défenseur des droits)</span></a> ;</li>
+        <li>appeler le 09 69 39 00 00 ;</li>
+        <li>envoyer un courrier par la poste (gratuit, ne pas mettre de timbre) : Défenseur des droits, Libre réponse 71120, 75342 Paris CEDEX 07.</li>
+    </ul>
+</section>
+{% endblock %}

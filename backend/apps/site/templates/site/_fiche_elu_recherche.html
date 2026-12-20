@@ -8,8 +8,8 @@ et l'onglet sont conservés ; la page, non (une nouvelle recherche repart de la 
 {% endcomment %}
 <search>
 <form id="fiche-elu-recherche" class="fiche-elu-recherche" action="{{ request.path }}" method="get"
-      hx-get="{{ request.path }}" hx-trigger="submit, input changed delay:300ms from:find input[name='q']"
-      hx-swap="outerHTML" hx-push-url="true">
+      data-hx-get="{{ request.path }}" data-hx-trigger="submit, input changed delay:300ms from:find input[name='q']"
+      data-hx-swap="outerHTML" data-hx-push-url="true">
     {% if onglet_actif != "votes" %}<input type="hidden" name="onglet" value="{{ onglet_actif }}">{% endif %}
     {% if tri_explicite %}<input type="hidden" name="tri" value="{{ tri }}"><input type="hidden" name="ordre" value="{{ ordre }}">{% endif %}
     {% if position_filtree %}<input type="hidden" name="position" value="{{ position_filtree }}">{% endif %}

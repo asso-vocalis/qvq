@@ -1,5 +1,5 @@
 {% load affichage %}{% if htmx %}<title>{{ titre_page }} — Qui Vote Quoi</title>
-<p id="elu-annonce" class="visuellement-masque" role="status" hx-swap-oob="true">{{ annonce }}</p>{% endif %}
+<p id="elu-annonce" class="visuellement-masque" role="status" data-hx-swap-oob="true">{{ annonce }}</p>{% endif %}
 {% comment %}
 Requête htmx : le titre de l'onglet suit la page et la recherche (htmx le
 prend dans <title>), et l'annonce du nombre de résultats arrive dans la
@@ -10,7 +10,7 @@ tous les champs, est écouté sur le formulaire). Chacun reporte en champs
 cachés les paramètres qu'il n'affiche pas.
 {% endcomment %}
 <form id="elu-filtres" class="filtres" action="{% url 'site:elu-liste' %}" method="get"
-      hx-get="{% url 'site:elu-liste' %}" hx-trigger="input delay:300ms" hx-target="#elu-page" hx-push-url="true">
+      data-hx-get="{% url 'site:elu-liste' %}" data-hx-trigger="input delay:300ms" data-hx-target="#elu-page" data-hx-push-url="true">
     {% for cle, valeur in caches_filtres %}<input type="hidden" name="{{ cle }}" value="{{ valeur }}">{% endfor %}
     <label for="elu-recherche">
         Rechercher par nom, prénom ou département
@@ -55,7 +55,7 @@ cachés les paramètres qu'il n'affiche pas.
     <noscript><button type="submit">Afficher</button></noscript>
 </form>
 
-<div id="elu-liste" hx-boost="true" hx-target="#elu-page" hx-push-url="true">
+<div id="elu-liste" data-hx-boost="true" data-hx-target="#elu-page" data-hx-push-url="true">
 {% if libelle_lieu and recherche_territoriale_vide %}
 <p class="etat-vide"><em>Indiquez {{ libelle_lieu.article }}, ou un nom d'élu, pour afficher des résultats :
 les élus locaux sont trop nombreux pour un listing complet.</em></p>
@@ -69,7 +69,7 @@ Deux colonnes triables, mêmes en-têtes que les tableaux de la fiche élu
 <table class="tableau-elus">
     <caption class="visuellement-masque">Élus{% if is_paginated %}, page {{ page_obj.number }} sur {{ page_obj.paginator.num_pages }}{% endif %}</caption>
     <thead>{% include "site/_entetes_triables.html" %}</thead>
-    <tbody hx-boost="false">
+    <tbody data-hx-boost="false">
         {% for elu in elus %}
         <tr>
             {% if elu.chambre %}

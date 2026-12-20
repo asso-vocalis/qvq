@@ -1,5 +1,5 @@
 {% if htmx %}<title>{{ titre_page }} — Qui Vote Quoi</title>
-<p id="loi-annonce" class="visuellement-masque" role="status" hx-swap-oob="true">{{ annonce }}</p>{% endif %}
+<p id="loi-annonce" class="visuellement-masque" role="status" data-hx-swap-oob="true">{{ annonce }}</p>{% endif %}
 {% comment %}
 Fragment de /lois/ (voir loi_liste.html), même modèle que les autres
 listes : formulaire de filtres (vrai GET, `input` écouté sur le
@@ -8,7 +8,7 @@ triable par en-têtes (_entetes_triables.html, le statut n'y est qu'une
 étiquette) et pied de liste standard (_pied_liste.html).
 {% endcomment %}
 <form id="loi-filtres" class="filtres" action="{% url 'site:loi-liste' %}" method="get"
-      hx-get="{% url 'site:loi-liste' %}" hx-trigger="input delay:300ms" hx-target="#loi-page" hx-push-url="true">
+      data-hx-get="{% url 'site:loi-liste' %}" data-hx-trigger="input delay:300ms" data-hx-target="#loi-page" data-hx-push-url="true">
     {% for cle, valeur in caches_filtres %}<input type="hidden" name="{{ cle }}" value="{{ valeur }}">{% endfor %}
     <label for="loi-recherche">
         Rechercher par titre
@@ -47,14 +47,14 @@ triable par en-têtes (_entetes_triables.html, le statut n'y est qu'une
     <noscript><button type="submit">Afficher</button></noscript>
 </form>
 
-<div id="loi-liste" hx-boost="true" hx-target="#loi-page" hx-push-url="true">
+<div id="loi-liste" data-hx-boost="true" data-hx-target="#loi-page" data-hx-push-url="true">
 {% if lois %}
 <h2 id="loi-resultats-titre" class="visuellement-masque" tabindex="-1"{% if focus_resultats %} autofocus{% endif %}>Résultats{% if is_paginated %}, page {{ page_obj.number }} sur {{ page_obj.paginator.num_pages }}{% endif %}</h2>
 <div class="tableau-defilant">
 <table class="tableau-lois">
     <caption class="visuellement-masque">Lois{% if is_paginated %}, page {{ page_obj.number }} sur {{ page_obj.paginator.num_pages }}{% endif %}</caption>
     <thead>{% include "site/_entetes_triables.html" %}</thead>
-    <tbody hx-boost="false">
+    <tbody data-hx-boost="false">
         {% for loi in lois %}
         <tr>
             <th scope="row">

@@ -82,7 +82,7 @@ class FicheEluTests(TestCase):
 
     def test_liens_vers_une_autre_page_hors_boost(self):
         # Boosté, le lien chercherait #fiche-elu-sections dans la page de la loi.
-        self.assertContains(self._page(), '<a hx-boost="false" href="/lois/')
+        self.assertContains(self._page(), '<a data-hx-boost="false" href="/lois/')
 
     def test_periode_en_cours_face_au_bilan(self):
         ancien = Scrutin.objects.create(
@@ -766,7 +766,10 @@ class AgeEtCreditTests(SimpleTestCase):
             credit_photo("https://www.assemblee-nationale.fr/dyn/static/tribun/17/photos/carre/1.jpg"),
             "Assemblée nationale",
         )
-        self.assertEqual(credit_photo("https://www.europarl.europa.eu/mepphoto/1.jpg"), "Parlement européen")
+        self.assertEqual(
+            credit_photo("https://www.europarl.europa.eu/mepphoto/1.jpg"),
+            "© Union européenne – Source : Parlement européen",
+        )
         self.assertEqual(credit_photo(""), "")
 
 
@@ -829,7 +832,10 @@ class BiographieEtPhotoFicheEluTests(TestCase):
         )
         reponse = self.client.get(self.url)
         self.assertContains(reponse, f'<img src="{self.url_photo}"')
-        self.assertContains(reponse, "Photo : Assemblée nationale")
+        # Crédit lié au fichier d'origine (exigence de la source).
+        self.assertContains(
+            reponse, f'Photo : <a href="{self.elu.url_photo_source}" rel="noopener">Assemblée nationale</a>'
+        )
 
     def test_photo_servie_avec_etag(self):
         PhotoElu.objects.create(

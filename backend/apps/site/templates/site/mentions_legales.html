@@ -1,0 +1,268 @@
+{% extends "site/base.html" %}
+
+{% block title %}Mentions légales{% endblock %}
+{% block meta_description %}Mentions légales de Qui Vote Quoi : éditeur, hébergement, sources des données et licences, données personnelles et vos droits.{% endblock %}
+
+{% block content %}
+{% comment %}
+Identité de l'éditeur et de l'hébergeur : `editeur` vient de
+settings.MENTIONS_LEGALES (.env). Une valeur absente s'affiche « à compléter »
+plutôt que de disparaître : une mention obligatoire manquante doit se voir.
+Chaque traitement décrit ici correspond à un comportement du code ; en
+changer un (nouveau traceur, nouveau service tiers, journaux) impose de mettre
+à jour cette page et docs/audit-cnil.md.
+{% endcomment %}
+<h1>Mentions légales</h1>
+
+<nav class="sommaire-page" aria-label="Sommaire de la page">
+    <ul>
+        <li><a href="#editeur">Éditeur et hébergement</a></li>
+        <li><a href="#objet">Objet du site</a></li>
+        <li><a href="#sources">Sources des données et licences</a></li>
+        <li><a href="#donnees-personnelles">Données personnelles</a></li>
+        <li><a href="#cookies">Cookies et traceurs</a></li>
+        <li><a href="#droits">Vos droits</a></li>
+        <li><a href="#propriete">Propriété intellectuelle et réutilisation</a></li>
+    </ul>
+</nav>
+
+<section id="editeur">
+    <h2>Éditeur et hébergement</h2>
+    <dl>
+        <dt>Éditeur</dt>
+        <dd>
+            Association {{ editeur.association }}, association loi du 1<sup>er</sup> juillet 1901.
+        </dd>
+        <dd>Siège social : {{ editeur.siege|default:"à compléter" }}</dd>
+        <dd>Numéro RNA : {{ editeur.rna|default:"à compléter" }}</dd>
+        <dt>Directeur ou directrice de la publication</dt>
+        <dd>{{ editeur.directeur_publication|default:"à compléter" }}</dd>
+        <dt>Contact</dt>
+        <dd>{% if editeur.contact %}<a href="mailto:{{ editeur.contact }}">{{ editeur.contact }}</a>{% else %}à compléter{% endif %}</dd>
+        <dt>Hébergement</dt>
+        <dd>{{ editeur.hebergeur|default:"à compléter" }}</dd>
+    </dl>
+</section>
+
+<section id="objet">
+    <h2>Objet du site</h2>
+    <p>
+        Qui Vote Quoi est un site citoyen, gratuit et sans publicité, de
+        transparence de la vie politique. Il rassemble en un seul endroit les
+        votes des députés, sénateurs et eurodéputés élus en France sur les
+        scrutins publics, les positions de leurs groupes et partis, le parcours
+        des textes de loi, ainsi que les élus locaux de chaque territoire.
+    </p>
+    <p>
+        Le site ne produit aucune donnée politique : il reproduit et met en forme
+        les données publiées par les institutions, listées ci-dessous. Il
+        n'exprime aucune préférence partisane ; les partis sont classés par
+        sigle. En cas de divergence, la source officielle fait foi : chaque fiche
+        de loi ou de scrutin renvoie vers elle.
+    </p>
+    <p>
+        Les mêmes données sont proposées en libre accès, en lecture seule, par
+        une <a href="/api/docs/">API publique</a>.
+    </p>
+</section>
+
+<section id="sources">
+    <h2>Sources des données et licences</h2>
+    <p>
+        Les données sont importées automatiquement et régulièrement depuis les
+        jeux de données ouverts suivants. Une donnée peut donc avoir quelques
+        heures ou jours de retard sur sa source.
+    </p>
+    <dl class="liste-sources">
+        <dt><a href="https://data.assemblee-nationale.fr/" rel="noopener">Assemblée nationale — open data</a></dt>
+        <dd>Députés, mandats, groupes et commissions, scrutins publics et votes, dossiers législatifs, amendements, collaborateurs parlementaires, photos officielles.</dd>
+        <dd>Licence Ouverte / Open Licence (Etalab 2.0), sauf les photos officielles (© Assemblée nationale), dont la reproduction est soumise à l'accord préalable de l'Assemblée nationale : l'association lui a demandé cette autorisation et retirera les photos si elle la refuse.</dd>
+
+        <dt><a href="https://data.senat.fr/" rel="noopener">Sénat — open data</a> et <a href="https://www.senat.fr/" rel="noopener">senat.fr</a></dt>
+        <dd>Sénateurs, mandats et groupes, scrutins publics et votes, dossiers législatifs.</dd>
+        <dd>Licence Ouverte / Open Licence (Etalab 2.0).</dd>
+
+        <dt><a href="https://data.europarl.europa.eu/" rel="noopener">Parlement européen — portail open data</a> et <a href="https://oeil.europarl.europa.eu/" rel="noopener">Observatoire législatif</a></dt>
+        <dd>Eurodéputés élus en France, groupes politiques, votes par appel nominal, procédures législatives, photos officielles.</dd>
+        <dd>Réutilisation autorisée, photos comprises, sous réserve de l'intégrité des contenus et de la mention « © Union européenne – Source : Parlement européen ».</dd>
+
+        <dt><a href="https://www.data.gouv.fr/fr/datasets/repertoire-national-des-elus-1/" rel="noopener">Répertoire national des élus</a> — ministère de l'Intérieur</dt>
+        <dd>Élus municipaux, communautaires, départementaux et régionaux.</dd>
+        <dd>Licence Ouverte / Open Licence (Etalab 2.0).</dd>
+
+        <dt><a href="https://lannuaire.service-public.gouv.fr/" rel="noopener">Annuaire de l'administration</a> — DILA</dt>
+        <dd>Coordonnées des mairies, intercommunalités et conseils départementaux et régionaux.</dd>
+        <dd>Licence Ouverte / Open Licence (Etalab 2.0).</dd>
+
+        <dt><a href="https://www.insee.fr/fr/information/2560452" rel="noopener">Code officiel géographique</a> — INSEE</dt>
+        <dd>Liste et noms des communes, départements et régions.</dd>
+        <dd>Licence Ouverte / Open Licence (Etalab 2.0).</dd>
+
+        <dt><a href="https://geoservices.ign.fr/" rel="noopener">Géoplateforme</a> — IGN</dt>
+        <dd>Fond de carte (Plan IGN, orthophotos), contours administratifs (ADMIN EXPRESS, diffusés par Etalab) et service de recherche d'adresse.</dd>
+        <dd>Licence Ouverte / Open Licence (Etalab 2.0). © IGN-F/Géoportail.</dd>
+
+        <dt><a href="https://www.data.gouv.fr/" rel="noopener">data.gouv.fr</a></dt>
+        <dd>Contours des circonscriptions législatives, d'après le ministère de l'Intérieur.</dd>
+        <dd>Licence Ouverte / Open Licence (Etalab 2.0).</dd>
+
+        <dt><a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a></dt>
+        <dd>Contours des circonscriptions du Pacifique, de Saint-Barthélemy et de Saint-Martin, absents des jeux publics.</dd>
+        <dd>Open Database License (ODbL). © contributeurs OpenStreetMap.</dd>
+
+        <dt><a href="https://www.wikidata.org/" rel="noopener">Wikidata</a></dt>
+        <dd>Lien entre un élu et son article Wikipédia, quand il existe.</dd>
+        <dd>Domaine public (CC0).</dd>
+    </dl>
+</section>
+
+<section id="donnees-personnelles">
+    <h2>Données personnelles</h2>
+    <p>
+        Le responsable des traitements décrits ici est l'association
+        {{ editeur.association }}, joignable à l'adresse indiquée
+        <a href="#editeur">ci-dessus</a>.
+    </p>
+
+    <h3>Visiteurs du site</h3>
+    <p>
+        Le site se consulte sans compte. Il n'utilise ni mesure d'audience, ni
+        publicité, ni bouton de réseau social, ni police ou script chargé depuis
+        un service tiers. Les seuls cas où des informations vous concernant
+        sont traitées sont les suivants.
+    </p>
+    <dl>
+        <dt>Recherche d'adresse (« Trouver mes élus »)</dt>
+        <dd>
+            Le texte que vous saisissez est transmis par notre serveur au service
+            de recherche d'adresse de la Géoplateforme (IGN), sans votre adresse
+            IP, pour trouver le lieu correspondant. Il n'est pas enregistré par
+            Qui Vote Quoi.
+        </dd>
+        <dt>Bouton « me localiser »</dt>
+        <dd>
+            Seulement si vous cliquez et l'autorisez dans votre navigateur : votre
+            position est envoyée à notre serveur, puis à la Géoplateforme (IGN)
+            pour nommer la commune, afin de trouver vos élus. Elle n'est pas
+            enregistrée. Elle apparaît en revanche dans l'adresse de la page
+            (paramètres <code>lat</code> et <code>lon</code>) : évitez de partager
+            ce lien si vous ne souhaitez pas communiquer votre position.
+        </dd>
+        <dt>Fond de carte</dt>
+        <dd>
+            Les images du fond de carte sont chargées par votre navigateur
+            directement auprès de la Géoplateforme de l'IGN (établissement public
+            français), qui reçoit donc votre adresse IP, comme tout site que
+            vous consultez.
+        </dd>
+        <dt>API publique</dt>
+        <dd>
+            Pour éviter qu'un même client ne sature le service, le nombre de
+            requêtes est compté par adresse IP. Ce compteur est conservé en
+            mémoire pendant la seule durée de la fenêtre de limitation (une
+            minute), puis effacé.
+        </dd>
+        <dt>Journaux techniques</dt>
+        <dd>
+            Le serveur journalise, pour le diagnostic, la date, la page demandée,
+            le code de réponse et la durée de traitement. Il n'y enregistre ni
+            votre adresse IP, ni vos recherches.
+        </dd>
+    </dl>
+
+    <h3>Élus et personnes citées</h3>
+    <p>
+        Le site publie des données concernant les élus (identité, date et lieu
+        de naissance, photo officielle, mandats, fonctions, groupes et partis,
+        votes) et, pour les députés en mandat, le nom de leurs collaborateurs
+        parlementaires tel que publié par l'Assemblée nationale.
+    </p>
+    <ul>
+        <li>
+            <strong>Finalité</strong> : informer les citoyens sur l'activité de
+            leurs représentants et la fabrique de la loi.
+        </li>
+        <li>
+            <strong>Base légale</strong> : l'intérêt légitime (article 6.1.f du
+            RGPD) que constitue l'information du public sur la vie politique.
+            Les votes, qui révèlent des opinions politiques, sont des données
+            manifestement rendues publiques par les élus eux-mêmes dans
+            l'exercice de leur mandat (article 9.2.e du RGPD).
+        </li>
+        <li>
+            <strong>Source</strong> : les jeux de données officiels listés
+            <a href="#sources">ci-dessus</a>, publiés par les institutions au titre
+            de leurs obligations de transparence. Aucune donnée n'est collectée
+            auprès d'une autre source.
+        </li>
+        <li>
+            <strong>Destinataires</strong> : le public, sur ce site et par l'API.
+            Aucune donnée n'est vendue ni cédée. Les collaborateurs
+            parlementaires, qui ne sont pas des élus, sont écartés des moteurs de
+            recherche et ne figurent pas dans l'API.
+        </li>
+        <li>
+            <strong>Durée de conservation</strong> : les données sont mises à
+            jour à chaque import. L'historique des mandats et des votes est
+            conservé après la fin du mandat, pour son intérêt d'information et
+            d'archive de la vie publique.
+        </li>
+    </ul>
+</section>
+
+<section id="cookies">
+    <h2>Cookies et traceurs</h2>
+    <p>
+        Le site public ne dépose aucun cookie : aucun bandeau de consentement
+        n'est donc nécessaire. Seule l'interface d'administration, réservée à
+        l'équipe, utilise les cookies de session et de sécurité indispensables à
+        la connexion.
+    </p>
+    <p>
+        Si vous choisissez un thème clair ou sombre en bas de page, ce choix est
+        mémorisé dans le stockage local de votre navigateur (clé
+        <code>qvq-theme</code>), sans jamais être transmis à notre serveur. Cette
+        préférence d'affichage, demandée par vous, est exemptée de consentement
+        (article 82 de la loi Informatique et Libertés) ; revenir au thème
+        « Automatique » l'efface.
+    </p>
+</section>
+
+<section id="droits">
+    <h2>Vos droits</h2>
+    <p>
+        Vous disposez d'un droit d'accès, de rectification, d'effacement, de
+        limitation et d'opposition sur les données vous concernant (articles 15 à
+        21 du RGPD). Pour l'exercer, écrivez à l'adresse de contact
+        <a href="#editeur">ci-dessus</a>.
+    </p>
+    <p>
+        Une donnée inexacte reprise d'une source officielle est corrigée ici dès
+        qu'elle l'est à la source ; nous signaler une erreur d'import permet de la
+        corriger sans attendre. Une demande d'opposition d'un élu est examinée au
+        regard de l'intérêt du public à connaître l'activité de ses
+        représentants.
+    </p>
+    <p>
+        Si vous estimez, après nous avoir contactés, que vos droits ne sont pas
+        respectés, vous pouvez adresser une réclamation à la
+        <a href="https://www.cnil.fr/fr/plaintes" rel="noopener">CNIL</a>.
+    </p>
+</section>
+
+<section id="propriete">
+    <h2>Propriété intellectuelle et réutilisation</h2>
+    <p>
+        Le code source du site est publié sous licence MIT
+        (© {{ editeur.association }}). Les données affichées restent soumises aux
+        licences de leurs sources : vous pouvez les réutiliser, y compris par
+        l'API, en citant la source d'origine, et en respectant le partage à
+        l'identique de l'ODbL pour les contours issus d'OpenStreetMap.
+    </p>
+    <p>
+        Le site s'appuie sur des logiciels libres : Django, Pico CSS (MIT), htmx
+        (BSD 0-clause), Alpine.js (MIT), MapLibre GL JS (BSD 3-clause), Swagger UI
+        (Apache 2.0) et Redoc (MIT).
+    </p>
+</section>
+{% endblock %}

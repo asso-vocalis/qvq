@@ -25,9 +25,9 @@ annoncée, elle était muette avant.
                 {% for region in territoires.regions %}
                     <li>
                         <a href="?niveau=regions&amp;code={{ region.code }}"
-                           hx-get="{% url 'site:recherche-circonscription-territoire' %}?niveau=regions&amp;code={{ region.code }}"
-                           hx-target="#resultat-circonscription"
-                           hx-swap="innerHTML"
+                           data-hx-get="{% url 'site:recherche-circonscription-territoire' %}?niveau=regions&amp;code={{ region.code }}"
+                           data-hx-target="#resultat-circonscription"
+                           data-hx-swap="innerHTML"
                            data-suggestion-territoire="regions"
                            data-suggestion-emprise="{{ region.emprise }}">
                             {{ region.nom }}
@@ -45,9 +45,9 @@ annoncée, elle était muette avant.
                 {% for departement in territoires.departements %}
                     <li>
                         <a href="?niveau=departements&amp;code={{ departement.code }}"
-                           hx-get="{% url 'site:recherche-circonscription-territoire' %}?niveau=departements&amp;code={{ departement.code }}"
-                           hx-target="#resultat-circonscription"
-                           hx-swap="innerHTML"
+                           data-hx-get="{% url 'site:recherche-circonscription-territoire' %}?niveau=departements&amp;code={{ departement.code }}"
+                           data-hx-target="#resultat-circonscription"
+                           data-hx-swap="innerHTML"
                            data-suggestion-territoire="departements"
                            data-suggestion-emprise="{{ departement.emprise }}">
                             {{ departement.nom }}
@@ -65,9 +65,9 @@ annoncée, elle était muette avant.
                 {% for commune in territoires.communes %}
                     <li>
                         <a href="?niveau=communes&amp;code={{ commune.code }}"
-                           hx-get="{% url 'site:recherche-circonscription-territoire' %}?niveau=communes&amp;code={{ commune.code }}"
-                           hx-target="#resultat-circonscription"
-                           hx-swap="innerHTML"
+                           data-hx-get="{% url 'site:recherche-circonscription-territoire' %}?niveau=communes&amp;code={{ commune.code }}"
+                           data-hx-target="#resultat-circonscription"
+                           data-hx-swap="innerHTML"
                            data-suggestion-territoire="communes"
                            data-suggestion-emprise="{{ commune.emprise }}">
                             {{ commune.nom }}
@@ -92,9 +92,9 @@ annoncée, elle était muette avant.
                         serveur, déjà connu à ce stade.
                         {% endcomment %}
                         <a href="?lat={{ suggestion.geometry.coordinates.1|unlocalize }}&amp;lon={{ suggestion.geometry.coordinates.0|unlocalize }}&amp;citycode={{ suggestion.properties.citycode }}"
-                           hx-get="{% url 'site:recherche-circonscription-point' %}?lat={{ suggestion.geometry.coordinates.1|unlocalize }}&amp;lon={{ suggestion.geometry.coordinates.0|unlocalize }}&amp;citycode={{ suggestion.properties.citycode }}"
-                           hx-target="#resultat-circonscription"
-                           hx-swap="innerHTML"
+                           data-hx-get="{% url 'site:recherche-circonscription-point' %}?lat={{ suggestion.geometry.coordinates.1|unlocalize }}&amp;lon={{ suggestion.geometry.coordinates.0|unlocalize }}&amp;citycode={{ suggestion.properties.citycode }}"
+                           data-hx-target="#resultat-circonscription"
+                           data-hx-swap="innerHTML"
                            data-suggestion-lat="{{ suggestion.geometry.coordinates.1|unlocalize }}"
                            data-suggestion-lon="{{ suggestion.geometry.coordinates.0|unlocalize }}"
                            data-suggestion-type="{{ suggestion.properties.type }}">

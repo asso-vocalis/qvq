@@ -2,7 +2,7 @@
 Formulaire de recherche d'élus : partagé entre
 site/recherche_circonscription.html (page dédiée) et site/accueil.html (hero,
 depuis la refonte graphique de l'accueil) pour ne pas dupliquer le markup htmx.
-Le div #suggestions cible de hx-target est ici, à côté du champ ; l'appelant
+Le div #suggestions cible de data-hx-target est ici, à côté du champ ; l'appelant
 fournit le champ #carte et #resultat-circonscription séparément (voir
 _recherche_circonscription_carte.html), la carte n'a pas besoin d'être
 visuellement adjacente au formulaire pour que le JS (site/js/
@@ -34,10 +34,10 @@ annoncée aux lecteurs d'écran, elle était muette.
 <form class="recherche-territoire"
       method="get"
       action="{% url 'site:recherche-circonscription' %}"
-      hx-get="{% url 'site:recherche-territoire' %}"
-      hx-trigger="input changed delay:300ms from:find input[name='q'], submit"
-      hx-target="#suggestions"
-      hx-swap="innerHTML">
+      data-hx-get="{% url 'site:recherche-territoire' %}"
+      data-hx-trigger="input changed delay:300ms from:find input[name='q'], submit"
+      data-hx-target="#suggestions"
+      data-hx-swap="innerHTML">
     {% comment %}
     `role="combobox"` + `aria-expanded` : le champ commande une liste de
     suggestions qui s'ouvre dessous. Sans ces attributs, un lecteur d'écran
@@ -56,7 +56,7 @@ annoncée aux lecteurs d'écran, elle était muette.
     (« Où suis-je ? ») reste sur la ligne suivante.
     {% endcomment %}
     <div class="recherche-ligne">
-        <input type="search" id="adresse-recherche" name="q"
+        <input type="text" id="adresse-recherche" name="q"
                role="combobox"
                aria-expanded="false"
                aria-controls="suggestions"
@@ -79,9 +79,9 @@ annoncée aux lecteurs d'écran, elle était muette.
 <details class="recherche-pays">
     <summary>Vous vivez à l'étranger&nbsp;?</summary>
     <form action="{% url 'site:recherche-circonscription-pays' %}"
-          hx-get="{% url 'site:recherche-circonscription-pays' %}"
-          hx-trigger="change"
-          hx-target="#resultat-circonscription">
+          data-hx-get="{% url 'site:recherche-circonscription-pays' %}"
+          data-hx-trigger="change"
+          data-hx-target="#resultat-circonscription">
         <label for="pays-residence">
             Pays de résidence
             <select id="pays-residence" name="pays">

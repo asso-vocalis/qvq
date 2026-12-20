@@ -1,5 +1,5 @@
 {% if htmx %}<title>{{ titre_page }} — Qui Vote Quoi</title>
-<p id="parti-annonce" class="visuellement-masque" role="status" hx-swap-oob="true">{{ annonce }}</p>{% endif %}
+<p id="parti-annonce" class="visuellement-masque" role="status" data-hx-swap-oob="true">{{ annonce }}</p>{% endif %}
 {% comment %}
 Fragment de /partis/ (voir parti_liste.html) : rendu seul pour une requête
 htmx, page complète sinon — même modèle que la liste des élus. Onglets,
@@ -10,7 +10,7 @@ les partis qui y ont un élu en mandat, sans pastille (redondante) ;
 « Anciens partis », sans élu en mandat, montre les chambres où ils ont
 siégé, d'après l'historique.
 {% endcomment %}
-<div id="parti-liste" hx-boost="true" hx-target="#parti-page" hx-push-url="true">
+<div id="parti-liste" data-hx-boost="true" data-hx-target="#parti-page" data-hx-push-url="true">
 <nav class="onglets" aria-label="Chambres et anciens partis">
     <ul>
         {% for onglet in onglets %}
@@ -25,7 +25,7 @@ siégé, d'après l'historique.
 <table class="tableau-partis">
     <caption class="visuellement-masque">Partis — {{ onglet_actif_libelle }}</caption>
     <thead>{% include "site/_entetes_triables.html" %}</thead>
-    <tbody hx-boost="false">
+    <tbody data-hx-boost="false">
         {% for parti in partis %}
         <tr>
             <th scope="row">

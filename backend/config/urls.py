@@ -39,5 +39,10 @@ urlpatterns = [
     path("api/docs/", SpectacularSwaggerView.as_view(url_name="schema"), name="swagger-ui"),
     # Redoc en plus de Swagger : lecture plus confortable pour une doc publique
     # consultée sans forcément vouloir exécuter des requêtes.
-    path("api/redoc/", SpectacularRedocView.as_view(url_name="schema"), name="redoc"),
+    # Gabarit dérivé : celui de drf-spectacular charge Google Fonts.
+    path(
+        "api/redoc/",
+        SpectacularRedocView.as_view(url_name="schema", template_name="site/api_redoc.html"),
+        name="redoc",
+    ),
 ]

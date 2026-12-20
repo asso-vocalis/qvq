@@ -1,0 +1,49 @@
+{% extends "site/base.html" %}
+
+{% block title %}Plan du site{% endblock %}
+{% block meta_description %}Plan du site Qui Vote Quoi : toutes les rubriques et pages d'information.{% endblock %}
+
+{% block content %}
+{% comment %}
+Second système de navigation après le menu principal (RGAA 12.1). Toute
+nouvelle rubrique ou page d'information s'ajoute ici.
+{% endcomment %}
+<h1>Plan du site</h1>
+<ul>
+    <li><a href="{% url 'site:accueil' %}">Accueil</a></li>
+    <li><a href="{% url 'site:recherche-circonscription' %}">Trouver mes élus</a></li>
+    <li><a href="{% url 'site:loi-liste' %}">Lois</a></li>
+    <li><a href="{% url 'site:scrutin-liste' %}">Scrutins</a></li>
+    <li><a href="{% url 'site:elu-liste' %}">Élus</a></li>
+    <li><a href="{% url 'site:parti-liste' %}">Partis</a></li>
+    <li>
+        <a href="{% url 'site:comprendre' %}">Comprendre le site</a>
+        <ul>
+            <li><a href="{% url 'site:comprendre' %}#lire">Comment lire le site</a></li>
+            <li><a href="{% url 'site:comprendre' %}#transparence">Transparence</a></li>
+            <li><a href="{% url 'site:comprendre' %}#neutralite">Neutralité</a></li>
+            <li><a href="{% url 'site:comprendre' %}#presentation">Règles de présentation</a></li>
+            <li><a href="{% url 'site:comprendre' %}#calculs">Règles de calcul</a></li>
+            <li><a href="{% url 'site:comprendre' %}#limites">Limites connues</a></li>
+        </ul>
+    </li>
+    <li><a href="{% url 'site:etat-donnees' %}">État des données</a></li>
+    <li>
+        API publique
+        <ul>
+            <li><a href="{% url 'swagger-ui' %}">Documentation interactive (Swagger)</a></li>
+            <li><a href="{% url 'redoc' %}">Documentation de référence (Redoc)</a></li>
+        </ul>
+    </li>
+    <li>
+        <a href="{% url 'site:mentions-legales' %}">Mentions légales</a>
+        <ul>
+            <li><a href="{% url 'site:mentions-legales' %}#sources">Sources des données et licences</a></li>
+            <li><a href="{% url 'site:mentions-legales' %}#donnees-personnelles">Données personnelles</a></li>
+            <li><a href="{% url 'site:mentions-legales' %}#cookies">Cookies et traceurs</a></li>
+        </ul>
+    </li>
+    <li><a href="{% url 'site:accessibilite' %}">Accessibilité</a></li>
+    <li><a href="{% url 'site:plan-du-site' %}" aria-current="page">Plan du site</a></li>
+</ul>
+{% endblock %}

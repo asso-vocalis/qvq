@@ -1,5 +1,5 @@
 {% load l10n %}{% if htmx %}<title>{{ titre_page }} — Qui Vote Quoi</title>
-<p id="scrutin-votes-annonce" class="visuellement-masque" role="status" hx-swap-oob="true">{{ annonce }}</p>{% endif %}
+<p id="scrutin-votes-annonce" class="visuellement-masque" role="status" data-hx-swap-oob="true">{{ annonce }}</p>{% endif %}
 {% comment %}
 Répartition et votes d'un scrutin (voir scrutin_detail.html), remplacés
 ensemble pour que le filtre choisi reste marqué dans la répartition.
@@ -10,7 +10,7 @@ résultat n'est qu'un raccourci à la souris : sa légende porte les liens.
 Le tableau par parti donne les chiffres en clair ; ses barres, décoratives,
 ne disent que les proportions.
 {% endcomment %}
-<div id="scrutin-repartition" hx-boost="true" hx-target="#scrutin-votes" hx-swap="innerHTML show:#scrutin-votes-titre:top" hx-push-url="true">
+<div id="scrutin-repartition" data-hx-boost="true" data-hx-target="#scrutin-votes" data-hx-swap="innerHTML show:#scrutin-votes-titre:top" data-hx-push-url="true">
 <h2>Résultat</h2>
 <div class="repartition-votes" aria-hidden="true">
     {% for part in repartition %}{% if part.nombre %}<a class="repartition-{{ part.cle }}" style="flex-grow: {{ part.nombre|unlocalize }}" href="{% if part.active %}{% querystring position=None page=None %}{% else %}{% querystring position=part.code page=None %}{% endif %}" tabindex="-1" title="{{ part.libelle }} : {{ part.nombre }}"></a>{% endif %}{% endfor %}
@@ -32,7 +32,7 @@ ne disent que les proportions.
     (tri_partis, ordre_partis) pour ne pas toucher au tri des votes. Le tri
     reste sur place (show:none) : le focus revient à l'en-tête de même id.
     {% endcomment %}
-    <thead hx-swap="innerHTML show:none">
+    <thead data-hx-swap="innerHTML show:none">
         <tr>
             {% for colonne in colonnes_partis %}
             <th scope="col"{% if colonne.aria_sort %} aria-sort="{{ colonne.aria_sort }}"{% endif %}><a class="tri-colonne" id="tri-partis-{{ colonne.cle }}" href="{% querystring tri_partis=colonne.cle ordre_partis=colonne.ordre_suivant %}">{{ colonne.libelle }}{% if colonne.cle == "effectif" %}<span class="visuellement-masque"> du parti à la date du scrutin</span>{% endif %}<span class="tri-indicateur" aria-hidden="true">{% if colonne.aria_sort == "ascending" %}▲{% elif colonne.aria_sort == "descending" %}▼{% else %}↕{% endif %}</span><span class="visuellement-masque"> : trier par ordre {{ colonne.ordre_suivant_libelle }}</span></a></th>
@@ -70,7 +70,7 @@ ici, « Absent » désigne un eurodéputé en mandat à la date du scrutin dont 
 source ne recense ni vote pour, ni contre, ni abstention.</small></p>
 {% endif %}
 <form id="scrutin-votes-filtres" class="filtres" action="{% url 'site:scrutin-detail' scrutin.slug %}" method="get"
-      hx-get="{% url 'site:scrutin-detail' scrutin.slug %}" hx-trigger="input delay:300ms" hx-target="#scrutin-votes" hx-push-url="true">
+      data-hx-get="{% url 'site:scrutin-detail' scrutin.slug %}" data-hx-trigger="input delay:300ms" data-hx-target="#scrutin-votes" data-hx-push-url="true">
     {% for cle, valeur in caches_filtres %}<input type="hidden" name="{{ cle }}" value="{{ valeur }}">{% endfor %}
     <label for="vote-recherche">
         Rechercher le vote d'un élu
@@ -101,14 +101,14 @@ source ne recense ni vote pour, ni contre, ni abstention.</small></p>
     <noscript><button type="submit">Afficher</button></noscript>
 </form>
 
-<div id="scrutin-votes-liste" hx-boost="true" hx-target="#scrutin-votes" hx-swap="innerHTML show:#scrutin-votes-titre:top" hx-push-url="true">
+<div id="scrutin-votes-liste" data-hx-boost="true" data-hx-target="#scrutin-votes" data-hx-swap="innerHTML show:#scrutin-votes-titre:top" data-hx-push-url="true">
 {% if votes_filtres %}
 <h3 id="scrutin-votes-resultats" class="visuellement-masque" tabindex="-1"{% if focus_resultats %} autofocus{% endif %}>Votes{% if is_paginated %}, page {{ page_obj.number }} sur {{ page_obj.paginator.num_pages }}{% endif %}</h3>
 <div class="tableau-defilant">
 <table class="tableau-votes">
     <caption class="visuellement-masque">Votes des élus{% if is_paginated %}, page {{ page_obj.number }} sur {{ page_obj.paginator.num_pages }}{% endif %}</caption>
     <thead>{% include "site/_entetes_triables.html" %}</thead>
-    <tbody hx-boost="false">
+    <tbody data-hx-boost="false">
         {% for vote in votes_filtres %}
         <tr>
             <th scope="row"><a href="{% url 'site:elu-detail' vote.elu.slug %}">{{ vote.elu.prenom }} {{ vote.elu.nom }}</a></th>

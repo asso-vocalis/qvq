@@ -213,7 +213,7 @@ class EluListQuerysetTests(SimpleTestCase):
 class TemplateFragmentHtmxTests(SimpleTestCase):
     """Contrat htmx : une requête htmx ne doit jamais recevoir la page entière.
 
-    Les filtres des pages de liste, mais aussi la pagination (liens `hx-boost`,
+    Les filtres des pages de liste, mais aussi la pagination (liens `data-hx-boost`,
     voir `_elu_liste_fragment.html`) échangent le fragment renvoyé dans la page :
     si la vue répondait la page complète, le HTML s'imbriquerait dans lui-même
     à chaque changement de filtre ou de page.
@@ -550,12 +550,12 @@ class CarteHtmlContratTests(SimpleTestCase):
         )
 
         # `href="#"`: sans JavaScript, le clic ne menait nulle part. Le lien
-        # doit porter les coordonnées vers la page de recherche, `hx-get`
+        # doit porter les coordonnées vers la page de recherche, `data-hx-get`
         # restant présent pour le chemin htmx.
         href = re.search(r'<a href="([^"]+)"', html).group(1)
         self.assertIn("lat=48.58", href)
         self.assertIn("lon=7.75", href)
-        self.assertIn('hx-get="/circonscriptions/point/', html)
+        self.assertIn('data-hx-get="/circonscriptions/point/', html)
 
 
 class FichePointLieuTests(SimpleTestCase):

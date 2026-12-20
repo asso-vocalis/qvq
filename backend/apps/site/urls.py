@@ -1,4 +1,6 @@
+from django.conf import settings
 from django.urls import path
+from django.views.generic import TemplateView
 
 from . import views
 
@@ -6,6 +8,33 @@ app_name = "site"
 
 urlpatterns = [
     path("", views.AccueilView.as_view(), name="accueil"),
+    path(
+        "mentions-legales/",
+        TemplateView.as_view(
+            template_name="site/mentions_legales.html",
+            extra_context={"editeur": settings.MENTIONS_LEGALES},
+        ),
+        name="mentions-legales",
+    ),
+    path("etat-des-donnees/", views.etat_donnees, name="etat-donnees"),
+    path(
+        "comprendre/",
+        TemplateView.as_view(template_name="site/comprendre.html"),
+        name="comprendre",
+    ),
+    path(
+        "accessibilite/",
+        TemplateView.as_view(
+            template_name="site/accessibilite.html",
+            extra_context={"editeur": settings.MENTIONS_LEGALES},
+        ),
+        name="accessibilite",
+    ),
+    path(
+        "plan-du-site/",
+        TemplateView.as_view(template_name="site/plan_du_site.html"),
+        name="plan-du-site",
+    ),
     path("elus/", views.EluListView.as_view(), name="elu-liste"),
     path("elus/<slug:slug>/", views.EluDetailView.as_view(), name="elu-detail"),
     path("elus/<slug:slug>/collaborateurs/", views.collaborateurs_elu, name="elu-collaborateurs"),

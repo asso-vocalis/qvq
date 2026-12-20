@@ -1,0 +1,237 @@
+{% extends "site/base.html" %}
+
+{% block title %}Comprendre le site{% endblock %}
+{% block meta_description %}Comment lire Qui Vote Quoi : d'où viennent les données, comment elles s'articulent, nos règles de neutralité, de tri et de calcul.{% endblock %}
+
+{% block content %}
+{% comment %}
+Chaque règle énoncée ici décrit un comportement du code (tri par défaut des
+listes, calculs de apps/site/views/). En modifier un impose de mettre cette
+page à jour : une méthode publiée qui diffère de la méthode appliquée
+ruinerait la confiance qu'elle doit établir.
+{% endcomment %}
+<h1>Comprendre le site</h1>
+<p>
+    Qui Vote Quoi rassemble les votes publics de vos représentants pour que
+    chacun puisse les consulter, les comparer et les vérifier. Cette page
+    explique comment lire le site, d'où viennent les données et quelles règles
+    nous appliquons pour les présenter.
+</p>
+
+<nav class="sommaire-page" aria-label="Sommaire de la page">
+    <ul>
+        <li><a href="#lire">Comment lire le site</a></li>
+        <li><a href="#transparence">Transparence</a></li>
+        <li><a href="#neutralite">Neutralité</a></li>
+        <li><a href="#presentation">Règles de présentation</a></li>
+        <li><a href="#calculs">Règles de calcul</a></li>
+        <li><a href="#limites">Limites connues</a></li>
+    </ul>
+</nav>
+
+<section id="lire">
+    <h2>Comment lire le site</h2>
+    {% include "site/_schema_lecture.html" %}
+    <p>
+        Au Parlement, un <strong>texte de loi</strong> est examiné au fil de
+        plusieurs <strong>scrutins publics</strong> : sur chaque amendement,
+        chaque article, puis sur l'ensemble du texte. À chaque scrutin, la
+        source officielle publie la <strong>position de chaque élu</strong>.
+        Le site part de ces votes et les présente dans tous les sens :
+    </p>
+    <ul>
+        <li>une <a href="{% url 'site:loi-liste' %}">loi</a> montre son parcours et tous ses scrutins ;</li>
+        <li>un <a href="{% url 'site:scrutin-liste' %}">scrutin</a> montre son résultat, la répartition par parti et le vote de chaque élu ;</li>
+        <li>un <a href="{% url 'site:elu-liste' %}">élu</a> montre ses mandats, sa présence et tous ses votes ;</li>
+        <li>un <a href="{% url 'site:parti-liste' %}">parti</a> montre ses membres ;</li>
+        <li>la <a href="{% url 'site:recherche-circonscription' %}">carte</a> trouve les élus d'une adresse.</li>
+    </ul>
+</section>
+
+<section id="transparence">
+    <h2>Transparence</h2>
+    <ul>
+        <li>
+            <strong>Uniquement des données officielles.</strong> Tout ce qui est
+            affiché vient des jeux de données ouverts des institutions
+            (<a href="{% url 'site:mentions-legales' %}#sources">liste des sources et licences</a>).
+            Les fiches de loi et de scrutin renvoient vers la page officielle
+            correspondante : en cas de doute, la source fait foi.
+        </li>
+        <li>
+            <strong>Aucun texte rédigé ni généré.</strong> Le site ne résume
+            pas les lois et n'utilise pas d'intelligence artificielle : les
+            seuls textes affichés sont ceux des institutions.
+        </li>
+        <li>
+            <strong>Fraîcheur visible.</strong> Les imports sont automatiques ;
+            le bas de chaque page donne l'heure de la dernière mise à jour et
+            signale toute erreur ; l'<a href="{% url 'site:etat-donnees' %}">état des données</a>
+            détaille chaque source.
+        </li>
+        <li>
+            <strong>Méthode publique.</strong> Les règles ci-dessous décrivent
+            exactement les tris et calculs appliqués par le site. Les données
+            sont réutilisables par l'<a href="/api/docs/">API publique</a>.
+        </li>
+    </ul>
+</section>
+
+<section id="neutralite">
+    <h2>Neutralité</h2>
+    <ul>
+        <li>
+            <strong>Pas de note ni de classement des élus.</strong> Le site
+            montre ce qu'un élu a voté ; il ne dit pas si c'était bien voter.
+        </li>
+        <li>
+            <strong>Pas d'ordre politique dans les listes.</strong> Les partis
+            sont classés par ordre alphabétique, jamais de la gauche à la droite
+            ni par taille.
+        </li>
+        <li>
+            <strong>La gauche et la droite seulement pour figurer la salle.</strong>
+            L'hémicycle d'un scrutin et l'échiquier de l'accueil placent les
+            groupes comme dans l'assemblée. Aucune source officielle ne classe
+            les groupes sur cet axe : cette position est saisie par l'équipe,
+            d'après l'usage courant, et ne sert qu'à ces deux figures.
+        </li>
+        <li>
+            <strong>Des couleurs qui ne sont pas les nôtres.</strong> La couleur
+            d'un parti est celle que publie l'Assemblée nationale ; un groupe du
+            Sénat ou du Parlement européen prend celle de la même famille à
+            l'Assemblée, jamais une couleur inventée.
+        </li>
+        <li>
+            <strong>Les mêmes règles pour tous.</strong> Aucun élu ni parti n'est
+            mis en avant ; un même calcul s'applique à chacun, sur la même période.
+        </li>
+    </ul>
+</section>
+
+<section id="presentation">
+    <h2>Règles de présentation</h2>
+    <p>
+        L'ordre alphabétique ignore les accents et les majuscules : « Éblé »
+        se range à E, « de Rugy » à D. Chaque colonne d'un tableau peut être
+        triée dans les deux sens ; voici l'ordre par défaut.
+    </p>
+    <table>
+        <caption class="visuellement-masque">Ordre par défaut de chaque liste</caption>
+        <thead>
+            <tr><th scope="col">Liste</th><th scope="col">Ordre par défaut</th></tr>
+        </thead>
+        <tbody>
+            <tr><td>Élus (députés, sénateurs, eurodéputés)</td><td>Nom puis prénom, de A à Z</td></tr>
+            <tr><td>Élus locaux</td><td>Lieu (commune, département…), puis nom de A à Z</td></tr>
+            <tr><td>Partis</td><td>Nom, de A à Z</td></tr>
+            <tr><td>Répartition des votes d'un scrutin par parti</td><td>Sigle, de A à Z</td></tr>
+            <tr><td>Votes d'un scrutin</td><td>Nom de l'élu, de A à Z</td></tr>
+            <tr><td>Scrutins</td><td>Du plus récent au plus ancien</td></tr>
+            <tr><td>Lois</td><td>Dernière activité (étape ou scrutin), de la plus récente à la plus ancienne</td></tr>
+        </tbody>
+    </table>
+    <p>
+        Une position de vote est toujours indiquée par une couleur, une icône
+        et un mot, jamais par la couleur seule.
+    </p>
+</section>
+
+<section id="calculs">
+    <h2>Règles de calcul</h2>
+    <dl>
+        <dt>Parti d'un élu</dt>
+        <dd>
+            Dans un scrutin, chaque élu est compté avec le parti auquel il
+            appartenait <em>le jour du vote</em> : un changement de groupe en
+            cours de mandat ne réécrit pas le passé.
+        </dd>
+
+        <dt>Résultat d'un scrutin, statut d'une loi</dt>
+        <dd>
+            Le résultat (adopté, rejeté) est celui que publie l'assemblée. Le
+            statut d'une loi vient de son parcours officiel ; à défaut, du dernier
+            vote sur l'ensemble du texte.
+        </dd>
+
+        <dt>Absents</dt>
+        <dd>
+            Le Sénat publie la liste des sénateurs qui n'ont pas pris part au
+            vote. L'Assemblée nationale et le Parlement européen ne publient que
+            ceux qui ont voté : un élu en mandat qui n'y figure pas est compté
+            absent. Ces absences sont <em>déduites</em> et signalées comme
+            telles.
+        </dd>
+
+        <dt>Taux de présence</dt>
+        <dd>
+            Part des scrutins de la période où l'élu a pris part au vote, sur
+            toute la législature, depuis le début de son mandat, sans choisir de
+            fenêtre plus favorable. À l'Assemblée, la présence aux seuls scrutins
+            solennels (les grands votes annoncés à l'avance) est donnée à côté :
+            la plupart des scrutins portent sur des amendements, à toute heure
+            des débats, et le chiffre global y est mécaniquement plus bas. La
+            moyenne de l'assemblée est affichée pour comparaison. Les motions de
+            censure, où seuls les votes « pour » sont recensés, en sont exclues.
+        </dd>
+
+        <dt>Accord avec son groupe</dt>
+        <dd>
+            Part des scrutins où l'élu a voté comme la majorité des autres
+            membres de son groupe. Ne comptent que ses votes exprimés (pour,
+            contre, abstention), et seulement les scrutins où son groupe a une
+            position majoritaire : une égalité n'en désigne pas.
+        </dd>
+
+        <dt>Vote par délégation</dt>
+        <dd>
+            Un vote exprimé par un collègue au nom de l'élu est signalé quand la
+            source le publie (Assemblée nationale) ; ailleurs, le site ne
+            l'affirme ni ne le dément.
+        </dd>
+
+        <dt>Mesures phares d'une loi</dt>
+        <dd>
+            Parmi les scrutins d'un texte, ceux où l'écart entre « pour » et
+            « contre » a été le plus faible : les plus disputés. C'est un simple
+            décompte des votes, sans interprétation du contenu.
+        </dd>
+
+        <dt>Thématiques</dt>
+        <dd>
+            Une liste fixe de thèmes (finances, santé, sécurité…), attribués à
+            un texte automatiquement d'après des mots-clés de son titre. Un texte
+            peut en avoir plusieurs.
+        </dd>
+
+        <dt>Couleur d'un territoire sur la carte</dt>
+        <dd>
+            Celle du parti qui compte le plus de parlementaires parmi ceux du
+            territoire (députés, et sénateurs pour les départements et régions).
+            Les élus locaux n'ont pas de parti dans les données officielles : une
+            commune prend la couleur de son député, pas de son maire. Les élus
+            sans groupe sont comptés, mais ne colorent jamais un territoire.
+        </dd>
+    </dl>
+</section>
+
+<section id="limites">
+    <h2>Limites connues</h2>
+    <ul>
+        <li>
+            Seuls les <strong>scrutins publics</strong> sont connus : un texte
+            adopté à main levée n'a pas de vote nominatif à afficher.
+        </li>
+        <li>
+            Une donnée peut avoir quelques heures ou jours de retard sur sa
+            source ; l'<a href="{% url 'site:etat-donnees' %}">état des données</a>
+            le dit.
+        </li>
+        <li>
+            Une erreur dans une source officielle se retrouve ici. Vous pouvez
+            nous la signaler (<a href="{% url 'site:mentions-legales' %}#editeur">contact</a>) :
+            nous corrigeons tout défaut d'import.
+        </li>
+    </ul>
+</section>
+{% endblock %}

@@ -34,7 +34,7 @@ complètes générées côté serveur (templates Django classiques), plutôt qu'
   `EluListView`/`LoiListView.get_template_names` et les fragments
   `_elu_liste_fragment.html`/`_loi_liste_fragment.html`), vendored en un seul
   fichier JS, sans build ni dépendance npm. La pagination est un simple
-  `hx-boost` sur le `<nav class="pagination-liste">` : les liens gardent leur
+  `data-hx-boost` sur le `<nav class="pagination-liste">` : les liens gardent leur
   `href` complet (donc utilisables sans JavaScript) et la vue renvoie le même
   fragment que pour un filtre, grâce à la détection de `HX-Request`.
 - **Alpine.js vendored** (`static/site/js/alpine.min.js`) pour ce que htmx ne
@@ -284,6 +284,22 @@ sans `--reload` : sans cela, modifier un template n'était visible qu'après un
 Pas de service nginx dédié : pour le volume de trafic attendu d'un site de cette
 taille, Django+WhiteNoise sert les statiques efficacement sans brique
 d'infrastructure supplémentaire à opérer.
+
+Aucune ressource tierce (CDN, police, script) n'est chargée par les pages, y
+compris la doc d'API : Swagger UI et Redoc viennent de
+`drf-spectacular-sidecar`, servis comme les autres statiques. Seule exception,
+les tuiles du fond de carte IGN. Raison et inventaire : `docs/audit-cnil.md`.
+
+La méthode est publiée sur `/comprendre/` (`site/comprendre.html`) : tri par
+défaut de chaque liste, règles de calcul (absences déduites, présence,
+accord avec le groupe, mesures phares, couleur de la carte) et règles de
+neutralité. Ce texte décrit le code : changer un tri par défaut ou un calcul
+impose de le mettre à jour dans la même merge request.
+
+La déclaration d'accessibilité est publiée sur `/accessibilite/`
+(`site/accessibilite.html`) et annoncée par la mention « Accessibilité : … »
+du pied de page. Elle résume la grille RGAA 4.1.2 de `docs/audit-rgaa.md` :
+corriger une non-conformité met à jour les trois ensemble.
 
 ### Image immuable : le site sert l'image, pas le code de l'hôte
 
@@ -1960,6 +1976,15 @@ vue ni de modèle à écrire côté projet.
   à ce projet). Résultat : une `PeriodicTask` nommée `celery.backend_cleanup`
   apparaît dans `/admin/django_celery_beat/periodictask/` sans qu'aucune
   migration de ce projet ne l'ait créée — normal, pas un bug.
+
+Ce même historique alimente l'« État des données » affiché en bas de chaque
+page (`apps/site/views/etat_donnees.py`) : dernier résultat de chaque
+`PeriodicTask` active, regroupé par source d'après le nom de la
+planification. Chargé par htmx après la page plutôt que calculé à chaque
+rendu, et mis en cache jusqu'à la fin de la tâche suivante (le cache est vidé
+après chaque tâche, voir « Cache applicatif »). Un import mensuel perd son
+résultat avant le suivant (`result_expires`) : la date vient alors de
+`last_run_at` de Beat, avec un résultat affiché « non conservé ».
 
 ## Pourquoi les secrets Docker plutôt que des variables d'environnement en clair
 

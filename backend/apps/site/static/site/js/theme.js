@@ -4,7 +4,7 @@
  *   1. au chargement, dans le <head> AVANT le premier rendu, pour poser le
  *      thème avant la première peinture — sans quoi le navigateur afficherait
  *      une fraction de seconde le thème par défaut avant de le corriger ;
- *   2. par le sélecteur de thème du pied de page (Alpine, x-data/x-model).
+ *   2. par le sélecteur de thème du pied de page (Alpine, data-x-data/data-x-model).
  *
  * Pourquoi résoudre la préférence système en JavaScript plutôt que de laisser
  * faire Pico (`@media (prefers-color-scheme: dark)` sur `:root:not([data-theme])`,

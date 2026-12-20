@@ -74,15 +74,15 @@ L'info-bulle (Alpine) suit la souris ou le doigt : décorative, ses données
 {% endcomment %}
 <section class="hemicycle" aria-labelledby="hemicycle-titre">
     <h2 id="hemicycle-titre">Hémicycle</h2>
-    <figure x-data="{ bulle: null, montrer(e) { const c = e.target.closest('circle'); if (!c) { this.bulle = null; return; } const r = c.getBoundingClientRect(), f = e.currentTarget.closest('figure').getBoundingClientRect(); this.bulle = { ...c.dataset, x: Math.min(Math.max(r.left + r.width / 2 - f.left, 150), f.width - 150), y: r.top - f.top }; } }">
-        <svg viewBox="-105 -105 210 110" role="img" aria-labelledby="hemicycle-resume" @pointerover="montrer($event)" @pointerleave="bulle = null">
+    <figure data-x-on:keydown.escape.window="bulle = null" data-x-data="{ bulle: null, montrer(e) { const c = e.target.closest('circle'); if (!c) { this.bulle = null; return; } const r = c.getBoundingClientRect(), f = e.currentTarget.closest('figure').getBoundingClientRect(); this.bulle = { ...c.dataset, x: Math.min(Math.max(r.left + r.width / 2 - f.left, 150), f.width - 150), y: r.top - f.top }; } }">
+        <svg viewBox="-105 -105 210 110" role="img" aria-labelledby="hemicycle-resume" data-x-on:pointerover="montrer($event)" data-x-on:pointerleave="bulle = null">
             <title id="hemicycle-resume">Hémicycle du scrutin : {% for part in repartition %}{{ part.nombre }} {{ part.libelle|lower }}, {% endfor %}{{ sans_vote }} siège{{ sans_vote|pluralize }} sans vote enregistré{% if delegations %} ; {{ delegations }} vote{{ delegations|pluralize }} par délégation{% endif %}.</title>
             {% for siege in hemicycle.sieges %}<circle cx="{{ siege.x }}" cy="{{ siege.y }}" r="{{ hemicycle.rayon }}" class="siege-{{ siege.cle }}{% if siege.par_delegation %} siege-delegation{% endif %}" data-cle="{{ siege.cle }}"{% if siege.par_delegation %} data-delegation="1"{% endif %} data-nom="{% if siege.elu %}{{ siege.elu.prenom }} {{ siege.elu.nom }}{% else %}Siège sans élu recensé{% endif %}" data-parti="{% if siege.parti %}{{ siege.parti.sigle }} — {{ siege.parti.nom }}{% elif siege.elu %}Non rattaché{% endif %}" data-vote="{% if siege.position %}{{ siege.libelle }}{% elif siege.elu %}Pas de vote enregistré{% endif %}" data-siege="{{ siege.siege|default_if_none:'' }}"></circle>{% endfor %}
         </svg>
-        <div class="hemicycle-bulle" x-show="bulle" x-cloak :style="bulle && `left: ${bulle.x}px; top: ${bulle.y}px`" aria-hidden="true">
-            <strong x-text="bulle?.nom"></strong>
-            <span class="hemicycle-bulle-parti" x-show="bulle?.parti" x-text="bulle?.parti"></span>
-            <span x-show="bulle?.vote"><span class="repere" :class="'repartition-' + bulle?.cle"></span><span x-text="bulle?.vote"></span><span x-show="bulle?.delegation"> · par délégation</span><span x-show="bulle?.siege" x-text="' · siège ' + bulle?.siege"></span></span>
+        <div class="hemicycle-bulle" data-x-show="bulle" data-x-cloak data-x-bind:style="bulle ? { left: bulle.x + 'px', top: bulle.y + 'px' } : {}" aria-hidden="true">
+            <strong data-x-text="bulle?.nom"></strong>
+            <span class="hemicycle-bulle-parti" data-x-show="bulle?.parti" data-x-text="bulle?.parti"></span>
+            <span data-x-show="bulle?.vote"><span class="repere" data-x-bind:class="'repartition-' + bulle?.cle"></span><span data-x-text="bulle?.vote"></span><span data-x-show="bulle?.delegation"> · par délégation</span><span data-x-show="bulle?.siege" data-x-text="' · siège ' + bulle?.siege"></span></span>
         </div>
         <figcaption>
             <ul class="hemicycle-cles" aria-hidden="true">
@@ -97,7 +97,7 @@ L'info-bulle (Alpine) suit la souris ou le doigt : décorative, ses données
 
 {% comment %}
 Région live hors du bloc remplacé : elle annonce le nombre de votes après
-chaque filtre, tri ou changement de page (hx-swap-oob).
+chaque filtre, tri ou changement de page (data-hx-swap-oob).
 {% endcomment %}
 <p id="scrutin-votes-annonce" class="visuellement-masque" role="status"></p>
 

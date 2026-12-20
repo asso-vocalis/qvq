@@ -369,7 +369,9 @@ def age_en_annees(date_naissance, aujourdhui):
 # servie par le site, le crédit dit d'où elle vient.
 CREDITS_PHOTO = {
     "www.assemblee-nationale.fr": "Assemblée nationale",
-    "www.europarl.europa.eu": "Parlement européen",
+    # Mention exigée par l'avis juridique du Parlement européen (sans année :
+    # la source n'en donne pas pour la photo).
+    "www.europarl.europa.eu": "© Union européenne – Source : Parlement européen",
 }
 
 

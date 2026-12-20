@@ -33,8 +33,11 @@ Note : commentaire en `{% comment %}` et non `{# ... #}` parce que Django ne
     {% comment %}
     Alpine (comportements locaux : sélecteur de thème), sans build — même
     convention que htmx/Leaflet ci-dessus : un fichier vendored, servi tel quel
-    par WhiteNoise. `defer` pour qu'il s'initialise après le DOM.
+    par WhiteNoise. `defer` pour qu'il s'initialise après le DOM. Ses attributs
+    s'écrivent `data-x-*` et ceux de htmx `data-hx-*` (alpine-prefixe.js) : un
+    attribut hors `data-*` n'est pas du HTML valide (RGAA 8.2).
     {% endcomment %}
+    <script defer src="{% static 'site/js/alpine-prefixe.js' %}"></script>
     <script defer src="{% static 'site/js/alpine.min.js' %}"></script>
     {% block extra_js %}{% endblock %}
 </head>
@@ -48,12 +51,15 @@ Note : commentaire en `{% comment %}` et non `{# ... #}` parce que Django ne
         <p class="dateline">Transparence de la vie politique · Assemblée nationale, Sénat, Parlement européen &amp; élus locaux</p>
     </header>
     <nav class="rubriques">
-        <a href="{% url 'site:recherche-circonscription' %}">Trouver mes élus</a>
-        <a href="{% url 'site:loi-liste' %}">Lois</a>
-        <a href="{% url 'site:scrutin-liste' %}">Scrutins</a>
-        <a href="{% url 'site:elu-liste' %}">Élus</a>
-        <a href="{% url 'site:parti-liste' %}">Partis</a>
-        <a href="/api/docs/">API</a>
+        <ul>
+            <li><a href="{% url 'site:recherche-circonscription' %}">Trouver mes élus</a></li>
+            <li><a href="{% url 'site:loi-liste' %}">Lois</a></li>
+            <li><a href="{% url 'site:scrutin-liste' %}">Scrutins</a></li>
+            <li><a href="{% url 'site:elu-liste' %}">Élus</a></li>
+            <li><a href="{% url 'site:parti-liste' %}">Partis</a></li>
+            <li><a href="{% url 'site:comprendre' %}">Comprendre</a></li>
+            <li><a href="/api/docs/">API</a></li>
+        </ul>
     </nav>
 
     <main id="contenu" tabindex="-1">
@@ -61,13 +67,35 @@ Note : commentaire en `{% comment %}` et non `{# ... #}` parce que Django ne
     </main>
 
     <footer class="pied-de-page">
+        {% block etat_donnees %}
+        {% comment %}
+        État des imports, chargé après la page par htmx plutôt que calculé à
+        chaque rendu : la page n'attend pas l'historique des tâches, et sans
+        JavaScript le lien mène à la même information. Dans le pied de page,
+        en première ligne, pour en prendre la largeur (Pico ne centre que
+        header, main et footer).
+        {% endcomment %}
+        <section class="etat-donnees" aria-label="État des données"
+                 data-hx-get="{% url 'site:etat-donnees' %}" data-hx-trigger="load">
+            <a href="{% url 'site:etat-donnees' %}">État de mise à jour des données</a>
+        </section>
+        {% endblock %}
         <small>
-            Qui Vote Quoi — site citoyen de transparence de la vie politique. Données
-            issues des jeux de données open data de l'Assemblée nationale, du Sénat, du
-            Parlement européen, du Répertoire National des Élus (Ministère de
-            l'Intérieur), de l'Annuaire de l'administration (DILA), du Code officiel
-            géographique (INSEE) et de la Géoplateforme (IGN).
+            Qui Vote Quoi — site citoyen de transparence de la vie politique, sans
+            cookie ni traceur. Données open data de l'Assemblée nationale, du Sénat,
+            du Parlement européen, du ministère de l'Intérieur, de la DILA, de
+            l'INSEE et de l'IGN.
         </small>
+        <nav class="liens-pied" aria-label="Informations sur le site">
+            <ul>
+                <li><a href="{% url 'site:comprendre' %}">Comprendre le site</a></li>
+                <li><a href="{% url 'site:plan-du-site' %}">Plan du site</a></li>
+                <li><a href="{% url 'site:mentions-legales' %}">Mentions légales</a></li>
+                <li><a href="{% url 'site:mentions-legales' %}#sources">Sources et licences</a></li>
+                <li><a href="{% url 'site:mentions-legales' %}#donnees-personnelles">Données personnelles</a></li>
+                <li><a href="{% url 'site:accessibilite' %}">Accessibilité : totalement conforme</a></li>
+            </ul>
+        </nav>
         {% comment %}
         Sélecteur de thème dans le pied de page (et pas dans le bandeau) : la
         quasi-totalité des visiteurs n'a rien à y faire — le site suit déjà leur
@@ -76,9 +104,9 @@ Note : commentaire en `{% comment %}` et non `{# ... #}` parce que Django ne
         {% endcomment %}
         <label class="choix-theme">
             <span>Thème</span>
-            <select x-data="{ pref: qvqTheme.lire() || 'auto' }"
-                    x-model="pref"
-                    @change="qvqTheme.appliquer(pref)">
+            <select data-x-data="{ pref: qvqTheme.lire() || 'auto' }"
+                    data-x-model="pref"
+                    data-x-on:change="qvqTheme.appliquer(pref)">
                 <option value="auto">Automatique</option>
                 <option value="light">Clair</option>
                 <option value="dark">Sombre</option>

@@ -20,6 +20,10 @@ Django==5.2.19
 # sur le tri (order_by_precedence) : figer 3.18.3, jamais 3.18.2 seule.
 djangorestframework==3.18.3
 drf-spectacular==0.30.0
+# Swagger UI et Redoc servis depuis nos statiques : par défaut, drf-spectacular
+# les fait charger depuis cdn.jsdelivr.net (« @latest »), ce qui transmet l'IP
+# des visiteurs de /api/docs/ à un tiers (voir docs/audit-cnil.md).
+drf-spectacular-sidecar==2026.10.1
 
 #necessaire pour celery, plus inclus dans python
 packaging==26.4
