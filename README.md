@@ -256,7 +256,7 @@ done
 | GET     | `/scrutins/<slug>/`              | Front-end : détail d'un scrutin (votes par élu)              |
 | GET     | `/circonscriptions/`             | Front-end : "Trouver mes élus" — député/sénateurs, maire et élus locaux, à partir d'une adresse ou d'un point sur la carte |
 | GET     | `/mentions-legales/`             | Front-end : mentions légales, sources et licences, données personnelles |
-| GET     | `/etat-des-donnees/`             | Front-end : état des imports par source (dernier résultat, date de mise à jour), aussi chargé en bas de chaque page |
+| GET     | `/etat-des-donnees/`             | Front-end : état des imports par source (dernier résultat, date de mise à jour) ; résumé en une ligne chargé en bas de chaque page |
 | GET     | `/accessibilite/`                | Front-end : déclaration d'accessibilité (RGAA 4.1.2), grille dans `docs/audit-rgaa.md` |
 | GET     | `/plan-du-site/`                 | Front-end : plan du site (second système de navigation, RGAA 12.1) |
 | GET     | `/comprendre/`                   | Front-end : comment lire le site (schéma), transparence, neutralité, règles de tri et de calcul |

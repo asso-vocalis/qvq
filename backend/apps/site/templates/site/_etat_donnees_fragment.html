@@ -1,10 +1,10 @@
 {% comment %}
-État des imports par source (apps.site.views.etat_donnees) : une ligne
-dépliable par source, son état le plus grave et sa dernière mise à jour
-réussie ; dépliée, le détail de chaque traitement. Les sources en échec sont
-ouvertes d'office, pour que l'erreur se voie sans cliquer.
+État des imports (apps.site.views.etat_donnees). En pied de page, une seule
+ligne de résumé, pour ne pas écraser les pages courtes. Le détail n'est que
+sur /etat-des-donnees/ : une ligne dépliable par source, son état le plus
+grave et sa dernière mise à jour réussie ; dépliée, chaque traitement. Les
+sources en échec y sont ouvertes d'office.
 {% endcomment %}
-{% if not page_complete %}<h2 class="etat-donnees-titre">État des données</h2>{% endif %}
 {% if sources %}
 <p class="etat-donnees-resume">
     {% if derniere_maj %}Dernière mise à jour le <time datetime="{{ derniere_maj|date:'Y-m-d\TH:i:sO' }}">{{ derniere_maj|date:"j F Y à H:i" }}</time>.{% endif %}
@@ -13,14 +13,16 @@ ouvertes d'office, pour que l'erreur se voie sans cliquer.
     {% else %}
     Tous les traitements se sont déroulés sans erreur.
     {% endif %}
+    {% if not page_complete %}<a href="{% url 'site:etat-donnees' %}">Détail par source</a>{% endif %}
 </p>
+{% if page_complete %}
 <div class="etat-sources">
     {% for source in sources %}
     <details{% if source.etat == "echec" %} open{% endif %}>
         <summary>
             <span class="etat-source-nom">{{ source.nom }}</span>
-            {% if source.etat == "ok" %}{% include "site/_badge_etat_import.html" with etat="ok" libelle="À jour" %}{% elif source.etat == "echec" %}{% include "site/_badge_etat_import.html" with etat="echec" libelle="Erreur" %}{% elif source.etat == "en_cours" %}{% include "site/_badge_etat_import.html" with etat="en_cours" libelle="En cours" %}{% else %}{% include "site/_badge_etat_import.html" with etat="jamais" libelle="Incomplet" %}{% endif %}
-            <span class="etat-source-date">{% if source.derniere_maj %}mise à jour le <time datetime="{{ source.derniere_maj|date:'Y-m-d\TH:i:sO' }}">{{ source.derniere_maj|date:"j b Y à H:i" }}</time>{% else %}jamais mise à jour{% endif %}</span>
+            {% if source.etat == "ok" %}{% include "site/_badge_etat_import.html" with etat="ok" libelle="À jour" %}{% elif source.etat == "echec" %}{% include "site/_badge_etat_import.html" with etat="echec" libelle="Erreur" %}{% elif source.etat == "en_cours" %}{% include "site/_badge_etat_import.html" with etat="en_cours" libelle="En cours" %}{% elif source.derniere_maj %}{% include "site/_badge_etat_import.html" with etat="jamais" libelle="Partiel" %}{% else %}{% include "site/_badge_etat_import.html" with etat="jamais" libelle="Pas encore importé" %}{% endif %}
+            <span class="etat-source-date">{% if source.derniere_maj %}mise à jour le <time datetime="{{ source.derniere_maj|date:'Y-m-d\TH:i:sO' }}">{{ source.derniere_maj|date:"j b Y à H:i" }}</time>{% else %}pas encore importée{% endif %}</span>
         </summary>
         <div class="tableau-defilant">
         <table>
@@ -42,6 +44,7 @@ ouvertes d'office, pour que l'erreur se voie sans cliquer.
     </details>
     {% endfor %}
 </div>
+{% endif %}
 {% else %}
 <p class="etat-donnees-resume">Aucun import planifié.</p>
 {% endif %}

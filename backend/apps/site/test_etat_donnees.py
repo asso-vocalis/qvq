@@ -58,19 +58,21 @@ class EtatDonneesVueTests(TestCase):
         TaskResult.objects.filter(task_id="id0").update(date_done=T0)
         TaskResult.objects.filter(task_id="id1").update(date_done=T0 + timedelta(hours=1))
 
-    def test_fragment_montre_le_dernier_resultat_sans_les_taches_celery(self):
+    def test_fragment_resume_en_une_ligne(self):
         reponse = self.client.get("/etat-des-donnees/", HTTP_HX_REQUEST="true")
-        self.assertContains(reponse, "Assemblée nationale")
         self.assertContains(reponse, "1 traitement en échec")
-        self.assertNotContains(reponse, "Nettoyage")
+        self.assertContains(reponse, '<a href="/etat-des-donnees/">Détail par source</a>')
+        self.assertNotContains(reponse, "Assemblée nationale")
         self.assertNotContains(reponse, "<html")
 
-    def test_page_entiere_sans_bloc_repete_en_bas(self):
+    def test_page_entiere_detaille_les_sources_sans_les_taches_celery(self):
         reponse = self.client.get("/etat-des-donnees/")
         self.assertContains(reponse, "<html")
         self.assertNotContains(reponse, 'data-hx-get="/etat-des-donnees/"')
         self.assertContains(reponse, "<h1>État des données</h1>")
-        self.assertNotContains(reponse, 'class="etat-donnees-titre"')
+        self.assertContains(reponse, "Assemblée nationale")
+        self.assertNotContains(reponse, "Nettoyage")
+        self.assertNotContains(reponse, "Détail par source")
 
     def test_chaque_page_charge_le_bloc(self):
         reponse = self.client.get("/mentions-legales/")

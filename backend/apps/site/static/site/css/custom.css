@@ -225,19 +225,14 @@ footer.pied-de-page small {
 }
 
 /* État des données (_etat_donnees_fragment.html), en première ligne du pied
- * de page : discret comme lui (même filet, même texte secondaire), une ligne par
- * source ; seuls les badges portent la couleur. */
+ * de page : discret comme lui (même filet, même texte secondaire), une ligne de
+ * résumé ; sur sa page, une ligne par source, seuls les badges en couleur. */
 .etat-donnees {
     flex: 1 1 100%;
     padding-bottom: 1.25rem;
     border-bottom: 1px solid var(--qvq-ligne);
     font-size: 0.85rem;
     color: var(--qvq-encre-douce);
-}
-
-.etat-donnees-titre {
-    margin-bottom: 0.4rem;
-    font-size: 1rem;
 }
 
 .etat-donnees-resume {
