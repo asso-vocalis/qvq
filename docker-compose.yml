@@ -49,7 +49,7 @@ services:
       retries: 10
 
   db_backup:
-    image: prodrigestivill/postgres-backup-local:18-alpine-d257e5d
+    image: prodrigestivill/postgres-backup-local:19-alpine-8cdc61e
     container_name: qvq-db-backup
     restart: unless-stopped
     environment:
@@ -78,7 +78,7 @@ services:
     # backend/config/cache.py). Pas de volume : le contenu (queue de tâches,
     # valeurs en cache) est transitoire par nature, on accepte de le perdre à un
     # redémarrage du conteneur
-    image: redis:8.12.0-alpine
+    image: redis:8.12.2-alpine
     container_name: qvq-redis
     restart: unless-stopped
     healthcheck:
@@ -167,7 +167,7 @@ services:
         condition: service_healthy
 
   pgadmin:
-    image: dpage/pgadmin4:9.19
+    image: dpage/pgadmin4:9.20
     container_name: qvq-pgadmin
     restart: unless-stopped
     environment:
