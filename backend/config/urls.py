@@ -4,6 +4,8 @@ from django.conf import settings
 from django.contrib import admin
 from django.contrib.sitemaps import views as sitemaps_views
 from django.urls import include, path
+from two_factor.admin import AdminSiteOTPRequired
+from two_factor.urls import urlpatterns as tf_urls
 from drf_spectacular.views import (
     SpectacularAPIView,
     SpectacularRedocView,
@@ -13,11 +15,14 @@ from drf_spectacular.views import (
 from apps.site.sitemaps import SITEMAPS
 from apps.site.views import robots_txt
 
+admin.site.__class__ = AdminSiteOTPRequired
+
 urlpatterns = [
     # Front-end public (templates server-rendered), monté à la racine : voir
     # apps.site pour le détail des pages.
+    path(settings.TWO_FACTOR_URL, include(tf_urls)),
+    path(settings.ADMIN_URL, admin.site.urls),
     path("", include("apps.site.urls")),
-    path("settings.ADMIN_URL", admin.site.urls),
     # Référencement : à la racine, là où les moteurs les cherchent (voir
     # apps/site/sitemaps.py et robots_txt).
     path("robots.txt", robots_txt, name="robots"),
