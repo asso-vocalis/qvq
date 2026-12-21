@@ -82,4 +82,4 @@ beautifulsoup4==4.15.0
 ijson==3.6.0
 
 #activation 2FA pour interface admin
-django-two-factor-auth=1.18.1
+django-two-factor-auth==1.18.1
