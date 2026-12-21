@@ -312,8 +312,6 @@ AXES_COOLOFF_TIME = 1   # heures
 #seuil activation
 AXES_FAILURE_LIMIT = 5
 AXES_COOLOFF_TIME = 1   # heures
-#voir la vraie ip derriere caddy
-AXES_IPWARE_PROXY_COUNT = 1
 AXES_IPWARE_META_PRECEDENCE_ORDER = ["HTTP_X_FORWARDED_FOR", "REMOTE_ADDR"]
 
 # Une source qui ne répond plus sans couper la connexion bloquerait un
