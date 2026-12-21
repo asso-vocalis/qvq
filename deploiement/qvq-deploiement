@@ -7,7 +7,7 @@
 # pas de root. Le compte n'a pas de shell de connexion ; il est membre de
 # `docker` (pour Compose) et du groupe du dépôt (pour avancer le checkout).
 #
-# Quand origin/main désigne un autre commit que celui en service :
+# Quand origin/$BRANCH désigne un autre commit que celui en service :
 #   0. si une tâche Celery est en cours : rien ne change, nouvel essai au
 #      passage suivant (voir taches_en_cours) ;
 #   1. vérification complète du commit (scripts/verifier.sh) dans un
@@ -86,7 +86,7 @@ reporter_si_taches
 git_depot merge-base --is-ancestor HEAD "$cible" \
     || { echo "Refus : le checkout ne peut pas avancer en avance rapide vers $cible" >&2; exit 1; }
 
-echo "Nouveau commit sur main : $cible, vérification"
+echo "Nouveau commit sur $BRANCH : $cible, vérification"
 verif=$(mktemp -d)
 nettoyer() { git_depot worktree remove --force "$verif/depot" 2>/dev/null || true; rm -rf "$verif"; }
 trap nettoyer EXIT
@@ -115,7 +115,7 @@ docker build --quiet --label "org.opencontainers.image.revision=$cible" \
 cd "$DEPOT"
 # `db` n'est jamais recréé ici : un tag PostgreSQL d'une autre version majeure
 # redémarrerait sans surveillance sur des données qu'il ne sait pas lire
-# (pg_upgrade ou dump/restore à faire à la main, README « Déployer »). D'où le
+# (pg_upgrade ou dump/restore à faire à la $BRANCH, README « Déployer »). D'où le
 # --no-deps sur run ET up : sans lui, Compose recrée aussi les dépendances dont
 # la configuration a changé (vérifié : `run --rm web` recrée `db` si son tag
 # change). Contrepartie : `db` doit déjà tourner, sinon la migration échoue et
