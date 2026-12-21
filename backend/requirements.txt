@@ -84,4 +84,4 @@ ijson==3.6.0
 #activation 2FA pour interface admin
 django-two-factor-auth==1.18.1
 #protection bruteforce
-django-axes==9.1.1
+django-axes[ipware]==9.1.1
