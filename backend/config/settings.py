@@ -102,6 +102,12 @@ INSTALLED_APPS = [
     "django_otp.plugins.otp_totp",
     "django_otp.plugins.otp_static",
     "two_factor",
+    "axes",
+]
+
+AUTHENTICATION_BACKENDS = [
+    "axes.backends.AxesStandaloneBackend",
+    "django.contrib.auth.backends.ModelBackend",
 ]
 
 MIDDLEWARE = [
@@ -116,6 +122,7 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django_otp.middleware.OTPMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    "axes.middleware.AxesMiddleware",
 ]
 
 ROOT_URLCONF = "config.urls"
@@ -297,6 +304,9 @@ EMAIL_TIMEOUT = 30
 #2FA
 LOGIN_URL = "two_factor:login"
 LOGIN_REDIRECT_URL = "/"
+#protection bruteforce
+AXES_FAILURE_LIMIT = 5
+AXES_COOLOFF_TIME = 1   # heures
 
 # Une source qui ne répond plus sans couper la connexion bloquerait un
 # worker indéfiniment. La limite douce fait échouer la tâche proprement,
