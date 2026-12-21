@@ -66,6 +66,10 @@ CSRF_COOKIE_SECURE = not DEBUG
 
 # Pas de SECURE_SSL_REDIRECT : Caddy redirige déjà vers HTTPS.
 
+#param 2FA et admin path
+ADMIN_URL = os.environ.get("ADMIN_URL", "admin/")
+TWO_FACTOR_URL = os.environ.get("TWO_FACTOR_URL", "")
+
 INSTALLED_APPS = [
     "django.contrib.admin",
     "django.contrib.auth",
@@ -93,6 +97,11 @@ INSTALLED_APPS = [
     "apps.elus_territoriaux",
     "apps.territoires",
     "apps.site",
+    #2FA
+    "django_otp",
+    "django_otp.plugins.otp_totp",
+    "django_otp.plugins.otp_static",
+    "two_factor",
 ]
 
 MIDDLEWARE = [
@@ -104,6 +113,8 @@ MIDDLEWARE = [
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
+    "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "django_otp.middleware.OTPMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 
@@ -283,7 +294,10 @@ EMAIL_PORT = env.int("EMAIL_PORT", default=587)
 DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="webmaster@localhost")
 EMAIL_TIMEOUT = 30
 
-ADMIN_URL = os.environ.get("ADMIN_URL", "admin/")
+#2FA
+LOGIN_URL = "two_factor:login"
+LOGIN_REDIRECT_URL = "/"
+
 # Une source qui ne répond plus sans couper la connexion bloquerait un
 # worker indéfiniment. La limite douce fait échouer la tâche proprement,
 # la dure tue le processus. Au-dessus de la plus longue exécution

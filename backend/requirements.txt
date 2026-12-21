@@ -80,3 +80,6 @@ beautifulsoup4==4.15.0
 # régionaux) — json.load() matérialiserait la totalité en mémoire avant de
 # pouvoir filtrer quoi que ce soit.
 ijson==3.6.0
+
+#activation 2FA pour interface admin
+django-two-factor-auth==1.18.1
