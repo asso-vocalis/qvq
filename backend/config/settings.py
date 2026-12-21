@@ -283,6 +283,7 @@ EMAIL_PORT = env.int("EMAIL_PORT", default=587)
 DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="webmaster@localhost")
 EMAIL_TIMEOUT = 30
 
+ADMIN_URL = os.environ.get("ADMIN_URL", "admin/")
 # Une source qui ne répond plus sans couper la connexion bloquerait un
 # worker indéfiniment. La limite douce fait échouer la tâche proprement,
 # la dure tue le processus. Au-dessus de la plus longue exécution

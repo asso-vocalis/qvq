@@ -1,5 +1,6 @@
 """URLs racine : front-end public, admin, API des 4 apps métier, doc OpenAPI."""
 
+from django.conf import settings
 from django.contrib import admin
 from django.contrib.sitemaps import views as sitemaps_views
 from django.urls import include, path
@@ -16,7 +17,7 @@ urlpatterns = [
     # Front-end public (templates server-rendered), monté à la racine : voir
     # apps.site pour le détail des pages.
     path("", include("apps.site.urls")),
-    path("admin/", admin.site.urls),
+    path("settings.ADMIN_URL", admin.site.urls),
     # Référencement : à la racine, là où les moteurs les cherchent (voir
     # apps/site/sitemaps.py et robots_txt).
     path("robots.txt", robots_txt, name="robots"),
