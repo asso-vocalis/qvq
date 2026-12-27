@@ -4,6 +4,11 @@
 # volontairement pas codé en dur ici, c'est une valeur provisoire.
 {
 	log default {
+		output file /data/logs/errors.log {
+			roll_at 00:00
+			roll_keep_for 336h
+			roll_keep 400
+		}
 		format filter {
 			wrap json
 			fields {
