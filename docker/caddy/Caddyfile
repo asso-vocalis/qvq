@@ -2,12 +2,34 @@
 # voir docs/architecture.md, section "Caddy : TLS + reverse proxy".
 # {$CADDY_DOMAIN} (voir .env, jamais commité) : le nom de domaine réel n'est
 # volontairement pas codé en dur ici, c'est une valeur provisoire.
+{
+	log default {
+		format filter {
+			wrap json
+			fields {
+				request>uri regexp \?.* ""
+				request>headers>Referer delete
+			}
+		}
+	}
+}
+
 {$CADDY_DOMAIN} {
 	#ajout des logs pour voir les entrants
 	log {
-        output stdout
-        format json
-    }
+		output file /data/logs/access.log {
+			roll_at 00:00
+			roll_keep_for 336h
+			roll_keep 400
+		}
+		format filter {
+			wrap json
+			fields {
+				request>uri regexp \?.* ""
+				request>headers>Referer delete
+			}
+		}
+	}
 	# Challenge ACME HTTP-01 désactivé au profit de TLS-ALPN-01 (passe
 	# entièrement par le 443) : historique lié à une redirection de port mal
 	# configurée sur la box, conservé tel quel une fois que ça a fonctionné —
