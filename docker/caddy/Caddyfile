@@ -33,6 +33,35 @@
 	# WhiteNoise, avec leur Content-Encoding : Caddy ne les recompresse pas.
 	encode zstd gzip
 
+	#retirer les requetes venant d'IA connues.
+	handle /robots.txt {
+		respond <<TXT
+			User-agent: ClaudeBot
+			User-agent: GPTBot
+			User-agent: meta-externalagent
+			User-agent: CCBot
+			User-agent: Bytespider
+			User-agent: Amazonbot
+			User-agent: Google-Extended
+			User-agent: Applebot-Extended
+			Disallow: /
+
+			User-agent: *
+			Disallow: /*?
+
+			Sitemap: https://{$CADDY_DOMAIN}/sitemap.xml
+			TXT 200
+	}
+
+	@robots_ia {
+		header_regexp User-Agent (?i)(ClaudeBot|GPTBot|meta-externalagent|CCBot|Bytespider|Amazonbot)
+		not path /robots.txt
+	}
+	respond @robots_ia 403
+
+	@scanners path /.env* /.git/* /wp-* *.php
+	respond @scanners 404
+
 	# web:8000 est résolu via le réseau interne Docker Compose (nom du service).
 	reverse_proxy web:8000
 }
