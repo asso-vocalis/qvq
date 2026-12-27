@@ -3,6 +3,11 @@
 # {$CADDY_DOMAIN} (voir .env, jamais commité) : le nom de domaine réel n'est
 # volontairement pas codé en dur ici, c'est une valeur provisoire.
 {$CADDY_DOMAIN} {
+	#ajout des logs pour voir les entrants
+	log {
+        output stdout
+        format json
+    }
 	# Challenge ACME HTTP-01 désactivé au profit de TLS-ALPN-01 (passe
 	# entièrement par le 443) : historique lié à une redirection de port mal
 	# configurée sur la box, conservé tel quel une fois que ça a fonctionné —
